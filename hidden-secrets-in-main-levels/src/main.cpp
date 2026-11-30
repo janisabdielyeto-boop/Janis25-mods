@@ -117,10 +117,10 @@ static int countFoundSecrets() {
     return count;
 }
 
-class SecretsGuidePopup : public geode::Popup {
+class SecretsGuidePopup : public FLAlertLayer {
 protected:
     bool init() override {
-        if (!Popup::init(360.0f, 230.0f)) return false;
+        if (!FLAlertLayer::init(150)) return false; auto winSize = CCDirector::sharedDirector()->getWinSize(); m_mainLayer = CCLayer::create(); m_mainLayer->setContentSize({ 360.0f, 230.0f }); m_mainLayer->setPosition({ winSize.width * 0.5f - 180.0f, winSize.height * 0.5f - 115.0f }); this->addChild(m_mainLayer); auto bg = extension::CCScale9Sprite::create("GJ_square01.png", { 0, 0, 80, 80 }); bg->setContentSize({ 360.0f, 230.0f }); bg->setPosition({ 180.0f, 115.0f }); m_mainLayer->addChild(bg, -1);
         auto titleLbl = CCLabelBMFont::create("Secrets Guide & Manual", "goldFont.fnt"); titleLbl->setScale(0.62f); titleLbl->setPosition({ m_mainLayer->getContentSize().width * 0.5f, m_mainLayer->getContentSize().height - 20.0f }); m_mainLayer->addChild(titleLbl);
 
         auto win = m_mainLayer->getContentSize();
