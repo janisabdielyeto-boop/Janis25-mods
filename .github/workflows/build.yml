@@ -8,16 +8,10 @@ on:
 
 jobs:
   build:
-    name: Build ${{ matrix.mod }}
+    name: Build hidden-secrets-in-main-levels
     runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        mod:
-          - hidden-secrets-in-main-levels
-          - new-gamemodes-animations
     steps:
       - uses: actions/checkout@v4
       - uses: geode-sdk/build-geode-mod@main
         with:
-          path: ${{ matrix.mod }}
+          path: hidden-secrets-in-main-levels
