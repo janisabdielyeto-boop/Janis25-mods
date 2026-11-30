@@ -157,7 +157,7 @@ protected:
         return true;
     }
 
-    void onDryOutGuide(CCObject*) {
+    void onCloseBtn(CCObject*) { this->keyBackClicked(); } void onDryOutGuide(CCObject*) {
         FLAlertLayer::create(
             "Manual: #04 Dry Out Reverse",
             "<cy>What is it?</c>\nTriggers a full <cr>Reverse Mode</c> of Dry Out with reversed music (<co>04_DryOut_rev.mp3</c>) and backwards gameplay!\n\n"
