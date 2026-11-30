@@ -120,7 +120,7 @@ class SecretsGuidePopup : public geode::Popup {
 protected:
     bool init() override {
         if (!Popup::init(360.0f, 230.0f)) return false;
-        this->setTitle("Secrets Guide & Manual");
+        auto titleLbl = CCLabelBMFont::create("Secrets Guide & Manual", "goldFont.fnt"); titleLbl->setScale(0.62f); titleLbl->setPosition({ m_mainLayer->getContentSize().width * 0.5f, m_mainLayer->getContentSize().height - 20.0f }); m_mainLayer->addChild(titleLbl);
 
         auto win = m_mainLayer->getContentSize();
         bool foundDryOut = Mod::get()->getSavedValue<bool>("secret_dry_out", false);
