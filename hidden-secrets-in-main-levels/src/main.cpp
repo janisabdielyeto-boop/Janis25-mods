@@ -120,7 +120,7 @@ static int countFoundSecrets() {
 class SecretsGuidePopup : public FLAlertLayer {
 protected:
     bool init() override {
-        if (!FLAlertLayer::init(150)) return false; auto winSize = CCDirector::sharedDirector()->getWinSize(); m_mainLayer = CCLayer::create(); m_mainLayer->setContentSize({ 360.0f, 230.0f }); m_mainLayer->setPosition({ winSize.width * 0.5f - 180.0f, winSize.height * 0.5f - 115.0f }); this->addChild(m_mainLayer); auto bg = extension::CCScale9Sprite::create("GJ_square01.png", { 0, 0, 80, 80 }); bg->setContentSize({ 360.0f, 230.0f }); bg->setPosition({ 180.0f, 115.0f }); m_mainLayer->addChild(bg, -1);
+        if (!FLAlertLayer::init(150)) return false; auto winSize = CCDirector::sharedDirector()->getWinSize(); m_mainLayer = CCLayer::create(); m_mainLayer->setContentSize({ 360.0f, 230.0f }); m_mainLayer->setPosition({ winSize.width * 0.5f - 180.0f, winSize.height * 0.5f - 115.0f }); this->addChild(m_mainLayer); auto bg = extension::CCScale9Sprite::create("GJ_square01.png", { 0, 0, 80, 80 }); bg->setContentSize({ 360.0f, 230.0f }); bg->setPosition({ 180.0f, 115.0f }); m_mainLayer->addChild(bg, -1); auto cSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png"); cSpr->setScale(0.75f); auto cBtn = CCMenuItemSpriteExtra::create(cSpr, this, menu_selector(SecretsGuidePopup::onCloseBtn)); auto cMenu = CCMenu::createWithItem(cBtn); cMenu->setPosition({ 12.0f, 218.0f }); m_mainLayer->addChild(cMenu, 10);
         auto titleLbl = CCLabelBMFont::create("Secrets Guide & Manual", "goldFont.fnt"); titleLbl->setScale(0.62f); titleLbl->setPosition({ m_mainLayer->getContentSize().width * 0.5f, m_mainLayer->getContentSize().height - 20.0f }); m_mainLayer->addChild(titleLbl);
 
         auto win = m_mainLayer->getContentSize();
@@ -140,9 +140,9 @@ protected:
             : "#04 Dry Out: Reverse Secret [LOCKED]";
         auto spr = ButtonSprite::create(
             btnText.c_str(),
-            280, true, "bigFont.fnt",
+            305, true, "bigFont.fnt",
             foundDryOut ? "GJ_button_01.png" : "GJ_button_04.png",
-            32.0f, 0.48f
+            30.0f, 0.36f
         );
         auto item = CCMenuItemSpriteExtra::create(spr, this, menu_selector(SecretsGuidePopup::onDryOutGuide));
         auto menu = CCMenu::createWithItem(item);
@@ -157,7 +157,7 @@ protected:
         return true;
     }
 
-    void onCloseBtn(CCObject*) { this->keyBackClicked(); } void onDryOutGuide(CCObject*) {
+    void onCloseBtn(CCObject*) { this->keyBackClicked(); } void onCloseBtn(CCObject*) { this->keyBackClicked(); } void onDryOutGuide(CCObject*) {
         FLAlertLayer::create(
             "Manual: #04 Dry Out Reverse",
             "<cy>What is it?</c>\nTriggers a full <cr>Reverse Mode</c> of Dry Out with reversed music (<co>04_DryOut_rev.mp3</c>) and backwards gameplay!\n\n"
@@ -185,10 +185,10 @@ class $modify(SecretsPauseHook, PauseLayer) {
     void customSetup() {
         PauseLayer::customSetup();
         auto win = CCDirector::sharedDirector()->getWinSize();
-        auto spr = ButtonSprite::create("Secrets", 70, true, "goldFont.fnt", "GJ_button_05.png", 26.0f, 0.55f);
+        auto spr = ButtonSprite::create("Secrets", 66, true, "goldFont.fnt", "GJ_button_05.png", 24.0f, 0.46f);
         auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(SecretsPauseHook::onOpenSecrets));
         auto menu = CCMenu::createWithItem(btn);
-        menu->setPosition({ 56.0f, win.height - 95.0f });
+        menu->setPosition({ 56.0f, win.height - 138.0f });
         menu->setZOrder(100);
         this->addChild(menu);
     }
