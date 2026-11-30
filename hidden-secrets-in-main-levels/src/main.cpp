@@ -10,6 +10,13 @@
 using namespace geode::prelude;
 
 static bool g_orbGroup1Clicked = false;
+static bool hasGroupId(GameObject* obj, int targetGroup) {
+    if (!obj || !obj->m_groups) return false;
+    for (int i = 0; i < obj->m_groupCount; ++i) {
+        if (obj->m_groups[i] == targetGroup) return true;
+    }
+    return false;
+}
 static bool g_triggerGroup2Now = false;
 
 struct RewindFrame {
