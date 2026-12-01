@@ -120,7 +120,7 @@ static int countFoundSecrets() {
 class SecretsGuidePopup : public FLAlertLayer {
 protected:
     bool init() override {
-        if (!FLAlertLayer::init(150)) return false; auto winSize = CCDirector::sharedDirector()->getWinSize(); m_mainLayer = CCLayer::create(); m_mainLayer->setContentSize({ 360.0f, 230.0f }); m_mainLayer->setPosition({ winSize.width * 0.5f - 180.0f, winSize.height * 0.5f - 115.0f }); this->addChild(m_mainLayer); auto bg = extension::CCScale9Sprite::create("GJ_square01.png", { 0, 0, 80, 80 }); bg->setContentSize({ 360.0f, 230.0f }); bg->setPosition({ 180.0f, 115.0f }); m_mainLayer->addChild(bg, -1); { auto cSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png"); cSpr->setScale(0.75f); auto cBtn = CCMenuItemSpriteExtra::create(cSpr, this, menu_selector(SecretsGuidePopup::onCloseBtn)); auto cMenu = CCMenu::createWithItem(cBtn); cMenu->setPosition({ 12.0f, 218.0f }); m_mainLayer->addChild(cMenu, 10); } auto cSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png"); cSpr->setScale(0.75f); auto cBtn = CCMenuItemSpriteExtra::create(cSpr, this, menu_selector(SecretsGuidePopup::onCloseBtn)); auto cMenu = CCMenu::createWithItem(cBtn); cMenu->setPosition({ 12.0f, 218.0f }); m_mainLayer->addChild(cMenu, 10); auto cSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png"); cSpr->setScale(0.75f); auto cBtn = CCMenuItemSpriteExtra::create(cSpr, this, menu_selector(SecretsGuidePopup::onCloseBtn)); auto cMenu = CCMenu::createWithItem(cBtn); cMenu->setPosition({ 12.0f, 218.0f }); m_mainLayer->addChild(cMenu, 10);
+        bg->setPosition({ 180.0f, 115.0f }); m_mainLayer->addChild(bg, -1); auto cSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png"); cSpr->setScale(0.75f); auto cBtn = CCMenuItemSpriteExtra::create(cSpr, this, menu_selector(SecretsGuidePopup::onCloseBtn)); auto cMenu = CCMenu::createWithItem(cBtn); cMenu->setPosition({ 12.0f, 218.0f }); m_mainLayer->addChild(cMenu, 10);
         auto titleLbl = CCLabelBMFont::create("Secrets Guide & Manual", "goldFont.fnt"); titleLbl->setScale(0.62f); titleLbl->setPosition({ m_mainLayer->getContentSize().width * 0.5f, m_mainLayer->getContentSize().height - 20.0f }); m_mainLayer->addChild(titleLbl);
 
         auto win = m_mainLayer->getContentSize();
@@ -157,7 +157,7 @@ protected:
         return true;
     }
 
-    void onCloseBtn(CCObject*) { this->keyBackClicked(); } void onCloseBtn(CCObject*) { this->keyBackClicked(); } void onCloseBtn(CCObject*) { this->keyBackClicked(); } void onCloseBtn(CCObject*) { this->keyBackClicked(); } void onDryOutGuide(CCObject*) {
+    void onCloseBtn(CCObject*) { this->keyBackClicked(); } void onDryOutGuide(CCObject*) {
         FLAlertLayer::create(
             "Manual: #04 Dry Out Reverse",
             "<cy>What is it?</c> Full <cr>Reverse Mode</c> of Dry Out with reversed music (<co>04_DryOut_rev.mp3</c>)!\n<cg>How to get it:</c>\n1. Click the hidden <cp>Toggle Orb (Group 1)</c> near the end of <cy>Dry Out</c> or <cy>Secret Out</c>.\n2. Cross the finish wall & click <cg>YES</c>!",
