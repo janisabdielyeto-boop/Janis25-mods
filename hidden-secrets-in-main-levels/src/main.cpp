@@ -120,7 +120,7 @@ static int countFoundSecrets() {
 class SecretsGuidePopup : public FLAlertLayer {
 protected:
     bool init() override {
-        bg->setPosition({ 180.0f, 115.0f }); m_mainLayer->addChild(bg, -1); auto cSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png"); cSpr->setScale(0.75f); auto cBtn = CCMenuItemSpriteExtra::create(cSpr, this, menu_selector(SecretsGuidePopup::onCloseBtn)); auto cMenu = CCMenu::createWithItem(cBtn); cMenu->setPosition({ 12.0f, 218.0f }); m_mainLayer->addChild(cMenu, 10);
+        auto bg = extension::CCScale9Sprite::create("GJ_square01.png", { 0, 0, 80, 80 }); bg->setContentSize({ 360.0f, 230.0f }); bg->setPosition({ 180.0f, 115.0f }); m_mainLayer->addChild(bg, -1); auto cSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png"); cSpr->setScale(0.75f); auto cBtn = CCMenuItemSpriteExtra::create(cSpr, this, menu_selector(SecretsGuidePopup::onCloseBtn)); auto cMenu = CCMenu::createWithItem(cBtn); cMenu->setPosition({ 12.0f, 218.0f }); m_mainLayer->addChild(cMenu, 10);
         auto titleLbl = CCLabelBMFont::create("Secrets Guide & Manual", "goldFont.fnt"); titleLbl->setScale(0.62f); titleLbl->setPosition({ m_mainLayer->getContentSize().width * 0.5f, m_mainLayer->getContentSize().height - 20.0f }); m_mainLayer->addChild(titleLbl);
 
         auto win = m_mainLayer->getContentSize();
