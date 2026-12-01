@@ -190,8 +190,9 @@ class $modify(SecretsPauseHook, PauseLayer) {
     }
 
     void onOpenSecrets(CCObject*) {
-        if (auto pop = SecretsGuidePopup::create()) {
-            pop->show();
+
+        if (false) {
+            
         }
     }
 };
