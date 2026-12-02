@@ -7,11 +7,20 @@ on:
     branches: [ main ]
 
 jobs:
-  build:
-    name: Build hidden-secrets-in-main-levels
+  build-hsiml:
+    name: Build HSIML (Main Levels)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: geode-sdk/build-geode-mod@main
         with:
           path: hidden-secrets-in-main-levels
+
+  build-hsitt:
+    name: Build HSITT (The Tower)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: geode-sdk/build-geode-mod@main
+        with:
+          path: hidden-secrets-in-the-tower

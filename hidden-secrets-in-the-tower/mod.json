@@ -1,0 +1,15 @@
+{
+    "geode": "6.0.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2081",
+        "mac": "2.2081",
+        "ios": "2.2081"
+    },
+    "id": "janis25.hidden_secrets_in_the_tower",
+    "name": "Hidden Secrets in The Tower",
+    "version": "v1.0.0",
+    "developer": "Janis25",
+    "description": "Adds hidden secrets, platformer Easter eggs & a built-in Secrets Guide to The Tower levels!",
+    "tags": ["gameplay", "enhancement", "offline", "joke"]
+}
