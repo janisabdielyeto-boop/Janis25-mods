@@ -297,24 +297,29 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
         CCLabelBMFont* m_coordLbl = nullptr;
     };
 
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-        if (level && isCellarSecretActive()) {
-            std::string name = level->m_levelName;
-            bool isCellar = (level->m_levelID == 5003 || name == "The Cellar" || name == "The Crystal Cellar" || name == "The Crystalised Cellar");
-            if (isCellar && !std::string(level->m_levelString).empty()) {
-                std::string raw = ZipUtils::decompressString(std::string(level->m_levelString), false, 0);
-                if (!raw.empty()) {
-                    if (raw.back() != ';') raw += ";";
-                    // Injection directe de vrais objets natifs de l'editeur GD a X=960, Y=330 !
-                    raw +=
-                        "1,1705,2,960,3,330,24,5,25,60,32,1.65;"
-                        "1,1706,2,940,3,324,24,5,25,60,32,1.30;"
-                        "1,1707,2,980,3,324,24,5,25,60,32,1.30;";
-                    level->m_levelString = ZipUtils::compressString(raw, false);
-                }
+    void spawnEditorCrystalSprite(const char* frameName, float x, float y, float scale, ccColor3B color) {
+        if (!m_objectLayer) return;
+        auto spr = CCSprite::createWithSpriteFrameName(frameName);
+        if (!spr) spr = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png");
+        if (spr) {
+            spr->setPosition({ x, y });
+            spr->setScale(scale);
+            spr->setColor(color);
+            spr->setZOrder(60);
+            m_objectLayer->addChild(spr);
+
+            auto glow = CCSprite::createWithSpriteFrameName(frameName);
+            if (!glow) glow = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png");
+            if (glow) {
+                glow->setPosition({ x, y });
+                glow->setScale(scale * 1.18f);
+                glow->setColor({ 150, 250, 255 });
+                glow->setOpacity(130);
+                glow->setBlendFunc({ GL_SRC_ALPHA, GL_ONE });
+                glow->setZOrder(61);
+                m_objectLayer->addChild(glow);
             }
         }
-        return PlayLayer::init(level, useReplay, dontCreateObjects);
     }
 
     void setupHasCompleted() {
@@ -330,6 +335,11 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
             m_fields->m_coordLbl->setPosition({ 88.0f, win.height - 18.0f });
             m_fields->m_coordLbl->setZOrder(999);
             this->addChild(m_fields->m_coordLbl);
+
+            // Amas de vrais cristaux de l'editeur GD poses sur le sol exact (X: 960 | Y: 330) !
+            spawnEditorCrystalSprite("crystal_01_001.png", 960.0f, 330.0f, 1.55f, { 80, 235, 255 });
+            spawnEditorCrystalSprite("crystal_02_001.png", 940.0f, 324.0f, 1.25f, { 130, 250, 255 });
+            spawnEditorCrystalSprite("crystal_03_001.png", 980.0f, 324.0f, 1.25f, { 50, 210, 255 });
         }
     }
 
