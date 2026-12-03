@@ -222,26 +222,17 @@ public:
     }
 };
 
-class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
-    struct Fields {
-        CCMenu* m_secretsMenu = nullptr;
-        CCPoint m_baseOffset = { -36.0f, 104.0f };
-    };
-
-    bool init(bool returning) {
-        if (!LevelAreaInnerLayer::init(returning)) return false;
+    void update(float dt) {
+        LevelAreaInnerLayer::update(dt);
+        if (!m_fields->m_secretsMenu || this->getChildrenCount() <= 1) return;
         auto win = CCDirector::sharedDirector()->getWinSize();
-
-        auto spr = ButtonSprite::create("Secrets", 54, true, "goldFont.fnt", "GJ_button_05.png", 22.0f, 0.42f);
-        auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(TowerInnerSecretsHook::onTowerQuestionMark));
-        auto menu = CCMenu::createWithItem(btn);
-        menu->setPosition({ win.width * 0.5f + m_fields->m_baseOffset.x, win.height * 0.5f + m_fields->m_baseOffset.y });
-        menu->setZOrder(999);
-        this->addChild(menu);
-        m_fields->m_secretsMenu = menu;
-
-        this->scheduleUpdate();
-        return true;
+        auto roomNode = static_cast<CCNode*>(this->getChildren()->objectAtIndex(1));
+        float s = roomNode->getScale();
+        m_fields->m_secretsMenu->setScale(s);
+        m_fields->m_secretsMenu->setPosition({
+            win.width * 0.5f + (roomNode->getPositionX() - win.width * 0.5f) + m_fields->m_baseOffset.x * s,
+            win.height * 0.5f + (roomNode->getPositionY() - win.height * 0.5f) + m_fields->m_baseOffset.y * s
+        });
     }
 
     void update(float dt) {
