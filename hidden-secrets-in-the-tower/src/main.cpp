@@ -291,12 +291,14 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
 };
 
   class $modify(CrystalisedCellarEditorHook, PlayLayer) {
-    void spawnEditorCrystal(int objectID, float x, float y, float scale = 1.0f) {
+    void spawnEditorObj(int objectID, float x, float y, float scale, ccColor3B color) {
         if (auto obj = GameObject::createWithKey(objectID)) {
             obj->setPosition({ x, y });
             obj->setScale(scale);
-            obj->setColor({ 100, 235, 255 });
+            obj->setColor(color);
+            obj->setZOrder(60);
             this->addObject(obj);
+            this->addToSection(obj);
         }
     }
 
@@ -308,7 +310,9 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
             obj->setPosition({ x, y });
             obj->setScale(scale);
             obj->setColor(color);
+            obj->setZOrder(65);
             this->addObject(obj);
+            this->addToSection(obj);
         }
     }
 
@@ -320,16 +324,13 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
         bool isCellar = (m_level->m_levelID == 5003 || name == "The Cellar" || name == "The Crystal Cellar" || name == "The Crystalised Cellar");
         if (!isCellar) return;
 
-        spawnEditorText("ESCAPE!", 5600.0f, 255.0f, 1.15f, { 255, 95, 95 });
+        // 1. Le gros Cristal cyan lumineux juste devant le joueur (comme sur la 2e photo !)
+        spawnEditorObj(1705, 480.0f, 108.0f, 1.55f, { 90, 240, 255 });
+        spawnEditorObj(1706, 462.0f, 102.0f, 1.25f, { 140, 250, 255 });
+        spawnEditorObj(1707, 498.0f, 102.0f, 1.25f, { 60, 210, 255 });
 
-        spawnEditorCrystal(1705, 420.0f, 105.0f, 1.2f);
-        spawnEditorCrystal(1706, 455.0f, 105.0f, 1.0f);
-        spawnEditorCrystal(1705, 620.0f, 105.0f, 1.3f);
-        spawnEditorCrystal(1706, 930.0f, 195.0f, 1.1f);
-        spawnEditorCrystal(1705, 1350.0f, 105.0f, 1.4f);
-        spawnEditorCrystal(1706, 2350.0f, 105.0f, 1.5f);
-        spawnEditorCrystal(1705, 4200.0f, 135.0f, 1.8f);
-        spawnEditorCrystal(1706, 5600.0f, 135.0f, 2.0f);
+        // 2. Escape! avec la meme ecriture stylee que "The Cellar"
+        spawnEditorText("Escape!", 5600.0f, 255.0f, 1.15f, { 255, 90, 90 });
     }
 };
 
