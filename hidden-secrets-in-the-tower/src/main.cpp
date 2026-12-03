@@ -83,7 +83,7 @@ class $modify(CrystalisedCellarEditorHook, PlayLayer) {
                 "1,914,2,5600,3,260,31,RVNDQVBFITA=;"
                 "1,1520,2,5600,3,150,75,4.5,84,2.5,36,1;";
 
-            this->createObjectsFromSetup(editorObjects);
+            this->GJBaseGameLayer::createObjectsFromSetup(editorObjects);
         }
         return true;
     }
