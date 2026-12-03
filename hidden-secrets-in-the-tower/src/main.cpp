@@ -310,7 +310,7 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
                         "1,1705,2,960,3,330,24,5,25,60,32,1.65;"
                         "1,1706,2,940,3,324,24,5,25,60,32,1.30;"
                         "1,1707,2,980,3,324,24,5,25,60,32,1.30;";
-                    level->m_levelString = ZipUtils::compressString(raw, false, 0);
+                    level->m_levelString = ZipUtils::compressString(raw, false);
                 }
             }
         }
