@@ -222,30 +222,28 @@ public:
     }
 };
 
-    void update(float dt) {
-        LevelAreaInnerLayer::update(dt);
-        if (!m_fields->m_secretsMenu || this->getChildrenCount() <= 1) return;
-        auto win = CCDirector::sharedDirector()->getWinSize();
-        auto roomNode = static_cast<CCNode*>(this->getChildren()->objectAtIndex(1));
-        float s = roomNode->getScale();
-        m_fields->m_secretsMenu->setScale(s);
-        m_fields->m_secretsMenu->setPosition({
-            win.width * 0.5f + (roomNode->getPositionX() - win.width * 0.5f) + m_fields->m_baseOffset.x * s,
-            win.height * 0.5f + (roomNode->getPositionY() - win.height * 0.5f) + m_fields->m_baseOffset.y * s
-        });
-    }
+class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
+    bool init(bool returning) {
+        if (!LevelAreaInnerLayer::init(returning)) return false;
 
-    void update(float dt) {
-        LevelAreaInnerLayer::update(dt);
-        if (!m_fields->m_secretsMenu || this->getChildrenCount() == 0) return;
-        auto win = CCDirector::sharedDirector()->getWinSize();
-        auto roomNode = static_cast<CCNode*>(this->getChildren()->objectAtIndex(0));
-        float s = roomNode->getScale();
-        m_fields->m_secretsMenu->setScale(s);
-        m_fields->m_secretsMenu->setPosition({
-            win.width * 0.5f + (roomNode->getPositionX() - win.width * 0.5f) + m_fields->m_baseOffset.x * s,
-            win.height * 0.5f + (roomNode->getPositionY() - win.height * 0.5f) + m_fields->m_baseOffset.y * s
-        });
+        auto spr = ButtonSprite::create("Secrets", 54, true, "goldFont.fnt", "GJ_button_05.png", 22.0f, 0.42f);
+        spr->setCascadeOpacityEnabled(true);
+        auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(TowerInnerSecretsHook::onTowerQuestionMark));
+        btn->setCascadeOpacityEnabled(true);
+
+        auto menu = CCMenu::createWithItem(btn);
+        menu->setCascadeOpacityEnabled(true);
+        menu->setPosition({ 48.0f, 32.0f });
+        menu->setZOrder(999);
+        this->addChild(menu);
+
+        menu->setOpacity(0);
+        menu->runAction(CCSequence::create(
+            CCDelayTime::create(returning ? 0.0f : 0.35f),
+            CCFadeIn::create(0.45f),
+            nullptr
+        ));
+        return true;
     }
 
     void onTowerQuestionMark(CCObject*) {
