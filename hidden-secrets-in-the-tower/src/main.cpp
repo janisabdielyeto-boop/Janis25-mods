@@ -290,10 +290,9 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
     }
 };
 
-  class $modify(CrystalisedCellarEditorHook, PlayLayer) {
+ class $modify(CrystalisedCellarEditorHook, PlayLayer) {
     struct Fields {
         bool m_active = false;
-        bool m_spawned = false;
         CCLabelBMFont* m_coordLbl = nullptr;
     };
 
@@ -303,6 +302,7 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
             obj->setScale(scale);
             obj->setColor(color);
             obj->setZOrder(60);
+            if (m_objectLayer) m_objectLayer->addChild(obj);
             this->addObject(obj);
             this->addToSection(obj);
         }
@@ -324,25 +324,18 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
         m_fields->m_coordLbl->setPosition({ 88.0f, win.height - 18.0f });
         m_fields->m_coordLbl->setZOrder(999);
         this->addChild(m_fields->m_coordLbl);
+
+        // Pose directe du Cristal cyan lumineux sur le sol exact (X: 960 | Y: 330) !
+        spawnEditorObj(1705, 960.0f, 330.0f, 1.65f, { 90, 240, 255 });
+        spawnEditorObj(1706, 940.0f, 324.0f, 1.30f, { 140, 250, 255 });
+        spawnEditorObj(1707, 980.0f, 324.0f, 1.30f, { 60, 210, 255 });
     }
 
     void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
         if (!m_fields->m_active || !m_player1) return;
-
-        float px = m_player1->getPositionX();
-        float py = m_player1->getPositionY();
-
         if (m_fields->m_coordLbl) {
-            m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", px, py).c_str());
-        }
-
-        // Pose le cristal cyan directement sur le sol devant toi des que le joueur est place !
-        if (!m_fields->m_spawned && px > 10.0f) {
-            m_fields->m_spawned = true;
-            spawnEditorObj(1705, px + 140.0f, py + 15.0f, 1.55f, { 90, 240, 255 });
-            spawnEditorObj(1706, px + 122.0f, py + 9.0f, 1.25f, { 140, 250, 255 });
-            spawnEditorObj(1707, px + 158.0f, py + 9.0f, 1.25f, { 60, 210, 255 });
+            m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", m_player1->getPositionX(), m_player1->getPositionY()).c_str());
         }
     }
 };
