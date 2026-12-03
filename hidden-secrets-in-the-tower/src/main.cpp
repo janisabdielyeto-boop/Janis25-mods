@@ -226,20 +226,28 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
     bool init(bool returning) {
         if (!LevelAreaInnerLayer::init(returning)) return false;
 
-        auto qLbl = CCLabelBMFont::create("?", "goldFont.fnt");
-        qLbl->setScale(0.85f);
-        auto qSpr = ButtonSprite::create("?", 22, true, "goldFont.fnt", "GJ_button_01.png", 26.0f, 0.75f);
-        qSpr->setScale(0.78f);
+        auto spr = ButtonSprite::create("Secrets", 52, true, "goldFont.fnt", "GJ_button_05.png", 22.0f, 0.40f);
+        auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(TowerInnerSecretsHook::onTowerQuestionMark));
 
-        auto qBtn = CCMenuItemSpriteExtra::create(qSpr, this, menu_selector(TowerInnerSecretsHook::onTowerQuestionMark));
-        auto menu = CCMenu::createWithItem(qBtn);
-        menu->setPosition({ 382.0f, 258.0f });
-        menu->setZOrder(100);
-
+        bool attached = false;
         if (this->getChildrenCount() > 0) {
-            static_cast<CCNode*>(this->getChildren()->objectAtIndex(0))->addChild(menu);
-        } else {
-            this->addChild(menu);
+            auto container = static_cast<CCNode*>(this->getChildren()->objectAtIndex(0));
+            for (auto* child : CCArrayExt<CCNode*>(container->getChildren())) {
+                if (auto menu = typeinfo_cast<CCMenu*>(child)) {
+                    if (menu->getChildrenCount() > 0) {
+                        auto firstItem = static_cast<CCNode*>(menu->getChildren()->objectAtIndex(0));
+                        btn->setPosition({ firstItem->getPositionX() + 62.0f, firstItem->getPositionY() });
+                        menu->addChild(btn);
+                        attached = true;
+                        break;
+                    }
+                }
+            }
+            if (!attached) {
+                auto menu = CCMenu::createWithItem(btn);
+                menu->setPosition({ 248.0f, 262.0f });
+                container->addChild(menu, 100);
+            }
         }
         return true;
     }
