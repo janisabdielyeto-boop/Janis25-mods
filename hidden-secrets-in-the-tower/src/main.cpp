@@ -8,27 +8,36 @@ static bool isCellarSecretActive() {
     return Mod::get()->getSavedValue<bool>("tower_cellar_active", false);
 }
 
+static void showTowerSecretsModal();
+
+class TowerSecretsDelegate : public FLAlertLayerProtocol {
+public:
+    void FLAlert_Clicked(FLAlertLayer*, bool btn2) override {
+        if (btn2) {
+            bool next = !isCellarSecretActive();
+            Mod::get()->setSavedValue("tower_cellar_active", next);
+            if (next) Mod::get()->setSavedValue("tower_secret_3", true);
+            showTowerSecretsModal();
+        }
+    }
+};
+
+static TowerSecretsDelegate s_towerDelegate;
+
 static void showTowerSecretsModal() {
     bool active = isCellarSecretActive();
-    geode::createQuickPopup(
+    FLAlertLayer::create(
+        &s_towerDelegate,
         "The Tower - Available Secrets",
         fmt::format(
             "<cb>#5003 The Crystalised Cellar</c> [{}]\n"
-            "<cy>What it does:</c> Spawns native GD Editor crystals (ID 1705/1706) & crystal pillars into The Cellar!\n"
+            "<cy>What it does:</c> Spawns native GD Editor crystals (ID 1705/1706) into The Cellar!\n"
             "<cg>Where & How:</c> Click Activate below, then enter <cy>The Cellar</c> (3rd door) or <cy>The Crystal Cellar</c>!",
             active ? "ACTIVE" : "DISABLED"
         ),
         "Close",
-        active ? "DESACTIVATE" : "ACTIVATE",
-        [](auto, bool btn2) {
-            if (btn2) {
-                bool next = !isCellarSecretActive();
-                Mod::get()->setSavedValue("tower_cellar_active", next);
-                if (next) Mod::get()->setSavedValue("tower_secret_3", true);
-                showTowerSecretsModal();
-            }
-        }
-    );
+        active ? "DESACTIVATE" : "ACTIVATE"
+    )->show();
 }
 
 class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
@@ -77,7 +86,6 @@ class $modify(CrystalisedCellarEditorHook, PlayLayer) {
         bool isCellar = (m_level->m_levelID == 5003 || name == "The Cellar" || name == "The Crystal Cellar" || name == "The Crystalised Cellar");
         if (!isCellar) return;
 
-        // Pose de vrais cristaux natifs de l'editeur GD (ID 1705 & 1706) dans The Cellar
         spawnEditorCrystal(1705, 420.0f, 105.0f, 1.2f);
         spawnEditorCrystal(1706, 455.0f, 105.0f, 1.0f);
         spawnEditorCrystal(1705, 620.0f, 105.0f, 1.3f);
