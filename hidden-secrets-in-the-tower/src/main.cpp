@@ -291,26 +291,18 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
 };
 
   class $modify(CrystalisedCellarEditorHook, PlayLayer) {
+    struct Fields {
+        bool m_active = false;
+        bool m_spawned = false;
+        CCLabelBMFont* m_coordLbl = nullptr;
+    };
+
     void spawnEditorObj(int objectID, float x, float y, float scale, ccColor3B color) {
         if (auto obj = GameObject::createWithKey(objectID)) {
             obj->setPosition({ x, y });
             obj->setScale(scale);
             obj->setColor(color);
             obj->setZOrder(60);
-            this->addObject(obj);
-            this->addToSection(obj);
-        }
-    }
-
-    void spawnEditorText(const char* text, float x, float y, float scale, ccColor3B color) {
-        if (auto obj = GameObject::createWithKey(914)) {
-            if (auto txtObj = typeinfo_cast<TextGameObject*>(obj)) {
-                txtObj->updateTextObject(text, false);
-            }
-            obj->setPosition({ x, y });
-            obj->setScale(scale);
-            obj->setColor(color);
-            obj->setZOrder(65);
             this->addObject(obj);
             this->addToSection(obj);
         }
@@ -324,13 +316,34 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
         bool isCellar = (m_level->m_levelID == 5003 || name == "The Cellar" || name == "The Crystal Cellar" || name == "The Crystalised Cellar");
         if (!isCellar) return;
 
-        // 1. Le gros Cristal cyan lumineux juste devant le joueur (comme sur la 2e photo !)
-        spawnEditorObj(1705, 480.0f, 108.0f, 1.55f, { 90, 240, 255 });
-        spawnEditorObj(1706, 462.0f, 102.0f, 1.25f, { 140, 250, 255 });
-        spawnEditorObj(1707, 498.0f, 102.0f, 1.25f, { 60, 210, 255 });
+        m_fields->m_active = true;
+        auto win = CCDirector::sharedDirector()->getWinSize();
+        m_fields->m_coordLbl = CCLabelBMFont::create("X: 0 | Y: 0", "bigFont.fnt");
+        m_fields->m_coordLbl->setScale(0.32f);
+        m_fields->m_coordLbl->setOpacity(170);
+        m_fields->m_coordLbl->setPosition({ 88.0f, win.height - 18.0f });
+        m_fields->m_coordLbl->setZOrder(999);
+        this->addChild(m_fields->m_coordLbl);
+    }
 
-        // 2. Escape! avec la meme ecriture stylee que "The Cellar"
-        spawnEditorText("Escape!", 5600.0f, 255.0f, 1.15f, { 255, 90, 90 });
+    void postUpdate(float dt) {
+        PlayLayer::postUpdate(dt);
+        if (!m_fields->m_active || !m_player1) return;
+
+        float px = m_player1->getPositionX();
+        float py = m_player1->getPositionY();
+
+        if (m_fields->m_coordLbl) {
+            m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", px, py).c_str());
+        }
+
+        // Pose le cristal cyan directement sur le sol devant toi des que le joueur est place !
+        if (!m_fields->m_spawned && px > 10.0f) {
+            m_fields->m_spawned = true;
+            spawnEditorObj(1705, px + 140.0f, py + 15.0f, 1.55f, { 90, 240, 255 });
+            spawnEditorObj(1706, px + 122.0f, py + 9.0f, 1.25f, { 140, 250, 255 });
+            spawnEditorObj(1707, px + 158.0f, py + 9.0f, 1.25f, { 60, 210, 255 });
+        }
     }
 };
 
