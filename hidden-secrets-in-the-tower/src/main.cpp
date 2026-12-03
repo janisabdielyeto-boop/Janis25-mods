@@ -229,11 +229,11 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
         auto spr = ButtonSprite::create("Secrets", 54, true, "goldFont.fnt", "GJ_button_05.png", 22.0f, 0.42f);
         auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(TowerInnerSecretsHook::onTowerQuestionMark));
         auto menu = CCMenu::createWithItem(btn);
-        menu->setPosition({ 236.0f, 264.0f });
+        menu->setPosition({ -48.0f, 104.0f });
         menu->setZOrder(999);
 
-        if (this->getChildrenCount() > 1) {
-    static_cast<CCNode*>(this->getChildren()->objectAtIndex(1))->addChild(menu);
+        if (this->getChildrenCount() > 0) {
+            static_cast<CCNode*>(this->getChildren()->objectAtIndex(0))->addChild(menu);
         } else {
             this->addChild(menu);
         }
