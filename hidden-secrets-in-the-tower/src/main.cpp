@@ -232,8 +232,8 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
         menu->setPosition({ 236.0f, 264.0f });
         menu->setZOrder(999);
 
-        if (this->getChildrenCount() > 0) {
-            static_cast<CCNode*>(this->getChildren()->objectAtIndex(0))->addChild(menu);
+        if (this->getChildrenCount() > 1) {
+    static_cast<CCNode*>(this->getChildren()->objectAtIndex(1))->addChild(menu);
         } else {
             this->addChild(menu);
         }
