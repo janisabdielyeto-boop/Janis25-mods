@@ -302,7 +302,7 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
             std::string name = level->m_levelName;
             bool isCellar = (level->m_levelID == 5003 || name == "The Cellar" || name == "The Crystal Cellar" || name == "The Crystalised Cellar");
             if (isCellar && !std::string(level->m_levelString).empty()) {
-                std::string raw = ZipUtils::decompressString(std::string(level->m_levelString));
+                std::string raw = ZipUtils::decompressString(std::string(level->m_levelString), false, 0);
                 if (!raw.empty()) {
                     if (raw.back() != ';') raw += ";";
                     // Injection directe de vrais objets natifs de l'editeur GD a X=960, Y=330 !
@@ -310,7 +310,7 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
                         "1,1705,2,960,3,330,24,5,25,60,32,1.65;"
                         "1,1706,2,940,3,324,24,5,25,60,32,1.30;"
                         "1,1707,2,980,3,324,24,5,25,60,32,1.30;";
-                    level->m_levelString = ZipUtils::compressString(raw);
+                    level->m_levelString = ZipUtils::compressString(raw, false, 0);
                 }
             }
         }
