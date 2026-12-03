@@ -225,14 +225,18 @@ public:
 class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
     bool init(bool returning) {
         if (!LevelAreaInnerLayer::init(returning)) return false;
-        auto win = CCDirector::sharedDirector()->getWinSize();
 
         auto spr = ButtonSprite::create("Secrets", 54, true, "goldFont.fnt", "GJ_button_05.png", 22.0f, 0.42f);
         auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(TowerInnerSecretsHook::onTowerQuestionMark));
         auto menu = CCMenu::createWithItem(btn);
-        menu->setPosition({ win.width * 0.5f - 48.0f, win.height - 56.0f });
+        menu->setPosition({ 236.0f, 264.0f });
         menu->setZOrder(999);
-        this->addChild(menu);
+
+        if (this->getChildrenCount() > 0) {
+            static_cast<CCNode*>(this->getChildren()->objectAtIndex(0))->addChild(menu);
+        } else {
+            this->addChild(menu);
+        }
         return true;
     }
 
