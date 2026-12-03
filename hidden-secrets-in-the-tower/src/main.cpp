@@ -228,12 +228,12 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
 
         auto qLbl = CCLabelBMFont::create("?", "goldFont.fnt");
         qLbl->setScale(0.85f);
-        auto qSpr = CircleButtonSprite::create(qLbl, CircleBaseColor::Green, CircleBaseSize::Small);
-        qSpr->setScale(0.56f);
+        auto qSpr = ButtonSprite::create("?", 22, true, "goldFont.fnt", "GJ_button_01.png", 26.0f, 0.75f);
+        qSpr->setScale(0.78f);
 
         auto qBtn = CCMenuItemSpriteExtra::create(qSpr, this, menu_selector(TowerInnerSecretsHook::onTowerQuestionMark));
         auto menu = CCMenu::createWithItem(qBtn);
-        menu->setPosition({ 238.0f, 258.0f });
+        menu->setPosition({ 382.0f, 258.0f });
         menu->setZOrder(100);
 
         if (this->getChildrenCount() > 0) {
