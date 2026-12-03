@@ -290,15 +290,6 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
     }
 };
 
-class $modify(CrystalisedCellarEditorHook, PlayLayer) {
-    void spawnEditorCrystal(int objectID, float x, float y, float scale = 1.0f) {
-        if (auto obj = GameObject::createWithKey(objectID)) {
-            obj->setPosition({ x, y });
-            obj->setScale(scale);
-            this->addObject(obj);
-        }
-    }
-
     void setupHasCompleted() {
         PlayLayer::setupHasCompleted();
         if (!m_level || !isCellarSecretActive()) return;
@@ -307,6 +298,10 @@ class $modify(CrystalisedCellarEditorHook, PlayLayer) {
         bool isCellar = (m_level->m_levelID == 5003 || name == "The Cellar" || name == "The Crystal Cellar" || name == "The Crystalised Cellar");
         if (!isCellar) return;
 
+        // Uniquement ESCAPE! en vrai Text Object de l'editeur (ID 914)
+        spawnEditorText("ESCAPE!", 5600.0f, 255.0f, 1.15f, { 255, 95, 95 });
+
+        // Cristaux natifs de l'editeur (ID 1705 & 1706)
         spawnEditorCrystal(1705, 420.0f, 105.0f, 1.2f);
         spawnEditorCrystal(1706, 455.0f, 105.0f, 1.0f);
         spawnEditorCrystal(1705, 620.0f, 105.0f, 1.3f);
@@ -316,4 +311,3 @@ class $modify(CrystalisedCellarEditorHook, PlayLayer) {
         spawnEditorCrystal(1705, 4200.0f, 135.0f, 1.8f);
         spawnEditorCrystal(1706, 5600.0f, 135.0f, 2.0f);
     }
-};
