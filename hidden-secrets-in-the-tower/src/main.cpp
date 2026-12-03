@@ -1,4 +1,5 @@
 #include <Geode/Geode.hpp>
+#include <Geode/utils/cocos.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/LevelAreaInnerLayer.hpp>
 
@@ -296,47 +297,46 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
         CCLabelBMFont* m_coordLbl = nullptr;
     };
 
-    void spawnEditorObj(int objectID, float x, float y, float scale, ccColor3B color) {
-        if (auto obj = GameObject::createWithKey(objectID)) {
-            obj->setPosition({ x, y });
-            obj->setScale(scale);
-            obj->setColor(color);
-            obj->setZOrder(60);
-            if (m_objectLayer) m_objectLayer->addChild(obj);
-            this->addObject(obj);
-            this->addToSection(obj);
+    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+        if (level && isCellarSecretActive()) {
+            std::string name = level->m_levelName;
+            bool isCellar = (level->m_levelID == 5003 || name == "The Cellar" || name == "The Crystal Cellar" || name == "The Crystalised Cellar");
+            if (isCellar && !std::string(level->m_levelString).empty()) {
+                std::string raw = ZipUtils::decompressString(std::string(level->m_levelString));
+                if (!raw.empty()) {
+                    if (raw.back() != ';') raw += ";";
+                    // Injection directe de vrais objets natifs de l'editeur GD a X=960, Y=330 !
+                    raw +=
+                        "1,1705,2,960,3,330,24,5,25,60,32,1.65;"
+                        "1,1706,2,940,3,324,24,5,25,60,32,1.30;"
+                        "1,1707,2,980,3,324,24,5,25,60,32,1.30;";
+                    level->m_levelString = ZipUtils::compressString(raw);
+                }
+            }
         }
+        return PlayLayer::init(level, useReplay, dontCreateObjects);
     }
 
     void setupHasCompleted() {
         PlayLayer::setupHasCompleted();
         if (!m_level || !isCellarSecretActive()) return;
-
         std::string name = m_level->m_levelName;
-        bool isCellar = (m_level->m_levelID == 5003 || name == "The Cellar" || name == "The Crystal Cellar" || name == "The Crystalised Cellar");
-        if (!isCellar) return;
-
-        m_fields->m_active = true;
-        auto win = CCDirector::sharedDirector()->getWinSize();
-        m_fields->m_coordLbl = CCLabelBMFont::create("X: 0 | Y: 0", "bigFont.fnt");
-        m_fields->m_coordLbl->setScale(0.32f);
-        m_fields->m_coordLbl->setOpacity(170);
-        m_fields->m_coordLbl->setPosition({ 88.0f, win.height - 18.0f });
-        m_fields->m_coordLbl->setZOrder(999);
-        this->addChild(m_fields->m_coordLbl);
-
-        // Pose directe du Cristal cyan lumineux sur le sol exact (X: 960 | Y: 330) !
-        spawnEditorObj(1705, 960.0f, 330.0f, 1.65f, { 90, 240, 255 });
-        spawnEditorObj(1706, 940.0f, 324.0f, 1.30f, { 140, 250, 255 });
-        spawnEditorObj(1707, 980.0f, 324.0f, 1.30f, { 60, 210, 255 });
+        if (m_level->m_levelID == 5003 || name == "The Cellar" || name == "The Crystal Cellar" || name == "The Crystalised Cellar") {
+            m_fields->m_active = true;
+            auto win = CCDirector::sharedDirector()->getWinSize();
+            m_fields->m_coordLbl = CCLabelBMFont::create("X: 0 | Y: 0", "bigFont.fnt");
+            m_fields->m_coordLbl->setScale(0.32f);
+            m_fields->m_coordLbl->setOpacity(170);
+            m_fields->m_coordLbl->setPosition({ 88.0f, win.height - 18.0f });
+            m_fields->m_coordLbl->setZOrder(999);
+            this->addChild(m_fields->m_coordLbl);
+        }
     }
 
     void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
-        if (!m_fields->m_active || !m_player1) return;
-        if (m_fields->m_coordLbl) {
-            m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", m_player1->getPositionX(), m_player1->getPositionY()).c_str());
-        }
+        if (!m_fields->m_active || !m_player1 || !m_fields->m_coordLbl) return;
+        m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", m_player1->getPositionX(), m_player1->getPositionY()).c_str());
     }
 };
 
