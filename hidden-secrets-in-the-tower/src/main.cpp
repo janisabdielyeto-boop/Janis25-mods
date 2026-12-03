@@ -15,21 +15,24 @@ static void showTowerSecretsModal() {
 class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
     bool init(bool returning) {
         if (!LevelAreaInnerLayer::init(returning)) return false;
-        auto win = CCDirector::sharedDirector()->getWinSize();
 
-        // Vrai bouton rond avec un "?" dore au centre, juste a droite de la fleche cadenassée !
         auto qLbl = CCLabelBMFont::create("?", "goldFont.fnt");
         qLbl->setScale(0.85f);
         auto qSpr = CircleButtonSprite::create(qLbl, CircleBaseColor::Green, CircleBaseSize::Small);
-        qSpr->setScale(0.85f);
+        qSpr->setScale(0.56f);
 
         auto qBtn = CCMenuItemSpriteExtra::create(
             qSpr, this, menu_selector(TowerInnerSecretsHook::onTowerQuestionMark)
         );
         auto menu = CCMenu::createWithItem(qBtn);
-        menu->setPosition({ win.width * 0.5f - 82.0f, win.height - 62.0f });
+        menu->setPosition({ -25.0f, 112.0f });
         menu->setZOrder(100);
-        this->addChild(menu);
+
+        if (m_mainLayer) {
+            m_mainLayer->addChild(menu);
+        } else {
+            this->addChild(menu);
+        }
 
         return true;
     }
