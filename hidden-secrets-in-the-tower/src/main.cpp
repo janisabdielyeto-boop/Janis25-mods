@@ -81,7 +81,7 @@ class $modify(CrystalisedCellarEditorHook, PlayLayer) {
                         "1,1006,2,2350,3,150,7,40,8,190,9,255,10,0.8,36,1;"
                         "1,914,2,5600,3,260,31,RVNDQVBFITA=;"
                         "1,1520,2,5600,3,150,75,4.5,84,2.5,36,1;";
-                    level->m_levelString = ZipUtils::compressString(raw, false, 0);
+                    level->m_levelString = ZipUtils::compressString(gd::string(raw), false, 0);
                 }
             }
         }
