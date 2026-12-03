@@ -225,30 +225,14 @@ public:
 class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
     bool init(bool returning) {
         if (!LevelAreaInnerLayer::init(returning)) return false;
+        auto win = CCDirector::sharedDirector()->getWinSize();
 
-        auto spr = ButtonSprite::create("Secrets", 52, true, "goldFont.fnt", "GJ_button_05.png", 22.0f, 0.40f);
+        auto spr = ButtonSprite::create("Secrets", 54, true, "goldFont.fnt", "GJ_button_05.png", 22.0f, 0.42f);
         auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(TowerInnerSecretsHook::onTowerQuestionMark));
-
-        bool attached = false;
-        if (this->getChildrenCount() > 0) {
-            auto container = static_cast<CCNode*>(this->getChildren()->objectAtIndex(0));
-            for (auto* child : CCArrayExt<CCNode*>(container->getChildren())) {
-                if (auto menu = typeinfo_cast<CCMenu*>(child)) {
-                    if (menu->getChildrenCount() > 0) {
-                        auto firstItem = static_cast<CCNode*>(menu->getChildren()->objectAtIndex(0));
-                        btn->setPosition({ firstItem->getPositionX() + 62.0f, firstItem->getPositionY() });
-                        menu->addChild(btn);
-                        attached = true;
-                        break;
-                    }
-                }
-            }
-            if (!attached) {
-                auto menu = CCMenu::createWithItem(btn);
-                menu->setPosition({ 248.0f, 262.0f });
-                container->addChild(menu, 100);
-            }
-        }
+        auto menu = CCMenu::createWithItem(btn);
+        menu->setPosition({ win.width * 0.5f - 48.0f, win.height - 56.0f });
+        menu->setZOrder(999);
+        this->addChild(menu);
         return true;
     }
 
