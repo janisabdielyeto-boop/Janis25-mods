@@ -1,5 +1,4 @@
 #include <Geode/Geode.hpp>
-#include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/LevelAreaInnerLayer.hpp>
 
 using namespace geode::prelude;
@@ -43,19 +42,3 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
     }
 };
 
-class $modify(TowerPauseHook, PauseLayer) {
-    void customSetup() {
-        PauseLayer::customSetup();
-        auto win = CCDirector::sharedDirector()->getWinSize();
-        auto spr = ButtonSprite::create("Tower Secrets", 78, true, "goldFont.fnt", "GJ_button_05.png", 24.0f, 0.42f);
-        auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(TowerPauseHook::onOpenTowerSecrets));
-        auto menu = CCMenu::createWithItem(btn);
-        menu->setPosition({ 58.0f, win.height - 172.0f });
-        menu->setZOrder(100);
-        this->addChild(menu);
-    }
-
-    void onOpenTowerSecrets(CCObject*) {
-        showTowerSecretsModal();
-    }
-};
