@@ -13,7 +13,7 @@ static void showTowerSecretsModal() {
     geode::createQuickPopup(
         "The Tower - Available Secrets",
         fmt::format(
-            "<cb>#5003 The Crystalised Cellar</c> [{}]\n"
+            "<cb>#5003 The Crystallised Cellar</c> [{}]\n"
             "<cy>What it does:</c> Injects native Editor crystals, Text Objects, Pulse & Shake triggers into The Cellar!\n"
             "<cg>Where & How:</c> Click Activate below, then enter <cy>The Cellar</c> (3rd door) or <cy>The Crystal Cellar</c>!",
             active ? "ACTIVE" : "DISABLED"
@@ -60,11 +60,11 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
     }
 };
 
-class $modify(CrystalisedCellarEditorHook, PlayLayer) {
+class $modify(CrystallisedCellarEditorHook, PlayLayer) {
     bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
         if (level && isCellarSecretActive()) {
             std::string name = level->m_levelName;
-            bool isCellar = (level->m_levelID == 5003 || name == "The Cellar" || name == "The Crystal Cellar" || name == "The Crystalised Cellar");
+            bool isCellar = (level->m_levelID == 5003 || name == "The Cellar" || name == "The Crystal Cellar" || name == "The Crystallised Cellar");
             if (isCellar && !std::string(level->m_levelString).empty()) {
                 std::string raw = ZipUtils::decompressString(level->m_levelString, false, 0);
                 if (!raw.empty()) {
