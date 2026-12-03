@@ -1,6 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PauseLayer.hpp>
-#include <Geode/modify/LevelAreaLayer.hpp>
+#include <Geode/modify/LevelAreaInnerLayer.hpp>
 
 using namespace geode::prelude;
 
@@ -12,20 +12,22 @@ static void showTowerSecretsModal() {
     )->show();
 }
 
-class $modify(TowerDoorSecretsHook, LevelAreaLayer) {
-    bool init() {
-        if (!LevelAreaLayer::init()) return false;
+class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
+    bool init(bool returning) {
+        if (!LevelAreaInnerLayer::init(returning)) return false;
         auto win = CCDirector::sharedDirector()->getWinSize();
 
-        auto qSpr = CCSprite::createWithSpriteFrameName("GJ_helpBtn_001.png");
-        if (!qSpr) qSpr = CCSprite::createWithSpriteFrameName("GJ_infoBtn_001.png");
+        // Vrai bouton rond avec un "?" dore au centre, juste a droite de la fleche cadenassée !
+        auto qLbl = CCLabelBMFont::create("?", "goldFont.fnt");
+        qLbl->setScale(0.85f);
+        auto qSpr = CircleButtonSprite::create(qLbl, CircleBaseColor::Green, CircleBaseSize::Small);
         qSpr->setScale(0.85f);
 
         auto qBtn = CCMenuItemSpriteExtra::create(
-            qSpr, this, menu_selector(TowerDoorSecretsHook::onTowerQuestionMark)
+            qSpr, this, menu_selector(TowerInnerSecretsHook::onTowerQuestionMark)
         );
         auto menu = CCMenu::createWithItem(qBtn);
-        menu->setPosition({ win.width * 0.5f - 45.0f, win.height - 52.0f });
+        menu->setPosition({ win.width * 0.5f - 82.0f, win.height - 62.0f });
         menu->setZOrder(100);
         this->addChild(menu);
 
