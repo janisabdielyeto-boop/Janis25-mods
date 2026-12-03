@@ -1,6 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PauseLayer.hpp>
-#include <Geode/modify/LevelTowerLayer.hpp>
+#include <Geode/modify/LevelAreaLayer.hpp>
 
 using namespace geode::prelude;
 
@@ -12,9 +12,9 @@ static void showTowerSecretsModal() {
     )->show();
 }
 
-class $modify(TowerDoorSecretsHook, LevelTowerLayer) {
+class $modify(TowerDoorSecretsHook, LevelAreaLayer) {
     bool init() {
-        if (!LevelTowerLayer::init()) return false;
+        if (!LevelAreaLayer::init()) return false;
         auto win = CCDirector::sharedDirector()->getWinSize();
 
         auto qSpr = CCSprite::createWithSpriteFrameName("GJ_helpBtn_001.png");
