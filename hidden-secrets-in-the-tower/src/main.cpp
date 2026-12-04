@@ -7,7 +7,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
 
     void setupHasCompleted() {
         PlayLayer::setupHasCompleted();
-        if (!m_level || !isEarlyBombActive()) return;
+        if (!m_level || !isCellarSecretActive()) return;
         std::string name = m_level->m_levelName;
         if (m_level->m_levelID == 5003 || name == "The Cellar" || name == "Cellar Early Bomb") {
             m_fields->m_active = true;
