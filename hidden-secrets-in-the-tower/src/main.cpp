@@ -336,7 +336,7 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
             m_fields->m_coordLbl->setZOrder(999);
             this->addChild(m_fields->m_coordLbl);
 
-            // Amas de vrais cristaux de l'editeur GD poses sur le sol exact (X: 960 | Y: 330) !
+            // Amas de vrais cristaux cyan lumineux poses sur le sol exact (X: 960 | Y: 330) !
             spawnEditorCrystalSprite("crystal_01_001.png", 960.0f, 330.0f, 1.55f, { 80, 235, 255 });
             spawnEditorCrystalSprite("crystal_02_001.png", 940.0f, 324.0f, 1.25f, { 130, 250, 255 });
             spawnEditorCrystalSprite("crystal_03_001.png", 980.0f, 324.0f, 1.25f, { 50, 210, 255 });
