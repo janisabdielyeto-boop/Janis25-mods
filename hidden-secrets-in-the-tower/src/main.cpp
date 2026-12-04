@@ -297,29 +297,60 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
         CCLabelBMFont* m_coordLbl = nullptr;
     };
 
-    void spawnEditorCrystalSprite(const char* frameName, float x, float y, float scale, ccColor3B color) {
+    void spawnRealCyanCrystal(float x, float y) {
         if (!m_objectLayer) return;
-        auto spr = CCSprite::createWithSpriteFrameName(frameName);
-        if (!spr) spr = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png");
-        if (spr) {
-            spr->setPosition({ x, y });
-            spr->setScale(scale);
-            spr->setColor(color);
-            spr->setZOrder(60);
-            m_objectLayer->addChild(spr);
 
-            auto glow = CCSprite::createWithSpriteFrameName(frameName);
-            if (!glow) glow = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png");
-            if (glow) {
-                glow->setPosition({ x, y });
-                glow->setScale(scale * 1.18f);
-                glow->setColor({ 150, 250, 255 });
-                glow->setOpacity(130);
-                glow->setBlendFunc({ GL_SRC_ALPHA, GL_ONE });
-                glow->setZOrder(61);
-                m_objectLayer->addChild(glow);
-            }
+        // 1. Halo lumineux cyan en arriere-plan (blend additif)
+        auto aura = CCSprite::createWithSpriteFrameName("d_circle_02_001.png");
+        if (!aura) aura = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png");
+        if (aura) {
+            aura->setPosition({ x, y + 8.0f });
+            aura->setScale(2.4f);
+            aura->setColor({ 70, 235, 255 });
+            aura->setOpacity(110);
+            aura->setBlendFunc({ GL_SRC_ALPHA, GL_ONE });
+            aura->setZOrder(58);
+            m_objectLayer->addChild(aura);
         }
+
+        // 2. Assemblage du Cristal cyan multifacette (aiguille centrale + pointes laterales)
+        auto buildShard = [&](float ox, float oy, float w, float h, float rot, ccColor3B col, GLubyte op) {
+            auto node = CCDrawNode::create();
+            CCPoint verts[4] = {
+                { 0.0f, h },
+                { w, 0.0f },
+                { 0.0f, -h * 0.35f },
+                { -w, 0.0f }
+            };
+            ccColor4F fill = { col.r / 255.0f, col.g / 255.0f, col.b / 255.0f, op / 255.0f };
+            ccColor4F border = { 0.85f, 0.98f, 1.0f, 0.95f };
+            node->drawPolygon(verts, 4, fill, 1.2f, border);
+            node->setPosition({ x + ox, y + oy });
+            node->setRotation(rot);
+            node->setZOrder(60);
+            m_objectLayer->addChild(node);
+        };
+
+        // Pointes secondaires gauche & droite
+        buildShard(-11.0f, 2.0f, 5.5f, 22.0f, -24.0f, { 40, 195, 235 }, 235);
+        buildShard(11.0f, 2.0f, 5.5f, 22.0f, 24.0f, { 40, 195, 235 }, 235);
+        buildShard(-6.0f, 6.0f, 6.5f, 30.0f, -11.0f, { 95, 235, 255 }, 245);
+        buildShard(6.0f, 6.0f, 6.5f, 30.0f, 11.0f, { 95, 235, 255 }, 245);
+        // Aiguille centrale blanche-cyan brillante
+        buildShard(0.0f, 10.0f, 8.0f, 40.0f, 0.0f, { 185, 250, 255 }, 255);
+
+        // 3. Le "?" cyan lumineux qui flotte au-dessus du cristal (comme sur la video !)
+        auto qMark = CCLabelBMFont::create("?", "bigFont.fnt");
+        qMark->setColor({ 80, 210, 255 });
+        qMark->setScale(0.68f);
+        qMark->setPosition({ x, y + 66.0f });
+        qMark->setZOrder(62);
+        qMark->runAction(CCRepeatForever::create(CCSequence::create(
+            CCEaseSineInOut::create(CCMoveBy::create(0.9f, { 0.0f, 5.0f })),
+            CCEaseSineInOut::create(CCMoveBy::create(0.9f, { 0.0f, -5.0f })),
+            nullptr
+        )));
+        m_objectLayer->addChild(qMark);
     }
 
     void setupHasCompleted() {
@@ -336,10 +367,8 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
             m_fields->m_coordLbl->setZOrder(999);
             this->addChild(m_fields->m_coordLbl);
 
-            // Amas de vrais cristaux cyan lumineux poses sur le sol exact (X: 960 | Y: 330) !
-            spawnEditorCrystalSprite("crystal_01_001.png", 960.0f, 330.0f, 1.55f, { 80, 235, 255 });
-            spawnEditorCrystalSprite("crystal_02_001.png", 940.0f, 324.0f, 1.25f, { 130, 250, 255 });
-            spawnEditorCrystalSprite("crystal_03_001.png", 980.0f, 324.0f, 1.25f, { 50, 210, 255 });
+            // Pose pile a la position exacte de la video (X: 825 | Y: 315) !
+            spawnRealCyanCrystal(825.0f, 315.0f);
         }
     }
 
