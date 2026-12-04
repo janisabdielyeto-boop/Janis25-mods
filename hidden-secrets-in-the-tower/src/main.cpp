@@ -494,7 +494,7 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
         }
 
         // Declenchement UNIQUEMENT quand on clique / saute alors que le rond et le "?" sont affiches !
-        bool isHolding = m_player1->m_isHolding;
+        bool isHolding = (m_player1->m_yVelocity > 120.0);
         bool justClicked = (isHolding && !m_fields->m_wasHolding);
         m_fields->m_wasHolding = isHolding;
 
