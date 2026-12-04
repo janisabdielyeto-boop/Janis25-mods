@@ -329,7 +329,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             this->toggleGroup(108, true);
             this->toggleGroup(112, true);
             this->toggleGroup(114, true);
-            this->toggleGroup(139, true); this->spawnGroup(139, false, 0.0, {}, -1, -1); 
+            int bg[] = { 137, 138, 135, 136, 139 }; for (int g : bg) { this->toggleGroup(g, true); this->spawnGroup(g, false, 0.0, {}, -1, -1); } 
             this->spawnGroup(108, false, 0.0, {}, -1, -1);
         }
     }
