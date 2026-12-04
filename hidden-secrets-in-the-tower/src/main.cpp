@@ -123,7 +123,7 @@ protected:
                 "  inside The Cellar (3rd door).\n"
                 "- Triggers the blue bomb early\n"
                 "  during 'Dare to defy...' speech.\n"
-                "- Replaced Crystalised Cellar."
+                "- Supports Cellar Early Bomb copy."
             );
         }
     }
@@ -147,23 +147,6 @@ protected:
         m_toggleBtn->setPosition({ win.width * 0.5f - 122.0f, win.height * 0.5f - 68.0f });
         m_buttonMenu->addChild(m_toggleBtn);
     }
-
-    void onToggleClick(CCObject*) {
-        toggleEarlyBomb();
-        refreshToggleUI();
-        if (m_onRefreshParent) m_onRefreshParent();
-    }
-
-    void onClose(CCObject*) { this->keyBackClicked(); }
-
-public:
-    static SecretDetailPopup* create(std::function<void()> cb) {
-        auto ret = new SecretDetailPopup();
-        if (ret && ret->init(cb)) { ret->autorelease(); return ret; }
-        CC_SAFE_DELETE(ret);
-        return nullptr;
-    }
-};
 class TowerSecretsListPopup : public FLAlertLayer {
 protected:
     CCMenuItemSpriteExtra* m_checkBtn = nullptr;
@@ -329,5 +312,22 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                 this->spawnGroup(g, false, 0.0, {}, -1, -1);
             }
         }
+    }
+};
+
+    void onToggleClick(CCObject*) {
+        toggleEarlyBomb();
+        refreshToggleUI();
+        if (m_onRefreshParent) m_onRefreshParent();
+    }
+
+    void onClose(CCObject*) { this->keyBackClicked(); }
+
+public:
+    static SecretDetailPopup* create(std::function<void()> cb) {
+        auto ret = new SecretDetailPopup();
+        if (ret && ret->init(cb)) { ret->autorelease(); return ret; }
+        CC_SAFE_DELETE(ret);
+        return nullptr;
     }
 };
