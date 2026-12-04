@@ -294,63 +294,101 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
  class $modify(CrystalisedCellarEditorHook, PlayLayer) {
     struct Fields {
         bool m_active = false;
+        bool m_triggered = false;
         CCLabelBMFont* m_coordLbl = nullptr;
+        CCNode* m_crystalRoot = nullptr;
+        CCSprite* m_aura = nullptr;
+        CCLabelBMFont* m_qMark = nullptr;
     };
 
     void spawnRealCyanCrystal(float x, float y) {
         if (!m_objectLayer) return;
 
-        // 1. Halo lumineux cyan en arriere-plan (blend additif)
+        auto root = CCNode::create();
+        root->setPosition({ x, y });
+        root->setZOrder(60);
+        m_objectLayer->addChild(root);
+        m_fields->m_crystalRoot = root;
+
+        // 1. Halo circulaire cyan (invisible au debut, apparait uniquement quand on s'approche !)
         auto aura = CCSprite::createWithSpriteFrameName("d_circle_02_001.png");
         if (!aura) aura = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png");
         if (aura) {
-            aura->setPosition({ x, y + 8.0f });
-            aura->setScale(2.4f);
+            aura->setPosition({ 0.0f, 14.0f });
+            aura->setScale(0.01f);
             aura->setColor({ 70, 235, 255 });
-            aura->setOpacity(110);
+            aura->setOpacity(0);
             aura->setBlendFunc({ GL_SRC_ALPHA, GL_ONE });
-            aura->setZOrder(58);
-            m_objectLayer->addChild(aura);
+            root->addChild(aura, -1);
+            m_fields->m_aura = aura;
         }
 
-        // 2. Assemblage du Cristal cyan multifacette (aiguille centrale + pointes laterales)
+        // 2. Cristal cyan multifacette
         auto buildShard = [&](float ox, float oy, float w, float h, float rot, ccColor3B col, GLubyte op) {
             auto node = CCDrawNode::create();
-            CCPoint verts[4] = {
-                { 0.0f, h },
-                { w, 0.0f },
-                { 0.0f, -h * 0.35f },
-                { -w, 0.0f }
-            };
+            CCPoint verts[4] = { { 0.0f, h }, { w, 0.0f }, { 0.0f, -h * 0.35f }, { -w, 0.0f } };
             ccColor4F fill = { col.r / 255.0f, col.g / 255.0f, col.b / 255.0f, op / 255.0f };
             ccColor4F border = { 0.85f, 0.98f, 1.0f, 0.95f };
             node->drawPolygon(verts, 4, fill, 1.2f, border);
-            node->setPosition({ x + ox, y + oy });
+            node->setPosition({ ox, oy });
             node->setRotation(rot);
-            node->setZOrder(60);
-            m_objectLayer->addChild(node);
+            root->addChild(node, 2);
         };
 
-        // Pointes secondaires gauche & droite
         buildShard(-11.0f, 2.0f, 5.5f, 22.0f, -24.0f, { 40, 195, 235 }, 235);
         buildShard(11.0f, 2.0f, 5.5f, 22.0f, 24.0f, { 40, 195, 235 }, 235);
         buildShard(-6.0f, 6.0f, 6.5f, 30.0f, -11.0f, { 95, 235, 255 }, 245);
         buildShard(6.0f, 6.0f, 6.5f, 30.0f, 11.0f, { 95, 235, 255 }, 245);
-        // Aiguille centrale blanche-cyan brillante
         buildShard(0.0f, 10.0f, 8.0f, 40.0f, 0.0f, { 185, 250, 255 }, 255);
 
-        // 3. Le "?" cyan lumineux qui flotte au-dessus du cristal (comme sur la video !)
+        // 3. Le "?" cyan (cache au debut, apparait uniquement quand on s'approche !)
         auto qMark = CCLabelBMFont::create("?", "bigFont.fnt");
         qMark->setColor({ 80, 210, 255 });
         qMark->setScale(0.68f);
-        qMark->setPosition({ x, y + 66.0f });
-        qMark->setZOrder(62);
-        qMark->runAction(CCRepeatForever::create(CCSequence::create(
-            CCEaseSineInOut::create(CCMoveBy::create(0.9f, { 0.0f, 5.0f })),
-            CCEaseSineInOut::create(CCMoveBy::create(0.9f, { 0.0f, -5.0f })),
+        qMark->setOpacity(0);
+        qMark->setPosition({ 0.0f, 66.0f });
+        root->addChild(qMark, 5);
+        m_fields->m_qMark = qMark;
+    }
+
+    void triggerCrystalBurst() {
+        if (m_fields->m_triggered || !m_objectLayer || !m_fields->m_crystalRoot) return;
+        m_fields->m_triggered = true;
+        CCPoint pos = m_fields->m_crystalRoot->getPosition();
+
+        if (m_fields->m_qMark) m_fields->m_qMark->setVisible(false);
+
+        // Flash blanc aveuglant a l'impact
+        auto win = CCDirector::sharedDirector()->getWinSize();
+        auto flash = CCLayerColor::create({ 220, 252, 255, 235 }, win.width, win.height);
+        flash->setZOrder(990);
+        this->addChild(flash);
+        flash->runAction(CCSequence::create(CCFadeOut::create(0.45f), CCRemoveSelf::create(), nullptr));
+
+        // Rayon laser cyan geant qui perce le plafond (comme dans la video !)
+        auto beam = CCDrawNode::create();
+        CCPoint bVerts[4] = { { -14.0f, 0.0f }, { 14.0f, 0.0f }, { 26.0f, 420.0f }, { -26.0f, 420.0f } };
+        beam->drawPolygon(bVerts, 4, { 0.75f, 0.98f, 1.0f, 0.92f }, 2.0f, { 0.2f, 0.85f, 1.0f, 1.0f });
+        beam->setPosition({ pos.x, pos.y + 15.0f });
+        beam->setRotation(22.0f);
+        beam->setZOrder(75);
+        m_objectLayer->addChild(beam);
+        beam->runAction(CCSequence::create(
+            CCScaleTo::create(0.18f, 1.35f, 1.15f),
+            CCDelayTime::create(0.55f),
+            CCScaleTo::create(0.25f, 0.0f, 1.0f),
+            CCRemoveSelf::create(),
             nullptr
-        )));
-        m_objectLayer->addChild(qMark);
+        ));
+
+        // Tremblement de camera de l'impact
+        m_objectLayer->runAction(CCSequence::create(
+            CCMoveBy::create(0.05f, { 7.0f, -6.0f }),
+            CCMoveBy::create(0.05f, { -14.0f, 11.0f }),
+            CCMoveBy::create(0.05f, { 10.0f, -8.0f }),
+            CCMoveBy::create(0.05f, { -3.0f, 3.0f }),
+            nullptr
+        ));
     }
 
     void setupHasCompleted() {
@@ -367,15 +405,43 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
             m_fields->m_coordLbl->setZOrder(999);
             this->addChild(m_fields->m_coordLbl);
 
-            // Pose pile a la position exacte de la video (X: 825 | Y: 315) !
             spawnRealCyanCrystal(825.0f, 315.0f);
         }
     }
 
     void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
-        if (!m_fields->m_active || !m_player1 || !m_fields->m_coordLbl) return;
-        m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", m_player1->getPositionX(), m_player1->getPositionY()).c_str());
+        if (!m_fields->m_active || !m_player1) return;
+
+        float px = m_player1->getPositionX();
+        float py = m_player1->getPositionY();
+        if (m_fields->m_coordLbl) {
+            m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", px, py).c_str());
+        }
+
+        if (!m_fields->m_crystalRoot || m_fields->m_triggered) return;
+        float dist = ccpDistance({ px, py }, m_fields->m_crystalRoot->getPosition());
+
+        // Proximity Trigger : le rond cyan et le "?" n'apparaissent que quand on s'approche !
+        bool near = (dist < 68.0f);
+        if (m_fields->m_aura) {
+            GLubyte targetOp = near ? 115 : 0;
+            GLubyte curOp = m_fields->m_aura->getOpacity();
+            m_fields->m_aura->setOpacity(curOp + (targetOp - curOp) * 0.22f);
+            float targetSc = near ? 2.25f : 0.4f;
+            float curSc = m_fields->m_aura->getScale();
+            m_fields->m_aura->setScale(curSc + (targetSc - curSc) * 0.22f);
+        }
+        if (m_fields->m_qMark) {
+            GLubyte targetQ = near ? 255 : 0;
+            GLubyte curQ = m_fields->m_qMark->getOpacity();
+            m_fields->m_qMark->setOpacity(curQ + (targetQ - curQ) * 0.25f);
+        }
+
+        // Touch Trigger : explosion + rayon laser vers le plafond quand on touche le cristal !
+        if (dist < 30.0f) {
+            triggerCrystalBurst();
+        }
     }
 };
 
