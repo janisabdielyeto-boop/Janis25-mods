@@ -324,7 +324,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", px, py).c_str());
         }
 
-        if (!m_fields->m_bombTriggered && px > 3600.0f) {
+        static float s_bridgeTimer = 0.0f; if (px <= 3600.0f) s_bridgeTimer = 0.0f; else s_bridgeTimer += dt; if (!m_fields->m_bombTriggered && s_bridgeTimer > 4.2f) {
             m_fields->m_bombTriggered = true;
             this->toggleGroup(108, true);
             this->toggleGroup(112, true);
