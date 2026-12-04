@@ -304,30 +304,14 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", px, py).c_str());
         }
 
+        // Des que le joueur est sur le pont final (X > 3600), declenche les vrais groupes de la bombe bleue (99, 108, 112, 114) !
         if (!m_fields->m_bombTriggered && px > 3600.0f) {
             m_fields->m_bombTriggered = true;
-            int groups[] = { 103, 104, 119, 121 };
-            for (int g : groups) {
-                this->toggleGroup(g, true);
-                this->spawnGroup(g, false, 0.0, {}, -1, -1);
-            }
+            this->toggleGroup(108, true);
+            this->toggleGroup(112, true);
+            this->toggleGroup(114, true);
+            this->spawnGroup(99, false, 0.0, {}, -1, -1);
+            this->spawnGroup(108, false, 0.0, {}, -1, -1);
         }
-    }
-};
-
-    void onToggleClick(CCObject*) {
-        toggleEarlyBomb();
-        refreshToggleUI();
-        if (m_onRefreshParent) m_onRefreshParent();
-    }
-
-    void onClose(CCObject*) { this->keyBackClicked(); }
-
-public:
-    static SecretDetailPopup* create(std::function<void()> cb) {
-        auto ret = new SecretDetailPopup();
-        if (ret && ret->init(cb)) { ret->autorelease(); return ret; }
-        CC_SAFE_DELETE(ret);
-        return nullptr;
     }
 };
