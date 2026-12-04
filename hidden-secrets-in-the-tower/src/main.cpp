@@ -324,12 +324,12 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", px, py).c_str());
         }
 
-        static float s_bridgeTimer = 0.0f; if (py < 1700.0f || px < 1200.0f || px > 1750.0f) s_bridgeTimer = 0.0f; else s_bridgeTimer += dt; if (!m_fields->m_bombTriggered && s_bridgeTimer > 11.5f) {
+        static float s_bridgeTimer = 0.0f; if (py < 1700.0f || px < 1200.0f || px > 1750.0f) s_bridgeTimer = 0.0f; else s_bridgeTimer += dt; if (!m_fields->m_bombTriggered && s_bridgeTimer > 4.5f) {
             m_fields->m_bombTriggered = true;
             this->toggleGroup(108, true);
             this->toggleGroup(112, true);
             this->toggleGroup(114, true);
-            this->toggleGroup(139, true); this->spawnGroup(139, false, 0.0, {}, -1, -1); this->spawnGroup(99, false, 0.0, {}, -1, -1);
+            this->toggleGroup(139, true); this->spawnGroup(139, false, 0.0, {}, -1, -1); 
             this->spawnGroup(108, false, 0.0, {}, -1, -1);
         }
     }
