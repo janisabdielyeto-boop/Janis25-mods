@@ -310,7 +310,6 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
         m_objectLayer->addChild(root);
         m_fields->m_crystalRoot = root;
 
-        // 1. Halo circulaire cyan (invisible au debut, apparait uniquement quand on s'approche !)
         auto aura = CCSprite::createWithSpriteFrameName("d_circle_02_001.png");
         if (!aura) aura = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png");
         if (aura) {
@@ -323,7 +322,6 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
             m_fields->m_aura = aura;
         }
 
-        // 2. Cristal cyan multifacette
         auto buildShard = [&](float ox, float oy, float w, float h, float rot, ccColor3B col, GLubyte op) {
             auto node = CCDrawNode::create();
             CCPoint verts[4] = { { 0.0f, h }, { w, 0.0f }, { 0.0f, -h * 0.35f }, { -w, 0.0f } };
@@ -341,10 +339,10 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
         buildShard(6.0f, 6.0f, 6.5f, 30.0f, 11.0f, { 95, 235, 255 }, 245);
         buildShard(0.0f, 10.0f, 8.0f, 40.0f, 0.0f, { 185, 250, 255 }, 255);
 
-        // 3. Le "?" cyan (cache au debut, apparait uniquement quand on s'approche !)
-        auto qMark = CCLabelBMFont::create("?", "bigFont.fnt");
+        // Le "?" avec la meme ecriture stylee (gjFont01.fnt) que The Crystalised Cellar !
+        auto qMark = CCLabelBMFont::create("?", "gjFont01.fnt");
         qMark->setColor({ 80, 210, 255 });
-        qMark->setScale(0.68f);
+        qMark->setScale(0.75f);
         qMark->setOpacity(0);
         qMark->setPosition({ 0.0f, 66.0f });
         root->addChild(qMark, 5);
@@ -358,14 +356,12 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
 
         if (m_fields->m_qMark) m_fields->m_qMark->setVisible(false);
 
-        // Flash blanc aveuglant a l'impact
         auto win = CCDirector::sharedDirector()->getWinSize();
         auto flash = CCLayerColor::create({ 220, 252, 255, 235 }, win.width, win.height);
         flash->setZOrder(990);
         this->addChild(flash);
         flash->runAction(CCSequence::create(CCFadeOut::create(0.45f), CCRemoveSelf::create(), nullptr));
 
-        // Rayon laser cyan geant qui perce le plafond (comme dans la video !)
         auto beam = CCDrawNode::create();
         CCPoint bVerts[4] = { { -14.0f, 0.0f }, { 14.0f, 0.0f }, { 26.0f, 420.0f }, { -26.0f, 420.0f } };
         beam->drawPolygon(bVerts, 4, { 0.75f, 0.98f, 1.0f, 0.92f }, 2.0f, { 0.2f, 0.85f, 1.0f, 1.0f });
@@ -381,7 +377,6 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
             nullptr
         ));
 
-        // Tremblement de camera de l'impact
         m_objectLayer->runAction(CCSequence::create(
             CCMoveBy::create(0.05f, { 7.0f, -6.0f }),
             CCMoveBy::create(0.05f, { -14.0f, 11.0f }),
@@ -406,6 +401,14 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
             this->addChild(m_fields->m_coordLbl);
 
             spawnRealCyanCrystal(825.0f, 315.0f);
+
+            // Escape! avec la meme ecriture stylee (gjFont01.fnt)
+            auto escLbl = CCLabelBMFont::create("Escape!", "gjFont01.fnt");
+            escLbl->setColor({ 255, 85, 85 });
+            escLbl->setScale(1.1f);
+            escLbl->setPosition({ 5600.0f, 380.0f });
+            escLbl->setZOrder(65);
+            if (m_objectLayer) m_objectLayer->addChild(escLbl);
         }
     }
 
@@ -422,23 +425,21 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
         if (!m_fields->m_crystalRoot || m_fields->m_triggered) return;
         float dist = ccpDistance({ px, py }, m_fields->m_crystalRoot->getPosition());
 
-        // Proximity Trigger : le rond cyan et le "?" n'apparaissent que quand on s'approche !
-        bool near = (dist < 68.0f);
+        bool isNear = (dist < 68.0f);
         if (m_fields->m_aura) {
-            GLubyte targetOp = near ? 115 : 0;
+            GLubyte targetOp = isNear ? 115 : 0;
             GLubyte curOp = m_fields->m_aura->getOpacity();
             m_fields->m_aura->setOpacity(curOp + (targetOp - curOp) * 0.22f);
-            float targetSc = near ? 2.25f : 0.4f;
+            float targetSc = isNear ? 2.25f : 0.4f;
             float curSc = m_fields->m_aura->getScale();
             m_fields->m_aura->setScale(curSc + (targetSc - curSc) * 0.22f);
         }
         if (m_fields->m_qMark) {
-            GLubyte targetQ = near ? 255 : 0;
+            GLubyte targetQ = isNear ? 255 : 0;
             GLubyte curQ = m_fields->m_qMark->getOpacity();
             m_fields->m_qMark->setOpacity(curQ + (targetQ - curQ) * 0.25f);
         }
 
-        // Touch Trigger : explosion + rayon laser vers le plafond quand on touche le cristal !
         if (dist < 30.0f) {
             triggerCrystalBurst();
         }
