@@ -1,18 +1,16 @@
 #include <Geode/Geode.hpp>
-#include <Geode/utils/cocos.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/LevelAreaInnerLayer.hpp>
 
 using namespace geode::prelude;
 
-static bool isCellarSecretActive() {
-    return Mod::get()->getSavedValue<bool>("tower_cellar_active", false);
+static bool isEarlyBombActive() {
+    return Mod::get()->getSavedValue<bool>("tower_early_bomb_active", false);
 }
 
-static void toggleCellarSecret() {
-    bool next = !isCellarSecretActive();
-    Mod::get()->setSavedValue("tower_cellar_active", next);
-    if (next) Mod::get()->setSavedValue("tower_secret_3", true);
+static void toggleEarlyBomb() {
+    bool next = !isEarlyBombActive();
+    Mod::get()->setSavedValue("tower_early_bomb_active", next);
 }
 
 class SecretDetailPopup : public FLAlertLayer {
@@ -48,21 +46,21 @@ protected:
             m_mainLayer->addChild(icon);
         }
 
-        auto titleLbl = CCLabelBMFont::create("The Crystalised\nCellar", "goldFont.fnt");
+        auto titleLbl = CCLabelBMFont::create("Early Bomb", "goldFont.fnt");
         titleLbl->setAlignment(kCCTextAlignmentCenter);
-        titleLbl->setScale(0.45f);
-        titleLbl->setPosition({ win.width * 0.5f - 122.0f, win.height * 0.5f + 28.0f });
+        titleLbl->setScale(0.52f);
+        titleLbl->setPosition({ win.width * 0.5f - 122.0f, win.height * 0.5f + 30.0f });
         m_mainLayer->addChild(titleLbl);
 
         auto verLbl = CCLabelBMFont::create("v1.0.0", "bigFont.fnt");
         verLbl->setColor({ 110, 215, 255 });
         verLbl->setScale(0.32f);
-        verLbl->setPosition({ win.width * 0.5f - 122.0f, win.height * 0.5f + 2.0f });
+        verLbl->setPosition({ win.width * 0.5f - 122.0f, win.height * 0.5f + 6.0f });
         m_mainLayer->addChild(verLbl);
 
         m_statusLabel = CCLabelBMFont::create("", "bigFont.fnt");
         m_statusLabel->setScale(0.35f);
-        m_statusLabel->setPosition({ win.width * 0.5f - 122.0f, win.height * 0.5f - 22.0f });
+        m_statusLabel->setPosition({ win.width * 0.5f - 122.0f, win.height * 0.5f - 20.0f });
         m_mainLayer->addChild(m_statusLabel);
 
         auto rightPanel = cocos2d::extension::CCScale9Sprite::create("square02b_001.png");
@@ -109,24 +107,23 @@ protected:
 
         if (!m_showingChangelog) {
             m_bodyLabel->setString(
-                "#5003 The Crystalised Cellar (v1.0.0)\n\n"
+                "#5003 Early Bomb (v1.0.0)\n\n"
                 "What it does:\n"
-                "Transforms The Cellar with native\n"
-                "Editor glowing crystals!\n\n"
+                "Spawns the blue bomb early during\n"
+                "the final speech in The Cellar!\n\n"
                 "Where & How to find it:\n"
                 "1. Click ACTIVATE on the left.\n"
-                "2. Enter The Cellar (3rd door)\n"
-                "   inside The Tower!"
+                "2. Reach the final bridge in The Cellar\n"
+                "   and grab the early blue bomb!"
             );
         } else {
             m_bodyLabel->setString(
                 "v1.0.0 - Initial Secret Release\n"
-                "- Added #5003 The Crystalised Cellar\n"
-                "  inside The Tower (3rd door).\n"
-                "- Spawned native GD Editor crystals\n"
-                "  (ID 1705 & 1706) in the cavern.\n"
-                "- Added instant ACTIVATE / DESACTIVATE\n"
-                "  toggle & status indicator."
+                "- Added #5003 Early Bomb secret\n"
+                "  inside The Cellar (3rd door).\n"
+                "- Triggers the blue bomb early\n"
+                "  during 'Dare to defy...' speech.\n"
+                "- Replaced Crystalised Cellar."
             );
         }
     }
@@ -135,7 +132,7 @@ protected:
     void onShowLog(CCObject*) { m_showingChangelog = true; refreshTabs(); }
 
     void refreshToggleUI() {
-        bool active = isCellarSecretActive();
+        bool active = isEarlyBombActive();
         m_statusLabel->setString(active ? "STATUS: ACTIVE" : "STATUS: DISABLED");
         m_statusLabel->setColor(active ? ccColor3B{ 100, 255, 120 } : ccColor3B{ 255, 100, 100 });
         if (m_toggleBtn) { m_toggleBtn->removeFromParent(); m_toggleBtn = nullptr; }
@@ -152,7 +149,7 @@ protected:
     }
 
     void onToggleClick(CCObject*) {
-        toggleCellarSecret();
+        toggleEarlyBomb();
         refreshToggleUI();
         if (m_onRefreshParent) m_onRefreshParent();
     }
@@ -192,15 +189,15 @@ protected:
         rowCard->setPosition({ win.width * 0.5f, win.height * 0.5f + 22.0f });
         m_mainLayer->addChild(rowCard);
 
-        if (auto crystalIcon = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png")) {
-            crystalIcon->setScale(0.95f);
-            crystalIcon->setPosition({ win.width * 0.5f - 150.0f, win.height * 0.5f + 22.0f });
-            m_mainLayer->addChild(crystalIcon);
+        if (auto icon = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png")) {
+            icon->setScale(0.95f);
+            icon->setPosition({ win.width * 0.5f - 150.0f, win.height * 0.5f + 22.0f });
+            m_mainLayer->addChild(icon);
         }
 
-        auto secretName = CCLabelBMFont::create("The Crystalised Cellar", "bigFont.fnt");
+        auto secretName = CCLabelBMFont::create("Early Bomb", "bigFont.fnt");
         secretName->setAnchorPoint({ 0.0f, 0.5f });
-        secretName->setScale(0.44f);
+        secretName->setScale(0.46f);
         secretName->setPosition({ win.width * 0.5f - 125.0f, win.height * 0.5f + 29.0f });
         m_mainLayer->addChild(secretName);
 
@@ -239,7 +236,7 @@ protected:
     void refreshCheckbox() {
         if (m_checkBtn) { m_checkBtn->removeFromParent(); m_checkBtn = nullptr; }
         auto win = CCDirector::sharedDirector()->getWinSize();
-        bool active = isCellarSecretActive();
+        bool active = isEarlyBombActive();
         auto chkSpr = CCSprite::createWithSpriteFrameName(active ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png");
         chkSpr->setScale(0.72f);
         m_checkBtn = CCMenuItemSpriteExtra::create(chkSpr, this, menu_selector(TowerSecretsListPopup::onToggleRow));
@@ -247,7 +244,7 @@ protected:
         m_buttonMenu->addChild(m_checkBtn);
     }
 
-    void onToggleRow(CCObject*) { toggleCellarSecret(); refreshCheckbox(); }
+    void onToggleRow(CCObject*) { toggleEarlyBomb(); refreshCheckbox(); }
     void onViewSecret(CCObject*) {
         if (auto detail = SecretDetailPopup::create([this]() { this->refreshCheckbox(); })) detail->show();
     }
@@ -291,159 +288,18 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
     }
 };
 
- class $modify(CrystalisedCellarEditorHook, PlayLayer) {
+class $modify(EarlyBombCellarHook, PlayLayer) {
     struct Fields {
         bool m_active = false;
-        bool m_triggered = false;
-        bool m_wasHolding = false;
+        bool m_bombTriggered = false;
         CCLabelBMFont* m_coordLbl = nullptr;
-        CCNode* m_crystalRoot = nullptr;
-        CCSprite* m_aura = nullptr;
-        CCLabelBMFont* m_qMark = nullptr;
     };
-
-    void spawnRealCyanCrystal(float x, float y) {
-        if (!m_objectLayer) return;
-
-        auto root = CCNode::create();
-        root->setPosition({ x, y });
-        root->setZOrder(60);
-        m_objectLayer->addChild(root);
-        m_fields->m_crystalRoot = root;
-
-        auto aura = CCSprite::createWithSpriteFrameName("d_circle_02_001.png");
-        if (!aura) aura = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png");
-        if (aura) {
-            aura->setPosition({ 0.0f, 14.0f });
-            aura->setScale(0.01f);
-            aura->setColor({ 70, 235, 255 });
-            aura->setOpacity(0);
-            aura->setBlendFunc({ GL_SRC_ALPHA, GL_ONE });
-            root->addChild(aura, -1);
-            m_fields->m_aura = aura;
-        }
-
-        auto buildShard = [&](float ox, float oy, float w, float h, float rot, ccColor3B col, GLubyte op) {
-            auto node = CCDrawNode::create();
-            CCPoint verts[4] = { { 0.0f, h }, { w, 0.0f }, { 0.0f, -h * 0.35f }, { -w, 0.0f } };
-            ccColor4F fill = { col.r / 255.0f, col.g / 255.0f, col.b / 255.0f, op / 255.0f };
-            ccColor4F border = { 0.85f, 0.98f, 1.0f, 0.95f };
-            node->drawPolygon(verts, 4, fill, 1.2f, border);
-            node->setPosition({ ox, oy });
-            node->setRotation(rot);
-            root->addChild(node, 2);
-        };
-
-        buildShard(-11.0f, 2.0f, 5.5f, 22.0f, -24.0f, { 40, 195, 235 }, 235);
-        buildShard(11.0f, 2.0f, 5.5f, 22.0f, 24.0f, { 40, 195, 235 }, 235);
-        buildShard(-6.0f, 6.5f, 6.5f, 30.0f, -11.0f, { 95, 235, 255 }, 245);
-        buildShard(6.0f, 6.5f, 6.5f, 30.0f, 11.0f, { 95, 235, 255 }, 245);
-        buildShard(0.0f, 10.0f, 8.0f, 40.0f, 0.0f, { 185, 250, 255 }, 255);
-
-        auto qMark = CCLabelBMFont::create("?", "gjFont01.fnt");
-        qMark->setColor({ 80, 210, 255 });
-        qMark->setScale(0.75f);
-        qMark->setOpacity(0);
-        qMark->setPosition({ 0.0f, 66.0f });
-        root->addChild(qMark, 5);
-        m_fields->m_qMark = qMark;
-    }
-
-    void triggerCrystalBurst() {
-        if (m_fields->m_triggered || !m_objectLayer || !m_fields->m_crystalRoot) return;
-        m_fields->m_triggered = true;
-        CCPoint pos = m_fields->m_crystalRoot->getPosition();
-
-        if (m_fields->m_qMark) m_fields->m_qMark->setVisible(false);
-        if (m_fields->m_aura) m_fields->m_aura->setVisible(false);
-
-        // 1. Le cristal s'eleve en levitation puis retombe en brillant
-        m_fields->m_crystalRoot->runAction(CCSequence::create(
-            CCEaseSineOut::create(CCMoveBy::create(0.32f, { 0.0f, 36.0f })),
-            CCDelayTime::create(0.35f),
-            CCEaseBounceOut::create(CCMoveBy::create(0.45f, { 0.0f, -36.0f })),
-            nullptr
-        ));
-
-        // 2. Flash blanc + rayon laser cyan diagonale vers le plafond (X=945, Y=525)
-        auto win = CCDirector::sharedDirector()->getWinSize();
-        auto flash = CCLayerColor::create({ 220, 252, 255, 235 }, win.width, win.height);
-        flash->setZOrder(990);
-        this->addChild(flash);
-        flash->runAction(CCSequence::create(CCFadeOut::create(0.45f), CCRemoveSelf::create(), nullptr));
-
-        auto beam = CCDrawNode::create();
-        CCPoint bVerts[4] = { { -11.0f, 0.0f }, { 11.0f, 0.0f }, { 22.0f, 255.0f }, { -22.0f, 255.0f } };
-        beam->drawPolygon(bVerts, 4, { 0.78f, 0.99f, 1.0f, 0.94f }, 2.0f, { 0.2f, 0.85f, 1.0f, 1.0f });
-        beam->setPosition({ pos.x, pos.y + 42.0f });
-        beam->setRotation(31.0f);
-        beam->setZOrder(75);
-        m_objectLayer->addChild(beam);
-        beam->runAction(CCSequence::create(
-            CCScaleTo::create(0.16f, 1.3f, 1.08f),
-            CCDelayTime::create(0.50f),
-            CCScaleTo::create(0.25f, 0.0f, 1.0f),
-            CCRemoveSelf::create(),
-            nullptr
-        ));
-
-        // 3. Destruction reelle des briques du plafond au point d'impact (X: 910..990, Y: 470..565) !
-        if (m_objects) {
-            for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
-                if (!obj) continue;
-                float ox = obj->getPositionX();
-                float oy = obj->getPositionY();
-                if (ox >= 905.0f && ox <= 995.0f && oy >= 465.0f && oy <= 575.0f) {
-                    obj->setVisible(false);
-                    obj->m_isDisabled = true;
-                    obj->m_isDisabled2 = true;
-                }
-            }
-        }
-
-        // 4. Eclairs cyan & debris de briques projetes a l'endroit de la breche
-        for (int i = 0; i < 10; ++i) {
-            auto debris = CCDrawNode::create();
-            CCPoint dVerts[4] = { { -6.0f, -6.0f }, { 6.0f, -6.0f }, { 6.0f, 6.0f }, { -6.0f, 6.0f } };
-            debris->drawPolygon(dVerts, 4, { 0.28f, 0.30f, 0.34f, 1.0f }, 1.0f, { 0.1f, 0.1f, 0.12f, 1.0f });
-            debris->setPosition({ 945.0f + (i - 5) * 7.0f, 515.0f });
-            debris->setZOrder(80);
-            m_objectLayer->addChild(debris);
-            debris->runAction(CCSequence::create(
-                CCSpawn::create(
-                    CCJumpBy::create(0.75f, { (i - 5) * 18.0f, -180.0f }, 45.0f, 1),
-                    CCRotateBy::create(0.75f, (i % 2 == 0) ? 260.0f : -260.0f),
-                    nullptr
-                ),
-                CCFadeOut::create(0.25f),
-                CCRemoveSelf::create(),
-                nullptr
-            ));
-        }
-
-        // Fissure lumineuse cyan au bord des briques brisees (comme sur la video !)
-        auto crack = CCDrawNode::create();
-        crack->drawSegment({ 915.0f, 520.0f }, { 945.0f, 495.0f }, 2.2f, { 0.35f, 0.92f, 1.0f, 0.95f });
-        crack->drawSegment({ 945.0f, 495.0f }, { 980.0f, 525.0f }, 2.2f, { 0.35f, 0.92f, 1.0f, 0.95f });
-        crack->drawSegment({ 945.0f, 495.0f }, { 952.0f, 468.0f }, 1.8f, { 0.65f, 0.98f, 1.0f, 0.90f });
-        crack->setZOrder(78);
-        m_objectLayer->addChild(crack);
-
-        // 5. Tremblement de camera de l'impact
-        m_objectLayer->runAction(CCSequence::create(
-            CCMoveBy::create(0.05f, { 8.0f, -6.0f }),
-            CCMoveBy::create(0.05f, { -16.0f, 12.0f }),
-            CCMoveBy::create(0.05f, { 11.0f, -9.0f }),
-            CCMoveBy::create(0.05f, { -3.0f, 3.0f }),
-            nullptr
-        ));
-    }
 
     void setupHasCompleted() {
         PlayLayer::setupHasCompleted();
-        if (!m_level || !isCellarSecretActive()) return;
+        if (!m_level || !isEarlyBombActive()) return;
         std::string name = m_level->m_levelName;
-        if (m_level->m_levelID == 5003 || name == "The Cellar" || name == "The Crystal Cellar" || name == "The Crystalised Cellar") {
+        if (m_level->m_levelID == 5003 || name == "The Cellar" || name == "Cellar Early Bomb") {
             m_fields->m_active = true;
             auto win = CCDirector::sharedDirector()->getWinSize();
             m_fields->m_coordLbl = CCLabelBMFont::create("X: 0 | Y: 0", "bigFont.fnt");
@@ -452,15 +308,6 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
             m_fields->m_coordLbl->setPosition({ 88.0f, win.height - 18.0f });
             m_fields->m_coordLbl->setZOrder(999);
             this->addChild(m_fields->m_coordLbl);
-
-            spawnRealCyanCrystal(825.0f, 315.0f);
-
-            auto escLbl = CCLabelBMFont::create("Escape!", "gjFont01.fnt");
-            escLbl->setColor({ 255, 85, 85 });
-            escLbl->setScale(1.1f);
-            escLbl->setPosition({ 5600.0f, 380.0f });
-            escLbl->setZOrder(65);
-            if (m_objectLayer) m_objectLayer->addChild(escLbl);
         }
     }
 
@@ -474,33 +321,13 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
             m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", px, py).c_str());
         }
 
-        if (!m_fields->m_crystalRoot || m_fields->m_triggered) return;
-        float dist = ccpDistance({ px, py }, m_fields->m_crystalRoot->getPosition());
-
-        // State Trigger : Enter/Exit de la zone du cristal fait apparaitre/disparaitre le rond & le "?"
-        bool isNear = (dist < 68.0f);
-        if (m_fields->m_aura) {
-            GLubyte targetOp = isNear ? 115 : 0;
-            GLubyte curOp = m_fields->m_aura->getOpacity();
-            m_fields->m_aura->setOpacity(curOp + (targetOp - curOp) * 0.22f);
-            float targetSc = isNear ? 2.25f : 0.4f;
-            float curSc = m_fields->m_aura->getScale();
-            m_fields->m_aura->setScale(curSc + (targetSc - curSc) * 0.22f);
-        }
-        if (m_fields->m_qMark) {
-            GLubyte targetQ = isNear ? 255 : 0;
-            GLubyte curQ = m_fields->m_qMark->getOpacity();
-            m_fields->m_qMark->setOpacity(curQ + (targetQ - curQ) * 0.25f);
-        }
-
-        // Declenchement UNIQUEMENT quand on clique / saute alors que le rond et le "?" sont affiches !
-        bool isHolding = (py > 322.0f);
-        bool justClicked = (isHolding && !m_fields->m_wasHolding);
-        m_fields->m_wasHolding = isHolding;
-
-        if (isNear && justClicked) {
-            triggerCrystalBurst();
+        if (!m_fields->m_bombTriggered && px > 3600.0f) {
+            m_fields->m_bombTriggered = true;
+            int groups[] = { 103, 104, 119, 121 };
+            for (int g : groups) {
+                this->toggleGroup(g, true);
+                this->spawnGroup(g, false, 0.0, {}, -1, -1);
+            }
         }
     }
 };
-
