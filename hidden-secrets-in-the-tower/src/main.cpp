@@ -295,6 +295,7 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
     struct Fields {
         bool m_active = false;
         bool m_triggered = false;
+        bool m_wasHolding = false;
         CCLabelBMFont* m_coordLbl = nullptr;
         CCNode* m_crystalRoot = nullptr;
         CCSprite* m_aura = nullptr;
@@ -335,11 +336,10 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
 
         buildShard(-11.0f, 2.0f, 5.5f, 22.0f, -24.0f, { 40, 195, 235 }, 235);
         buildShard(11.0f, 2.0f, 5.5f, 22.0f, 24.0f, { 40, 195, 235 }, 235);
-        buildShard(-6.0f, 6.0f, 6.5f, 30.0f, -11.0f, { 95, 235, 255 }, 245);
-        buildShard(6.0f, 6.0f, 6.5f, 30.0f, 11.0f, { 95, 235, 255 }, 245);
+        buildShard(-6.0f, 6.5f, 6.5f, 30.0f, -11.0f, { 95, 235, 255 }, 245);
+        buildShard(6.0f, 6.5f, 6.5f, 30.0f, 11.0f, { 95, 235, 255 }, 245);
         buildShard(0.0f, 10.0f, 8.0f, 40.0f, 0.0f, { 185, 250, 255 }, 255);
 
-        // Le "?" avec la meme ecriture stylee (gjFont01.fnt) que The Crystalised Cellar !
         auto qMark = CCLabelBMFont::create("?", "gjFont01.fnt");
         qMark->setColor({ 80, 210, 255 });
         qMark->setScale(0.75f);
@@ -355,7 +355,17 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
         CCPoint pos = m_fields->m_crystalRoot->getPosition();
 
         if (m_fields->m_qMark) m_fields->m_qMark->setVisible(false);
+        if (m_fields->m_aura) m_fields->m_aura->setVisible(false);
 
+        // 1. Le cristal s'eleve en levitation puis retombe en brillant
+        m_fields->m_crystalRoot->runAction(CCSequence::create(
+            CCEaseSineOut::create(CCMoveBy::create(0.32f, { 0.0f, 36.0f })),
+            CCDelayTime::create(0.35f),
+            CCEaseBounceOut::create(CCMoveBy::create(0.45f, { 0.0f, -36.0f })),
+            nullptr
+        ));
+
+        // 2. Flash blanc + rayon laser cyan diagonale vers le plafond (X=945, Y=525)
         auto win = CCDirector::sharedDirector()->getWinSize();
         auto flash = CCLayerColor::create({ 220, 252, 255, 235 }, win.width, win.height);
         flash->setZOrder(990);
@@ -363,24 +373,67 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
         flash->runAction(CCSequence::create(CCFadeOut::create(0.45f), CCRemoveSelf::create(), nullptr));
 
         auto beam = CCDrawNode::create();
-        CCPoint bVerts[4] = { { -14.0f, 0.0f }, { 14.0f, 0.0f }, { 26.0f, 420.0f }, { -26.0f, 420.0f } };
-        beam->drawPolygon(bVerts, 4, { 0.75f, 0.98f, 1.0f, 0.92f }, 2.0f, { 0.2f, 0.85f, 1.0f, 1.0f });
-        beam->setPosition({ pos.x, pos.y + 15.0f });
-        beam->setRotation(22.0f);
+        CCPoint bVerts[4] = { { -11.0f, 0.0f }, { 11.0f, 0.0f }, { 22.0f, 255.0f }, { -22.0f, 255.0f } };
+        beam->drawPolygon(bVerts, 4, { 0.78f, 0.99f, 1.0f, 0.94f }, 2.0f, { 0.2f, 0.85f, 1.0f, 1.0f });
+        beam->setPosition({ pos.x, pos.y + 42.0f });
+        beam->setRotation(31.0f);
         beam->setZOrder(75);
         m_objectLayer->addChild(beam);
         beam->runAction(CCSequence::create(
-            CCScaleTo::create(0.18f, 1.35f, 1.15f),
-            CCDelayTime::create(0.55f),
+            CCScaleTo::create(0.16f, 1.3f, 1.08f),
+            CCDelayTime::create(0.50f),
             CCScaleTo::create(0.25f, 0.0f, 1.0f),
             CCRemoveSelf::create(),
             nullptr
         ));
 
+        // 3. Destruction reelle des briques du plafond au point d'impact (X: 910..990, Y: 470..565) !
+        if (m_objects) {
+            for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
+                if (!obj) continue;
+                float ox = obj->getPositionX();
+                float oy = obj->getPositionY();
+                if (ox >= 905.0f && ox <= 995.0f && oy >= 465.0f && oy <= 575.0f) {
+                    obj->setVisible(false);
+                    obj->m_isDisabled = true;
+                    obj->m_isDisabled2 = true;
+                }
+            }
+        }
+
+        // 4. Eclairs cyan & debris de briques projetes a l'endroit de la breche
+        for (int i = 0; i < 10; ++i) {
+            auto debris = CCDrawNode::create();
+            CCPoint dVerts[4] = { { -6.0f, -6.0f }, { 6.0f, -6.0f }, { 6.0f, 6.0f }, { -6.0f, 6.0f } };
+            debris->drawPolygon(dVerts, 4, { 0.28f, 0.30f, 0.34f, 1.0f }, 1.0f, { 0.1f, 0.1f, 0.12f, 1.0f });
+            debris->setPosition({ 945.0f + (i - 5) * 7.0f, 515.0f });
+            debris->setZOrder(80);
+            m_objectLayer->addChild(debris);
+            debris->runAction(CCSequence::create(
+                CCSpawn::create(
+                    CCJumpBy::create(0.75f, { (i - 5) * 18.0f, -180.0f }, 45.0f, 1),
+                    CCRotateBy::create(0.75f, (i % 2 == 0) ? 260.0f : -260.0f),
+                    nullptr
+                ),
+                CCFadeOut::create(0.25f),
+                CCRemoveSelf::create(),
+                nullptr
+            ));
+        }
+
+        // Fissure lumineuse cyan au bord des briques brisees (comme sur la video !)
+        auto crack = CCDrawNode::create();
+        crack->drawSegment({ 915.0f, 520.0f }, { 945.0f, 495.0f }, 2.2f, { 0.35f, 0.92f, 1.0f, 0.95f });
+        crack->drawSegment({ 945.0f, 495.0f }, { 980.0f, 525.0f }, 2.2f, { 0.35f, 0.92f, 1.0f, 0.95f });
+        crack->drawSegment({ 945.0f, 495.0f }, { 952.0f, 468.0f }, 1.8f, { 0.65f, 0.98f, 1.0f, 0.90f });
+        crack->setZOrder(78);
+        m_objectLayer->addChild(crack);
+
+        // 5. Tremblement de camera de l'impact
         m_objectLayer->runAction(CCSequence::create(
-            CCMoveBy::create(0.05f, { 7.0f, -6.0f }),
-            CCMoveBy::create(0.05f, { -14.0f, 11.0f }),
-            CCMoveBy::create(0.05f, { 10.0f, -8.0f }),
+            CCMoveBy::create(0.05f, { 8.0f, -6.0f }),
+            CCMoveBy::create(0.05f, { -16.0f, 12.0f }),
+            CCMoveBy::create(0.05f, { 11.0f, -9.0f }),
             CCMoveBy::create(0.05f, { -3.0f, 3.0f }),
             nullptr
         ));
@@ -402,7 +455,6 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
 
             spawnRealCyanCrystal(825.0f, 315.0f);
 
-            // Escape! avec la meme ecriture stylee (gjFont01.fnt)
             auto escLbl = CCLabelBMFont::create("Escape!", "gjFont01.fnt");
             escLbl->setColor({ 255, 85, 85 });
             escLbl->setScale(1.1f);
@@ -425,6 +477,7 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
         if (!m_fields->m_crystalRoot || m_fields->m_triggered) return;
         float dist = ccpDistance({ px, py }, m_fields->m_crystalRoot->getPosition());
 
+        // State Trigger : Enter/Exit de la zone du cristal fait apparaitre/disparaitre le rond & le "?"
         bool isNear = (dist < 68.0f);
         if (m_fields->m_aura) {
             GLubyte targetOp = isNear ? 115 : 0;
@@ -440,7 +493,12 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
             m_fields->m_qMark->setOpacity(curQ + (targetQ - curQ) * 0.25f);
         }
 
-        if (dist < 30.0f) {
+        // Declenchement UNIQUEMENT quand on clique / saute alors que le rond et le "?" sont affiches !
+        bool isHolding = m_player1->m_isHolding;
+        bool justClicked = (isHolding && !m_fields->m_wasHolding);
+        m_fields->m_wasHolding = isHolding;
+
+        if (isNear && justClicked) {
             triggerCrystalBurst();
         }
     }
