@@ -1,18 +1,25 @@
 #include <Geode/Geode.hpp>
-#include <Geode/utils/cocos.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/LevelAreaInnerLayer.hpp>
 
 using namespace geode::prelude;
 
-static bool isCellarSecretActive() {
-    return Mod::get()->getSavedValue<bool>("tower_cellar_active", false);
+static bool isEarlyBombActive() {
+    return Mod::get()->getSavedValue<bool>("tower_early_bomb_active", false);
 }
 
-static void toggleCellarSecret() {
-    bool next = !isCellarSecretActive();
-    Mod::get()->setSavedValue("tower_cellar_active", next);
-    if (next) Mod::get()->setSavedValue("tower_secret_3", true);
+static void toggleEarlyBomb() {
+    bool next = !isEarlyBombActive();
+    Mod::get()->setSavedValue("tower_early_bomb_active", next);
+}
+
+static CCSprite* makeEarlyBombSprite(float targetWidth) {
+    auto spr = CCSprite::create("early_bomb_icon.png"_spr);
+    if (!spr) spr = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png");
+    if (spr && spr->getContentSize().width > 0.0f) {
+        spr->setScale(targetWidth / spr->getContentSize().width);
+    }
+    return spr;
 }
 
 class SecretDetailPopup : public FLAlertLayer {
@@ -31,51 +38,50 @@ protected:
         auto win = CCDirector::sharedDirector()->getWinSize();
 
         auto bg = cocos2d::extension::CCScale9Sprite::create("GJ_square01.png");
-        bg->setContentSize({ 410.0f, 245.0f });
+        bg->setContentSize({ 430.0f, 255.0f });
         bg->setPosition({ win.width * 0.5f, win.height * 0.5f });
         m_mainLayer->addChild(bg, -1);
 
         auto leftPanel = cocos2d::extension::CCScale9Sprite::create("square02b_001.png");
         leftPanel->setColor({ 20, 24, 38 });
         leftPanel->setOpacity(190);
-        leftPanel->setContentSize({ 135.0f, 210.0f });
-        leftPanel->setPosition({ win.width * 0.5f - 122.0f, win.height * 0.5f });
+        leftPanel->setContentSize({ 135.0f, 220.0f });
+        leftPanel->setPosition({ win.width * 0.5f - 132.0f, win.height * 0.5f });
         m_mainLayer->addChild(leftPanel);
 
-        if (auto icon = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png")) {
-            icon->setScale(1.40f);
-            icon->setPosition({ win.width * 0.5f - 122.0f, win.height * 0.5f + 72.0f });
+        if (auto icon = makeEarlyBombSprite(96.0f)) {
+            icon->setPosition({ win.width * 0.5f - 132.0f, win.height * 0.5f + 72.0f });
             m_mainLayer->addChild(icon);
         }
 
         auto titleLbl = CCLabelBMFont::create("Early Bomb", "goldFont.fnt");
         titleLbl->setAlignment(kCCTextAlignmentCenter);
-        titleLbl->setScale(0.45f);
-        titleLbl->setPosition({ win.width * 0.5f - 122.0f, win.height * 0.5f + 28.0f });
+        titleLbl->setScale(0.52f);
+        titleLbl->setPosition({ win.width * 0.5f - 132.0f, win.height * 0.5f + 26.0f });
         m_mainLayer->addChild(titleLbl);
 
         auto verLbl = CCLabelBMFont::create("v1.0.0", "bigFont.fnt");
         verLbl->setColor({ 110, 215, 255 });
         verLbl->setScale(0.32f);
-        verLbl->setPosition({ win.width * 0.5f - 122.0f, win.height * 0.5f + 2.0f });
+        verLbl->setPosition({ win.width * 0.5f - 132.0f, win.height * 0.5f + 2.0f });
         m_mainLayer->addChild(verLbl);
 
-        m_statusLabel = CCLabelBMFont::create("", "bigFont.fnt");
-        m_statusLabel->setScale(0.35f);
-        m_statusLabel->setPosition({ win.width * 0.5f - 122.0f, win.height * 0.5f - 22.0f });
+        m_statusLabel = CCLabelBMFont::create("status", "bigFont.fnt");
+        m_statusLabel->setScale(0.34f);
+        m_statusLabel->setPosition({ win.width * 0.5f - 132.0f, win.height * 0.5f - 24.0f });
         m_mainLayer->addChild(m_statusLabel);
 
         auto rightPanel = cocos2d::extension::CCScale9Sprite::create("square02b_001.png");
         rightPanel->setColor({ 20, 24, 38 });
         rightPanel->setOpacity(190);
-        rightPanel->setContentSize({ 242.0f, 182.0f });
+        rightPanel->setContentSize({ 262.0f, 192.0f });
         rightPanel->setPosition({ win.width * 0.5f + 72.0f, win.height * 0.5f - 14.0f });
         m_mainLayer->addChild(rightPanel);
 
-        m_bodyLabel = CCLabelBMFont::create("", "chatFont.fnt");
+        m_bodyLabel = CCLabelBMFont::create("body", "chatFont.fnt");
         m_bodyLabel->setAlignment(kCCTextAlignmentLeft);
-        m_bodyLabel->setScale(0.60f);
-        m_bodyLabel->setPosition({ win.width * 0.5f + 72.0f, win.height * 0.5f - 16.0f });
+        m_bodyLabel->setScale(0.56f);
+        m_bodyLabel->setPosition({ win.width * 0.5f + 72.0f, win.height * 0.5f - 14.0f });
         m_mainLayer->addChild(m_bodyLabel);
 
         m_buttonMenu = CCMenu::create();
@@ -85,13 +91,14 @@ protected:
         auto closeSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png");
         closeSpr->setScale(0.75f);
         auto closeBtn = CCMenuItemSpriteExtra::create(closeSpr, this, menu_selector(SecretDetailPopup::onClose));
-        closeBtn->setPosition({ win.width * 0.5f - 198.0f, win.height * 0.5f + 115.0f });
+        closeBtn->setPosition({ win.width * 0.5f - 208.0f, win.height * 0.5f + 120.0f });
         m_buttonMenu->addChild(closeBtn);
 
         refreshTabs();
         refreshToggleUI();
         return true;
     }
+
     void refreshTabs() {
         auto win = CCDirector::sharedDirector()->getWinSize();
         if (m_descTabBtn) { m_descTabBtn->removeFromParent(); m_descTabBtn = nullptr; }
@@ -99,34 +106,39 @@ protected:
 
         auto descSpr = ButtonSprite::create("DESCRIPTION", 86, true, "bigFont.fnt", m_showingChangelog ? "GJ_button_04.png" : "GJ_button_01.png", 22.0f, 0.34f);
         m_descTabBtn = CCMenuItemSpriteExtra::create(descSpr, this, menu_selector(SecretDetailPopup::onShowDesc));
-        m_descTabBtn->setPosition({ win.width * 0.5f + 16.0f, win.height * 0.5f + 92.0f });
+        m_descTabBtn->setPosition({ win.width * 0.5f + 16.0f, win.height * 0.5f + 98.0f });
         m_buttonMenu->addChild(m_descTabBtn);
 
         auto logSpr = ButtonSprite::create("CHANGELOG", 82, true, "bigFont.fnt", m_showingChangelog ? "GJ_button_01.png" : "GJ_button_04.png", 22.0f, 0.34f);
         m_logTabBtn = CCMenuItemSpriteExtra::create(logSpr, this, menu_selector(SecretDetailPopup::onShowLog));
-        m_logTabBtn->setPosition({ win.width * 0.5f + 128.0f, win.height * 0.5f + 92.0f });
+        m_logTabBtn->setPosition({ win.width * 0.5f + 128.0f, win.height * 0.5f + 98.0f });
         m_buttonMenu->addChild(m_logTabBtn);
 
         if (!m_showingChangelog) {
             m_bodyLabel->setString(
-                "#5003 Early Bomb (v1.0.0)\n\n"
+                "Early Bomb (v1.0.0)\n"
+                "Why wait for the end of the speech\n"
+                "when you can blow everything up?\n\n"
                 "What it does:\n"
-                "Transforms The Cellar with native\n"
-                "Editor glowing crystals!\n\n"
-                "Where & How to find it:\n"
-                "1. Click ACTIVATE on the left.\n"
-                "2. Enter The Cellar (3rd door)\n"
-                "   inside The Tower!"
+                "Usually the blue bomb drops after\n"
+                "'Another time!'. Here it drops early\n"
+                "when the Bot talks! Throw it at him\n"
+                "to blow him up—enraged with orange\n"
+                "eyes, the skeleton throws a giant\n"
+                "red bomb that blasts you in Robot\n"
+                "mode straight into the cyan spikes!\n\n"
+                "How to find it:\n"
+                "Rush to the final bridge in The Cellar,\n"
+                "grab the early blue bomb, and boom!"
             );
         } else {
             m_bodyLabel->setString(
-                "v1.0.0 - Initial Secret Release\n"
-                "- Added #5003 Early Bomb\n"
-                "  inside The Tower (3rd door).\n"
-                "- Spawned native GD Editor crystals\n"
-                "  (ID 1705 & 1706) in the cavern.\n"
-                "- Added instant ACTIVATE / DESACTIVATE\n"
-                "  toggle & status indicator."
+                "v1.0.0 - First Release\n"
+                "- Added Early Bomb in The Cellar!\n"
+                "- Drops the blue bomb right when\n"
+                "  the Bot starts his big speech.\n"
+                "- Custom red bomb & angry\n"
+                "  skeleton icon included!"
             );
         }
     }
@@ -135,7 +147,7 @@ protected:
     void onShowLog(CCObject*) { m_showingChangelog = true; refreshTabs(); }
 
     void refreshToggleUI() {
-        bool active = isCellarSecretActive();
+        bool active = isEarlyBombActive();
         m_statusLabel->setString(active ? "STATUS: ACTIVE" : "STATUS: DISABLED");
         m_statusLabel->setColor(active ? ccColor3B{ 100, 255, 120 } : ccColor3B{ 255, 100, 100 });
         if (m_toggleBtn) { m_toggleBtn->removeFromParent(); m_toggleBtn = nullptr; }
@@ -147,12 +159,12 @@ protected:
             28.0f, 0.42f
         );
         m_toggleBtn = CCMenuItemSpriteExtra::create(btnSpr, this, menu_selector(SecretDetailPopup::onToggleClick));
-        m_toggleBtn->setPosition({ win.width * 0.5f - 122.0f, win.height * 0.5f - 68.0f });
+        m_toggleBtn->setPosition({ win.width * 0.5f - 132.0f, win.height * 0.5f - 72.0f });
         m_buttonMenu->addChild(m_toggleBtn);
     }
 
     void onToggleClick(CCObject*) {
-        toggleCellarSecret();
+        toggleEarlyBomb();
         refreshToggleUI();
         if (m_onRefreshParent) m_onRefreshParent();
     }
@@ -171,65 +183,89 @@ class TowerSecretsListPopup : public FLAlertLayer {
 protected:
     CCMenuItemSpriteExtra* m_checkBtn = nullptr;
 
+    void addFloorHeader(const char* name, float y) {
+        auto win = CCDirector::sharedDirector()->getWinSize();
+        auto lbl = CCLabelBMFont::create(name, "goldFont.fnt");
+        lbl->setAnchorPoint({ 0.0f, 0.5f });
+        lbl->setScale(0.52f);
+        lbl->setPosition({ win.width * 0.5f - 175.0f, y });
+        m_mainLayer->addChild(lbl);
+    }
+
+    void addEmptyFloorNote(float y) {
+        auto win = CCDirector::sharedDirector()->getWinSize();
+        auto lbl = CCLabelBMFont::create("Nothing yet...", "chatFont.fnt");
+        lbl->setAnchorPoint({ 0.0f, 0.5f });
+        lbl->setOpacity(140);
+        lbl->setScale(0.58f);
+        lbl->setPosition({ win.width * 0.5f - 160.0f, y });
+        m_mainLayer->addChild(lbl);
+    }
+
     bool init() {
         if (!FLAlertLayer::init(150)) return false;
         auto win = CCDirector::sharedDirector()->getWinSize();
 
         auto bg = cocos2d::extension::CCScale9Sprite::create("GJ_square01.png");
-        bg->setContentSize({ 390.0f, 220.0f });
+        bg->setContentSize({ 400.0f, 268.0f });
         bg->setPosition({ win.width * 0.5f, win.height * 0.5f });
         m_mainLayer->addChild(bg, -1);
 
         auto title = CCLabelBMFont::create("The Tower - Secrets", "goldFont.fnt");
-        title->setScale(0.75f);
-        title->setPosition({ win.width * 0.5f, win.height * 0.5f + 86.0f });
+        title->setScale(0.72f);
+        title->setPosition({ win.width * 0.5f, win.height * 0.5f + 114.0f });
         m_mainLayer->addChild(title);
+
+        float cy = win.height * 0.5f;
+        addFloorHeader("The Tower", cy + 88.0f);
+        addEmptyFloorNote(cy + 71.0f);
+
+        addFloorHeader("The Sewers", cy + 48.0f);
+        addEmptyFloorNote(cy + 31.0f);
+
+        addFloorHeader("The Cellar", cy + 8.0f);
 
         auto rowCard = cocos2d::extension::CCScale9Sprite::create("square02b_001.png");
         rowCard->setColor({ 25, 30, 48 });
         rowCard->setOpacity(210);
-        rowCard->setContentSize({ 350.0f, 54.0f });
-        rowCard->setPosition({ win.width * 0.5f, win.height * 0.5f + 22.0f });
+        rowCard->setContentSize({ 356.0f, 46.0f });
+        rowCard->setPosition({ win.width * 0.5f, cy - 24.0f });
         m_mainLayer->addChild(rowCard);
 
-        if (auto crystalIcon = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png")) {
-            crystalIcon->setScale(0.95f);
-            crystalIcon->setPosition({ win.width * 0.5f - 150.0f, win.height * 0.5f + 22.0f });
-            m_mainLayer->addChild(crystalIcon);
+        if (auto icon = makeEarlyBombSprite(42.0f)) {
+            icon->setPosition({ win.width * 0.5f - 148.0f, cy - 24.0f });
+            m_mainLayer->addChild(icon);
         }
 
         auto secretName = CCLabelBMFont::create("Early Bomb", "bigFont.fnt");
         secretName->setAnchorPoint({ 0.0f, 0.5f });
         secretName->setScale(0.44f);
-        secretName->setPosition({ win.width * 0.5f - 125.0f, win.height * 0.5f + 29.0f });
+        secretName->setPosition({ win.width * 0.5f - 118.0f, cy - 17.0f });
         m_mainLayer->addChild(secretName);
 
         auto secretVer = CCLabelBMFont::create("v1.0.0", "bigFont.fnt");
         secretVer->setAnchorPoint({ 0.0f, 0.5f });
         secretVer->setColor({ 110, 215, 255 });
-        secretVer->setScale(0.30f);
-        secretVer->setPosition({ win.width * 0.5f - 125.0f, win.height * 0.5f + 12.0f });
+        secretVer->setScale(0.28f);
+        secretVer->setPosition({ win.width * 0.5f - 118.0f, cy - 33.0f });
         m_mainLayer->addChild(secretVer);
 
-        auto moreLbl = CCLabelBMFont::create("More secrets coming soon...", "chatFont.fnt");
-        moreLbl->setOpacity(150);
-        moreLbl->setScale(0.65f);
-        moreLbl->setPosition({ win.width * 0.5f, win.height * 0.5f - 45.0f });
-        m_mainLayer->addChild(moreLbl);
+        addFloorHeader("The Secret Hollow", cy - 64.0f);
+        addEmptyFloorNote(cy - 82.0f);
 
         m_buttonMenu = CCMenu::create();
         m_buttonMenu->setPosition({ 0.0f, 0.0f });
         m_mainLayer->addChild(m_buttonMenu, 10);
 
-        auto viewSpr = ButtonSprite::create("VIEW", 48, true, "bigFont.fnt", "GJ_button_04.png", 24.0f, 0.42f);
+        auto viewSpr = ButtonSprite::create("VIEW", 46, true, "bigFont.fnt", "GJ_button_04.png", 22.0f, 0.40f);
         auto viewBtn = CCMenuItemSpriteExtra::create(viewSpr, this, menu_selector(TowerSecretsListPopup::onViewSecret));
-        viewBtn->setPosition({ win.width * 0.5f + 135.0f, win.height * 0.5f + 22.0f });
+        viewBtn->setPosition({ win.width * 0.5f + 138.0f, cy - 24.0f });
         m_buttonMenu->addChild(viewBtn);
 
         auto closeSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png");
         closeSpr->setScale(0.75f);
         auto closeBtn = CCMenuItemSpriteExtra::create(closeSpr, this, menu_selector(TowerSecretsListPopup::onClose));
-        closeBtn->setPosition({ win.width * 0.5f - 188.0f, win.height * 0.5f + 102.0f });
+        closeBtn->setPosition({ win.width * 0.5f - 194.0f, win.height * 0.5f + 126.0f });
         m_buttonMenu->addChild(closeBtn);
 
         refreshCheckbox();
@@ -239,15 +275,15 @@ protected:
     void refreshCheckbox() {
         if (m_checkBtn) { m_checkBtn->removeFromParent(); m_checkBtn = nullptr; }
         auto win = CCDirector::sharedDirector()->getWinSize();
-        bool active = isCellarSecretActive();
+        bool active = isEarlyBombActive();
         auto chkSpr = CCSprite::createWithSpriteFrameName(active ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png");
-        chkSpr->setScale(0.72f);
+        chkSpr->setScale(0.70f);
         m_checkBtn = CCMenuItemSpriteExtra::create(chkSpr, this, menu_selector(TowerSecretsListPopup::onToggleRow));
-        m_checkBtn->setPosition({ win.width * 0.5f + 82.0f, win.height * 0.5f + 22.0f });
+        m_checkBtn->setPosition({ win.width * 0.5f + 86.0f, win.height * 0.5f - 24.0f });
         m_buttonMenu->addChild(m_checkBtn);
     }
 
-    void onToggleRow(CCObject*) { toggleCellarSecret(); refreshCheckbox(); }
+    void onToggleRow(CCObject*) { toggleEarlyBomb(); refreshCheckbox(); }
     void onViewSecret(CCObject*) {
         if (auto detail = SecretDetailPopup::create([this]() { this->refreshCheckbox(); })) detail->show();
     }
@@ -300,7 +336,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
 
     void setupHasCompleted() {
         PlayLayer::setupHasCompleted();
-        if (!m_level || !isCellarSecretActive()) return;
+        if (!m_level || !isEarlyBombActive()) return;
         std::string name = m_level->m_levelName;
         if (m_level->m_levelID == 5003 || name == "The Cellar" || name == "Cellar Early Bomb") {
             m_fields->m_active = true;
@@ -324,13 +360,17 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", px, py).c_str());
         }
 
-        static float s_bridgeTimer = 0.0f; if (py < 1700.0f || px < 1200.0f || px > 1750.0f) s_bridgeTimer = 0.0f; else s_bridgeTimer += dt; if (!m_fields->m_bombTriggered && s_bridgeTimer > 4.5f) {
+        static float s_bridgeTimer = 0.0f;
+        if (py < 1700.0f || px < 1200.0f || px > 1750.0f) s_bridgeTimer = 0.0f;
+        else s_bridgeTimer += dt;
+
+        if (!m_fields->m_bombTriggered && s_bridgeTimer > 4.5f) {
             m_fields->m_bombTriggered = true;
-            this->toggleGroup(108, true);
-            this->toggleGroup(112, true);
-            this->toggleGroup(114, true);
-            int bg[] = { 137, 138, 135, 136, 139 }; for (int g : bg) { this->toggleGroup(g, true); this->spawnGroup(g, false, 0.0, {}, -1, -1); } 
-            this->spawnGroup(108, false, 0.0, {}, -1, -1);
+            int bg[] = { 137, 138, 135, 136, 139 };
+            for (int g : bg) {
+                this->toggleGroup(g, true);
+                this->spawnGroup(g, false, 0.0, {}, -1, -1);
+            }
         }
     }
 };
