@@ -330,7 +330,7 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
 class $modify(EarlyBombCellarHook, PlayLayer) {
     struct Fields {
         bool m_active = false;
-        bool m_bombTriggered = false;
+        bool m_bombTriggered = false; float m_bridgeTimer = 0.0f;
         CCLabelBMFont* m_coordLbl = nullptr;
     };
 
@@ -360,13 +360,13 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", px, py).c_str());
         }
 
-        static float s_bridgeTimer = 0.0f;
-        if (py < 1700.0f || px < 1200.0f || px > 1750.0f) s_bridgeTimer = 0.0f;
-        else s_bridgeTimer += dt;
+        
+        if (py < 1700.0f || px < 1200.0f || px > 1750.0f) m_fields->m_bridgeTimer = 0.0f;
+        else m_fields->m_bridgeTimer += dt;
 
-        if (!m_fields->m_bombTriggered && s_bridgeTimer > 4.5f) {
+        if (!m_fields->m_bombTriggered && m_fields->m_bridgeTimer > 4.5f) {
             m_fields->m_bombTriggered = true;
-            int bg[] = { 134, 135, 136, 137, 138 };
+            int bg[] = { 116 };
             for (int g : bg) {
                 this->toggleGroup(g, true);
                 this->spawnGroup(g, false, 0.0, {}, -1, -1);
