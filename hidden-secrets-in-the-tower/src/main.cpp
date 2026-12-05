@@ -81,7 +81,7 @@ protected:
         m_bodyLabel = CCLabelBMFont::create("body", "chatFont.fnt");
         m_bodyLabel->setAlignment(kCCTextAlignmentLeft);
         m_bodyLabel->setScale(0.56f);
-        m_bodyLabel->setPosition({ win.width * 0.5f + 72.0f, win.height * 0.5f - 14.0f });
+        m_bodyLabel->setAnchorPoint({ 0.0f, 0.5f }); m_bodyLabel->setPosition({ win.width * 0.5f - 50.0f, win.height * 0.5f - 14.0f });
         m_mainLayer->addChild(m_bodyLabel);
 
         m_buttonMenu = CCMenu::create();
@@ -366,7 +366,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
 
         if (!m_fields->m_bombTriggered && s_bridgeTimer > 4.5f) {
             m_fields->m_bombTriggered = true;
-            int bg[] = { 137, 138, 135, 136, 139 };
+            int bg[] = { 134, 135, 136, 137, 138 };
             for (int g : bg) {
                 this->toggleGroup(g, true);
                 this->spawnGroup(g, false, 0.0, {}, -1, -1);
