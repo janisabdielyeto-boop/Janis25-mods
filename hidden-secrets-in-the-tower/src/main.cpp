@@ -366,7 +366,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
 
         if (!m_fields->m_bombTriggered && m_fields->m_bridgeTimer > 4.5f) {
             m_fields->m_bombTriggered = true;
-            int bg[] = { 99, 108 };
+            int bg[] = { 96 };
             for (int g : bg) {
                 this->toggleGroup(g, true);
                 this->spawnGroup(g, false, 0.0, {}, -1, -1);
