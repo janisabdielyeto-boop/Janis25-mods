@@ -364,13 +364,4 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         if (py < 1700.0f || px < 1200.0f || px > 1750.0f) m_fields->m_bridgeTimer = 0.0f;
         else m_fields->m_bridgeTimer += dt;
 
-        if (!m_fields->m_bombTriggered && m_fields->m_bridgeTimer > 4.5f) {
-            m_fields->m_bombTriggered = true;
-            int bg[] = { 96 };
-            for (int g : bg) {
-                this->toggleGroup(g, true);
-                this->spawnGroup(g, false, 0.0, {}, -1, -1);
-            }
-        }
-    }
-};
+        if (!m_fields->m_bombTriggered && m_fields->m_bridgeTimer > 4.5f) { m_fields->m_bombTriggered = true; for (auto* obj : CCArrayExt<GameObject*>(m_objects)) { if (obj && obj->m_objectID == 1268 && std::abs(obj->getPositionX() - 975.0f) < 5.0f && std::abs(obj->getPositionY() - 1665.0f) < 5.0f) { if (auto* eff = typeinfo_cast<EffectGameObject*>(obj)) { eff->triggerObject(this, 0, nullptr); } } } } } };
