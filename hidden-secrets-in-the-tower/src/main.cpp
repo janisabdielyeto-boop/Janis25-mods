@@ -338,7 +338,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         PlayLayer::setupHasCompleted();
         if (!m_level || !isEarlyBombActive()) return;
         std::string name = m_level->m_levelName;
-        if (m_level->m_levelID == 5003 || name == "The Cellar" || name == "Cellar Early Bomb") {
+        if (m_level->m_levelID == 5003 || name == "The Cellar") {
             m_fields->m_active = true;
             auto win = CCDirector::sharedDirector()->getWinSize();
             m_fields->m_coordLbl = CCLabelBMFont::create("X: 0 | Y: 0", "bigFont.fnt");
