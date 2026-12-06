@@ -330,7 +330,7 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
 class $modify(EarlyBombCellarHook, PlayLayer) {
     struct Fields {
         bool m_active = false;
-        int m_touchFrames = 0; CCPoint m_savedPos = { 0.0f, 0.0f }; float m_bridgeTimer = 0.0f;
+        bool m_bombTriggered = false; float m_bridgeTimer = 0.0f;
         CCLabelBMFont* m_coordLbl = nullptr;
     };
 
@@ -364,4 +364,4 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         if (py < 1700.0f || px < 1200.0f || px > 1750.0f) m_fields->m_bridgeTimer = 0.0f;
         else m_fields->m_bridgeTimer += dt;
 
-        if (m_fields->m_touchFrames == 0 && m_fields->m_bridgeTimer > 4.5f) { m_fields->m_savedPos = m_player1->getPosition(); m_fields->m_touchFrames = 1; m_player1->setPosition({ 1245.0f, 1905.0f }); } else if (m_fields->m_touchFrames == 1) { m_fields->m_touchFrames = 2; m_player1->setPosition({ 1245.0f, 1905.0f }); } else if (m_fields->m_touchFrames == 2) { m_fields->m_touchFrames = 3; m_player1->setPosition(m_fields->m_savedPos); } } };
+        if (!m_fields->m_bombTriggered && m_fields->m_bridgeTimer > 4.5f) { m_fields->m_bombTriggered = true; for (int g = 99; g <= 106; g++) { this->toggleGroup(g, true); this->spawnGroup(g, false, 0.0, {}, -1, -1); if (m_effectManager) { m_effectManager->toggleGroup(g, true); m_effectManager->spawnGroup(g, 0.0, false, {}, -1, -1); } } } } };
