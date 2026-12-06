@@ -350,7 +350,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         }
     }
 
-    void postUpdate(float dt) {
+    void resetLevel() { PlayLayer::resetLevel(); m_fields->m_bombTriggered = false; m_fields->m_bridgeTimer = 0.0f; } void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
         if (!m_fields->m_active || !m_player1) return;
 
