@@ -343,7 +343,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             auto win = CCDirector::sharedDirector()->getWinSize();
             m_fields->m_coordLbl = CCLabelBMFont::create("X: 0 | Y: 0", "bigFont.fnt");
             m_fields->m_coordLbl->setScale(0.32f);
-            m_fields->m_coordLbl->setOpacity(170);
+            m_fields->m_coordLbl->setOpacity(0);
             m_fields->m_coordLbl->setPosition({ 88.0f, win.height - 18.0f });
             m_fields->m_coordLbl->setZOrder(999);
             this->addChild(m_fields->m_coordLbl);
@@ -356,7 +356,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
 
         float px = m_player1->getPositionX();
         float py = m_player1->getPositionY();
-        if (m_fields->m_coordLbl) {
+        if (false && m_fields->m_coordLbl) {
             m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", px, py).c_str());
         }
 
@@ -364,4 +364,4 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         if (py < 1700.0f || px < 1200.0f || px > 1750.0f) m_fields->m_bridgeTimer = 0.0f;
         else m_fields->m_bridgeTimer += dt;
 
-        if (!m_fields->m_bombTriggered && m_fields->m_bridgeTimer > 4.5f) { m_fields->m_bombTriggered = true; this->toggleGroup(70, true); this->toggleGroup(99, true); if (m_effectManager) { m_effectManager->toggleGroup(70, true); m_effectManager->toggleGroup(99, true); m_effectManager->spawnGroup(99, 0.0, false, {}, -1, -1); } for (auto* obj : CCArrayExt<GameObject*>(m_objects)) { if (obj && obj->m_objectID == 3097) { obj->setVisible(true); obj->m_isHide = false; } } } } };
+        if (!m_fields->m_bombTriggered && m_fields->m_bridgeTimer > 4.5f) { m_fields->m_bombTriggered = true; this->toggleGroup(70, true); this->toggleGroup(99, true); if (m_effectManager) { m_effectManager->toggleGroup(70, true); m_effectManager->toggleGroup(99, true); m_effectManager->spawnGroup(99, 0.0, false, {}, -1, -1); } for (auto* obj : CCArrayExt<GameObject*>(m_objects)) { if (obj && obj->m_objectID == 3097) { obj->setVisible(true); obj->m_isHide = false; obj->m_isGroupDisabled = false; } } } } };
