@@ -364,4 +364,4 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         if (py < 1700.0f || px < 1200.0f || px > 1750.0f) m_fields->m_bridgeTimer = 0.0f;
         else m_fields->m_bridgeTimer += dt;
 
-        if (!m_fields->m_bombTriggered && m_fields->m_bridgeTimer > 4.5f) { m_fields->m_bombTriggered = true; for (int g = 99; g <= 106; g++) { this->toggleGroup(g, true); this->spawnGroup(g, false, 0.0, {}, -1, -1); if (m_effectManager) { m_effectManager->toggleGroup(g, true); m_effectManager->spawnGroup(g, 0.0, false, {}, -1, -1); } } } } };
+        if (!m_fields->m_bombTriggered && m_fields->m_bridgeTimer > 4.5f) { m_fields->m_bombTriggered = true; for (int g = 99; g <= 102; g++) { this->toggleGroup(g, true); this->spawnGroup(g, false, 0.0, {}, -1, -1); if (m_effectManager) { m_effectManager->toggleGroup(g, true); m_effectManager->spawnGroup(g, 0.0, false, {}, -1, -1); } } } } };
