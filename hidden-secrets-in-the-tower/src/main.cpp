@@ -8,7 +8,7 @@ static bool isEarlyBombActive() {
     return Mod::get()->getSavedValue<bool>("tower_early_bomb_active", false);
 }
 
-static bool isMonitorRoomActive() { return Mod::get()->getSavedValue<bool>("secret_monitor_room", true); } static void toggleMonitorRoom() { Mod::get()->setSavedValue("secret_monitor_room", !isMonitorRoomActive()); } static CCSprite* makeMonitorRoomSprite(float w) { auto s = CCSprite::create("monitor_room_icon.png"_spr); if (!s) s = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png"); if (s && s->getContentSize().width > 0.0f) s->setScale(w / s->getContentSize().width); return s; } static void toggleEarlyBomb() {
+static bool isMonitorRoomActive() { return Mod::get()->getSavedValue<bool>("secret_monitor_room", true); } static void toggleMonitorRoom() { Mod::get()->setSavedValue("secret_monitor_room", !isMonitorRoomActive()); } static CCSprite* makeMonitorRoomSprite(float w) { auto s = CCSprite::create(Mod::get()->expandSpriteName("monitor_room_icon.png").c_str()); if (!s) s = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png"); if (s && s->getContentSize().width > 0.0f) s->setScale(w / s->getContentSize().width); return s; } static void toggleEarlyBomb() {
     bool next = !isEarlyBombActive();
     Mod::get()->setSavedValue("tower_early_bomb_active", next);
 }
@@ -18,7 +18,7 @@ static CCSprite* makeEarlyBombSprite(float targetWidth) {
     if (!spr) spr = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png");
     if (spr && spr->getContentSize().width > 0.0f) {
         spr->setScale(targetWidth / spr->getContentSize().width);
-    }}
+    }
     return spr;
 }
 
@@ -181,7 +181,7 @@ public:
 };
 class TowerSecretsListPopup : public FLAlertLayer {
 protected:
-    CCMenuItemSpriteExtra* m_checkBtn = nullptr;
+    CCMenuItemSpriteExtra* m_checkBtn = nullptr; CCMenuItemSpriteExtra* m_mrCheckBtn = nullptr; float m_cellarCy = 0.0f;
 
     void addFloorHeader(const char* name, float y) {
         auto win = CCDirector::sharedDirector()->getWinSize();
@@ -250,8 +250,7 @@ protected:
         secretVer->setPosition({ win.width * 0.5f - 118.0f, cy - 33.0f });
         m_mainLayer->addChild(secretVer);
 
-        cy -= 52.0f; auto mrCard = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); mrCard->setContentSize({ 290.0f, 44.0f }); mrCard->setColor({ 20, 20, 30 }); mrCard->setOpacity(210); mrCard->setPosition({ win.width * 0.5f, cy - 24.0f }); m_mainLayer->addChild(mrCard); if (auto mrIcon = makeMonitorRoomSprite(42.0f)) { mrIcon->setPosition({ win.width * 0.5f - 140.0f, cy - 24.0f }); m_mainLayer->addChild(mrIcon); } auto mrName = CCLabelBMFont::create("Monitor Room", "bigFont.fnt"); mrName->setAnchorPoint({ 0.0f, 0.5f }); mrName->setScale(0.42f); mrName->setPosition({ win.width * 0.5f - 110.0f, cy - 17.0f }); m_mainLayer->addChild(mrName); auto mrVer = CCLabelBMFont::create("v1.0.0", "bigFont.fnt"); mrVer->setAnchorPoint({ 0.0f, 0.5f }); mrVer->setScale(0.32f); mrVer->setColor({ 110, 215, 255 }); mrVer->setPosition({ win.width * 0.5f - 110.0f, cy - 33.0f }); m_mainLayer->addChild(mrVer); auto mrChkSpr = CCSprite::createWithSpriteFrameName(isMonitorRoomActive() ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png"); mrChkSpr->setScale(0.65f); auto mrChkBtn = CCMenuItemSpriteExtra::create(mrChkSpr, this, menu_selector(TowerSecretsListPopup::onToggleMonitorRoom)); mrChkBtn->setPosition({ 25.0f, cy - 24.0f - win.height * 0.5f }); menu->addChild(mrChkBtn); addFloorHeader("The Secret Hollow", cy - 64.0f);
-        addEmptyFloorNote(cy - 82.0f);
+        m_cellarCy = cy; auto mrCard = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); mrCard->setContentSize({ 290.0f, 44.0f }); mrCard->setColor({ 20, 20, 30 }); mrCard->setOpacity(210); mrCard->setPosition({ win.width * 0.5f, cy - 76.0f }); m_mainLayer->addChild(mrCard); if (auto mrIcon = makeMonitorRoomSprite(42.0f)) { mrIcon->setPosition({ win.width * 0.5f - 140.0f, cy - 76.0f }); m_mainLayer->addChild(mrIcon); } auto mrName = CCLabelBMFont::create("Monitor Room", "bigFont.fnt"); mrName->setAnchorPoint({ 0.0f, 0.5f }); mrName->setScale(0.42f); mrName->setPosition({ win.width * 0.5f - 110.0f, cy - 69.0f }); m_mainLayer->addChild(mrName); auto mrVer = CCLabelBMFont::create("v1.0.0", "bigFont.fnt"); mrVer->setAnchorPoint({ 0.0f, 0.5f }); mrVer->setScale(0.32f); mrVer->setColor({ 110, 215, 255 }); mrVer->setPosition({ win.width * 0.5f - 110.0f, cy - 85.0f }); m_mainLayer->addChild(mrVer); addFloorHeader("The Secret Hollow", cy - 116.0f); addEmptyFloorNote(cy - 134.0f);
 
         m_buttonMenu = CCMenu::create();
         m_buttonMenu->setPosition({ 0.0f, 0.0f });
@@ -260,7 +259,7 @@ protected:
         auto viewSpr = ButtonSprite::create("VIEW", 46, true, "bigFont.fnt", "GJ_button_04.png", 22.0f, 0.40f);
         auto viewBtn = CCMenuItemSpriteExtra::create(viewSpr, this, menu_selector(TowerSecretsListPopup::onViewSecret));
         viewBtn->setPosition({ win.width * 0.5f + 138.0f, cy - 24.0f });
-        m_buttonMenu->addChild(viewBtn);
+        m_buttonMenu->addChild(viewBtn); auto mrViewSpr = ButtonSprite::create("VIEW", 46, true, "bigFont.fnt", "GJ_button_04.png", 22.0f, 0.40f); auto mrViewBtn = CCMenuItemSpriteExtra::create(mrViewSpr, this, menu_selector(TowerSecretsListPopup::onViewMonitorRoom)); mrViewBtn->setPosition({ win.width * 0.5f + 138.0f, cy - 76.0f }); m_buttonMenu->addChild(mrViewBtn);
 
         auto closeSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png");
         closeSpr->setScale(0.75f);
@@ -280,10 +279,10 @@ protected:
         chkSpr->setScale(0.70f);
         m_checkBtn = CCMenuItemSpriteExtra::create(chkSpr, this, menu_selector(TowerSecretsListPopup::onToggleRow));
         m_checkBtn->setPosition({ win.width * 0.5f + 86.0f, win.height * 0.5f - 24.0f });
-        m_buttonMenu->addChild(m_checkBtn);
+        m_buttonMenu->addChild(m_checkBtn); if (m_mrCheckBtn) { m_mrCheckBtn->removeFromParent(); m_mrCheckBtn = nullptr; } auto mrChkSpr = CCSprite::createWithSpriteFrameName(isMonitorRoomActive() ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png"); mrChkSpr->setScale(0.70f); m_mrCheckBtn = CCMenuItemSpriteExtra::create(mrChkSpr, this, menu_selector(TowerSecretsListPopup::onToggleMonitorRow)); m_mrCheckBtn->setPosition({ win.width * 0.5f + 86.0f, m_cellarCy - 76.0f }); m_buttonMenu->addChild(m_mrCheckBtn);
     }
 
-    void onToggleRow(CCObject*) { toggleEarlyBomb(); refreshCheckbox(); }
+    void onToggleRow(CCObject*) { toggleEarlyBomb(); refreshCheckbox(); } void onToggleMonitorRow(CCObject*) { toggleMonitorRoom(); refreshCheckbox(); } void onViewMonitorRoom(CCObject*) { FLAlertLayer::create("Monitor Room (v1.0.0)", "Open a secret passage past the fire-ring platforms in The Cellar to enter the giant purple Monitor Room and control The Cursed Thorn!\n\nCreated by Janis25.", "OK")->show(); }
     void onViewSecret(CCObject*) {
         if (auto detail = SecretDetailPopup::create([this]() { this->refreshCheckbox(); })) detail->show();
     }
