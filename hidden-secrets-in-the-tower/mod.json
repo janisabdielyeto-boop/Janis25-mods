@@ -12,4 +12,4 @@
     "developer": "Janis25",
     "description": "Adds hidden secrets, platformer Easter eggs & a built-in Secrets Guide to The Tower levels!",
     "tags": ["gameplay", "enhancement", "offline", "joke"]
-, "resources": { "sprites": ["resources/early_bomb_icon.png"] } }
+, "resources": { "sprites": ["resources/early_bomb_icon.png", "resources/monitor_room_icon.png"] } }
