@@ -361,11 +361,15 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                     obj->m_isDisabled = true;
                 }
             }
-            auto spawnEd = [this](int id, float x, float y, float sc = 1.0f, int z = 0, ccColor3B col = { 255, 255, 255 }) {
+                        auto spawnEd = [this](int id, float x, float y, float sc = 1.0f, int z = 0, ccColor3B col = { 255, 255, 255 }, bool solid = false) {
                 if (auto* g = GameObject::createWithKey(id)) {
                     g->setPosition({ x, y });
                     g->setScale(sc);
                     g->setColor(col);
+                    if (solid) {
+                        g->m_objectType = GameObjectType::Solid;
+                        g->calculateOrientedBox();
+                    }
                     this->addObject(g);
                     this->addToSection(g);
                     if (m_objectLayer && g->getParent() != m_objectLayer) m_objectLayer->addChild(g, z);
@@ -379,14 +383,14 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             spawnEd(8, 1860.0f, 1080.0f, 1.0f, 2);
             spawnEd(8, 1860.0f, 1035.0f, 1.0f, 2);
             for (int x = 1830; x <= 2460; x += 30) {
-                spawnEd(1, (float)x, 975.0f, 1.0f, 2);
-                spawnEd(1, (float)x, 1335.0f, 1.0f, 2);
+                spawnEd(1, (float)x, 975.0f, 1.0f, 2, { 255, 255, 255 }, true);
+                spawnEd(1, (float)x, 1335.0f, 1.0f, 2, { 255, 255, 255 }, true);
             }
             for (int y = 1005; y <= 1305; y += 30) {
-                spawnEd(1, 2460.0f, (float)y, 1.0f, 2);
+                spawnEd(1, 2460.0f, (float)y, 1.0f, 2, { 255, 255, 255 }, true);
             }
             for (int y = 975; y <= 1125; y += 30) {
-                spawnEd(1, 1800.0f, (float)y, 1.0f, 2);
+                spawnEd(1, 1800.0f, (float)y, 1.0f, 2, { 255, 255, 255 }, true);
             }
             for (int x = 1950; x <= 2340; x += 30) {
                 for (int y = 1050; y <= 1260; y += 30) {
@@ -403,6 +407,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             spawnEd(211, 2310.0f, 1095.0f, 1.0f, -1, { 245, 125, 20 });
             spawnEd(3903, 2145.0f, 1185.0f, 1.4f, 1, { 150, 70, 180 });
         }
+        if (m_fields->m_monitorRoomBuilt && px >= 1770.0f && py >= 950.0f && py <= 1350.0f) { m_gameState.m_cameraPosition = CCPoint{ 1860.0f, 960.0f }; }
         if (!isEarlyBombActive()) return;
         if (py < 1700.0f || px < 1200.0f || px > 1750.0f) m_fields->m_bridgeTimer = 0.0f;
         else m_fields->m_bridgeTimer += dt;
