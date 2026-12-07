@@ -30,7 +30,7 @@ protected:
     CCMenuItemSpriteExtra* m_descTabBtn = nullptr;
     CCMenuItemSpriteExtra* m_logTabBtn = nullptr;
     std::function<void()> m_onRefreshParent;
-    bool m_showingChangelog = false;
+    int m_secretId = 0; bool m_showingChangelog = false;
 
     bool init(std::function<void()> onRefreshParent) {
         if (!FLAlertLayer::init(160)) return false;
@@ -147,7 +147,7 @@ protected:
     void onShowLog(CCObject*) { m_showingChangelog = true; refreshTabs(); }
 
     void refreshToggleUI() {
-        bool active = isEarlyBombActive();
+        bool active = (m_secretId == 1 ? isMonitorRoomActive() : isEarlyBombActive());
         m_statusLabel->setString(active ? "STATUS: ACTIVE" : "STATUS: DISABLED");
         m_statusLabel->setColor(active ? ccColor3B{ 100, 255, 120 } : ccColor3B{ 255, 100, 100 });
         if (m_toggleBtn) { m_toggleBtn->removeFromParent(); m_toggleBtn = nullptr; }
@@ -164,7 +164,7 @@ protected:
     }
 
     void onToggleClick(CCObject*) {
-        toggleEarlyBomb();
+        if (m_secretId == 1) toggleMonitorRoom(); else toggleEarlyBomb();
         refreshToggleUI();
         if (m_onRefreshParent) m_onRefreshParent();
     }
@@ -172,10 +172,10 @@ protected:
     void onClose(CCObject*) { this->keyBackClicked(); }
 
 public:
-    static SecretDetailPopup* create(std::function<void()> cb) {
+    static SecretDetailPopup* create(int secretId, std::function<void()> cb) {
         auto ret = new SecretDetailPopup();
-        if (ret && ret->init(cb)) { ret->autorelease(); return ret; }
-        CC_SAFE_DELETE(ret);
+        if (ret) { ret->m_secretId = secretId; if (ret->init(cb)) { ret->autorelease(); return ret; }
+        CC_SAFE_DELETE(ret); }
         return nullptr;
     }
 };
@@ -274,7 +274,7 @@ protected:
     void refreshCheckbox() {
         if (m_checkBtn) { m_checkBtn->removeFromParent(); m_checkBtn = nullptr; }
         auto win = CCDirector::sharedDirector()->getWinSize();
-        bool active = isEarlyBombActive();
+        bool active = (m_secretId == 1 ? isMonitorRoomActive() : isEarlyBombActive());
         auto chkSpr = CCSprite::createWithSpriteFrameName(active ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png");
         chkSpr->setScale(0.70f);
         m_checkBtn = CCMenuItemSpriteExtra::create(chkSpr, this, menu_selector(TowerSecretsListPopup::onToggleRow));
@@ -282,7 +282,7 @@ protected:
         m_buttonMenu->addChild(m_checkBtn); if (m_mrCheckBtn) { m_mrCheckBtn->removeFromParent(); m_mrCheckBtn = nullptr; } auto mrChkSpr = CCSprite::createWithSpriteFrameName(isMonitorRoomActive() ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png"); mrChkSpr->setScale(0.70f); m_mrCheckBtn = CCMenuItemSpriteExtra::create(mrChkSpr, this, menu_selector(TowerSecretsListPopup::onToggleMonitorRow)); m_mrCheckBtn->setPosition({ win.width * 0.5f + 86.0f, m_cellarCy - 72.0f }); m_buttonMenu->addChild(m_mrCheckBtn);
     }
 
-    void onToggleRow(CCObject*) { toggleEarlyBomb(); refreshCheckbox(); } void onToggleMonitorRow(CCObject*) { toggleMonitorRoom(); refreshCheckbox(); } void onViewMonitorRoom(CCObject*) { FLAlertLayer::create("Monitor Room (v1.0.0)", "Open a secret passage past the fire-ring platforms in The Cellar to enter the giant purple Monitor Room and control The Cursed Thorn!\n\nCreated by Janis25.", "OK")->show(); }
+    void onToggleRow(CCObject*) { if (m_secretId == 1) toggleMonitorRoom(); else toggleEarlyBomb(); refreshCheckbox(); } void onToggleMonitorRow(CCObject*) { toggleMonitorRoom(); refreshCheckbox(); } void onViewMonitorRoom(CCObject*) { SecretDetailPopup::create(1, [this]() { refreshCheckbox(); })->show(); }
     void onViewSecret(CCObject*) {
         if (auto detail = SecretDetailPopup::create([this]() { this->refreshCheckbox(); })) detail->show();
     }
@@ -292,7 +292,7 @@ public:
     static TowerSecretsListPopup* create() {
         auto ret = new TowerSecretsListPopup();
         if (ret && ret->init()) { ret->autorelease(); return ret; }
-        CC_SAFE_DELETE(ret);
+        CC_SAFE_DELETE(ret); }
         return nullptr;
     }
 };
