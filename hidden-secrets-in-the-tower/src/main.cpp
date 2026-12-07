@@ -249,7 +249,7 @@ protected:
         secretVer->setPosition({ win.width * 0.5f - 118.0f, cy - 33.0f });
         m_mainLayer->addChild(secretVer);
 
-        m_cellarCy = cy; auto mrCard = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); mrCard->setContentSize({ 370.0f, 44.0f }); mrCard->setColor({ 20, 20, 30 }); mrCard->setOpacity(210); mrCard->setPosition({ win.width * 0.5f, cy - 72.0f }); m_mainLayer->addChild(mrCard); if (auto mrIcon = makeMonitorRoomSprite(42.0f)) { mrIcon->setPosition({ win.width * 0.5f - 146.0f, cy - 72.0f }); m_mainLayer->addChild(mrIcon); } auto mrName = CCLabelBMFont::create("Monitor Room", "bigFont.fnt"); mrName->setAnchorPoint({ 0.0f, 0.5f }); mrName->setScale(0.42f); mrName->setPosition({ win.width * 0.5f - 114.0f, cy - 65.0f }); m_mainLayer->addChild(mrName); auto mrVer = CCLabelBMFont::create("v1.0.0", "bigFont.fnt"); mrVer->setAnchorPoint({ 0.0f, 0.5f }); mrVer->setScale(0.32f); mrVer->setColor({ 110, 215, 255 }); mrVer->setPosition({ win.width * 0.5f - 114.0f, cy - 81.0f }); m_mainLayer->addChild(mrVer); addFloorHeader("The Secret Hollow", cy - 104.0f); addEmptyFloorNote(cy - 120.0f);
+        m_cellarCy = cy; auto mrCard = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); mrCard->setContentSize({ 370.0f, 44.0f }); mrCard->setColor({ 20, 20, 30 }); mrCard->setOpacity(210); mrCard->setPosition({ win.width * 0.5f, cy - 72.0f }); m_mainLayer->addChild(mrCard); if (auto mrIcon = makeMonitorRoomSprite(44.0f)) { mrIcon->setPosition({ win.width * 0.5f - 146.0f, cy - 72.0f }); m_mainLayer->addChild(mrIcon); } auto mrName = CCLabelBMFont::create("Monitor Room", "bigFont.fnt"); mrName->setAnchorPoint({ 0.0f, 0.5f }); mrName->setScale(0.42f); mrName->setPosition({ win.width * 0.5f - 114.0f, cy - 65.0f }); m_mainLayer->addChild(mrName); auto mrVer = CCLabelBMFont::create("v1.0.0", "bigFont.fnt"); mrVer->setAnchorPoint({ 0.0f, 0.5f }); mrVer->setScale(0.32f); mrVer->setColor({ 110, 215, 255 }); mrVer->setPosition({ win.width * 0.5f - 114.0f, cy - 81.0f }); m_mainLayer->addChild(mrVer); addFloorHeader("The Secret Hollow", cy - 104.0f); addEmptyFloorNote(cy - 120.0f);
 
         m_buttonMenu = CCMenu::create();
         m_buttonMenu->setPosition({ 0.0f, 0.0f });
@@ -324,7 +324,7 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
 class $modify(EarlyBombCellarHook, PlayLayer) {
     struct Fields {
         bool m_active = false;
-        bool m_bombTriggered = false; float m_bridgeTimer = 0.0f;
+        bool m_bombTriggered = false; bool m_monitorRoomBuilt = false; float m_bridgeTimer = 0.0f;
         CCLabelBMFont* m_coordLbl = nullptr;
     };
 
@@ -344,7 +344,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         }
     }
 
-    void resetLevel() { PlayLayer::resetLevel(); m_fields->m_bombTriggered = false; m_fields->m_bridgeTimer = 0.0f; } void postUpdate(float dt) {
+    void resetLevel() { PlayLayer::resetLevel(); m_fields->m_bombTriggered = false; m_fields->m_monitorRoomBuilt = false; m_fields->m_bridgeTimer = 0.0f; } void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
         if (!m_fields->m_active || !m_player1) return;
 
