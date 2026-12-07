@@ -22,7 +22,7 @@ static CCSprite* makeEarlyBombSprite(float targetWidth) {
     return spr;
 }
 
-class SecretDetailPopup : public FLAlertLayer { public: int m_secretId = 0; protected:
+class SecretDetailPopup : public FLAlertLayer {
 protected:
     CCLabelBMFont* m_statusLabel = nullptr;
     CCLabelBMFont* m_bodyLabel = nullptr;
@@ -282,10 +282,7 @@ protected:
     }
 
     void onToggleRow(CCObject*) { if (m_secretId == 1) toggleMonitorRoom(); else toggleEarlyBomb(); refreshCheckbox(); } void onToggleMonitorRow(CCObject*) { toggleMonitorRoom(); refreshCheckbox(); } void onViewMonitorRoom(CCObject*) { SecretDetailPopup::create(1, [this]() { refreshCheckbox(); })->show(); }
-    void onViewSecret(CCObject*) {
-        if (auto detail = SecretDetailPopup::create([this]() { this->refreshCheckbox(); })) detail->show();
-    }
-    void onClose(CCObject*) { this->keyBackClicked(); }
+    void onViewSecret(CCObject*) { SecretDetailPopup::create(0, [this]() { refreshCheckbox(); })->show(); } void onClose(CCObject*) { this->keyBackClicked(); }
 
 public:
     static TowerSecretsListPopup* create() {
