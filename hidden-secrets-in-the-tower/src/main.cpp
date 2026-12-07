@@ -22,7 +22,7 @@ static CCSprite* makeEarlyBombSprite(float targetWidth) {
     return spr;
 }
 
-class SecretDetailPopup : public FLAlertLayer {
+class SecretDetailPopup : public FLAlertLayer { public: int m_secretId = 0; protected:
 protected:
     CCLabelBMFont* m_statusLabel = nullptr;
     CCLabelBMFont* m_bodyLabel = nullptr;
