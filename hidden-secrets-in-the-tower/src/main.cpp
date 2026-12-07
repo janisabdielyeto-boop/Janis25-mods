@@ -401,15 +401,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                 float py = m_player1->getPositionY();
                         if (isMonitorRoomActive() && !m_fields->m_monitorRoomBuilt && px >= 1250.0f && py >= 900.0f && py <= 1250.0f) {
             m_fields->m_monitorRoomBuilt = true;
-            for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
-                if (!obj) continue;
-                float ox = obj->getPositionX();
-                float oy = obj->getPositionY();
-                if (ox >= 1705.0f && ox <= 1795.0f && oy >= 990.0f && oy <= 1230.0f) {
-                    obj->setVisible(false);
-                    obj->m_isDisabled = true;
-                }
-            }
+            
                                     auto spawnEd = [this](int id, float x, float y, float sc = 1.0f, int z = 0, ccColor3B col = { 255, 255, 255 }, bool solid = false) -> GameObject* {
                 if (auto* g = GameObject::createWithKey(id)) {
                     g->setPosition({ x, y });
