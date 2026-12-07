@@ -324,7 +324,7 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
 class $modify(EarlyBombCellarHook, PlayLayer) {
     struct Fields {
         bool m_active = false;
-        bool m_bombTriggered = false; bool m_monitorRoomBuilt = false; float m_bridgeTimer = 0.0f;
+        bool m_bombTriggered = false; bool m_monitorRoomBuilt = false; GameObject* m_thornObj = nullptr; CCLabelBMFont* m_thornHpLbl = nullptr; float m_skillCooldown = 0.0f; float m_bridgeTimer = 0.0f;
         CCLabelBMFont* m_coordLbl = nullptr;
     };
 
@@ -344,7 +344,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         }
     }
 
-    void resetLevel() { PlayLayer::resetLevel(); m_fields->m_bombTriggered = false; m_fields->m_monitorRoomBuilt = false; m_fields->m_bridgeTimer = 0.0f; } void postUpdate(float dt) {
+    void resetLevel() { PlayLayer::resetLevel(); m_fields->m_bombTriggered = false; m_fields->m_monitorRoomBuilt = false; m_fields->m_thornObj = nullptr; m_fields->m_thornHpLbl = nullptr; m_fields->m_skillCooldown = 0.0f; m_fields->m_bridgeTimer = 0.0f; } void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
         if (!m_fields->m_active || !m_player1) return;
 
@@ -361,7 +361,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                     obj->m_isDisabled = true;
                 }
             }
-                        auto spawnEd = [this](int id, float x, float y, float sc = 1.0f, int z = 0, ccColor3B col = { 255, 255, 255 }, bool solid = false) {
+                                    auto spawnEd = [this](int id, float x, float y, float sc = 1.0f, int z = 0, ccColor3B col = { 255, 255, 255 }, bool solid = false) -> GameObject* {
                 if (auto* g = GameObject::createWithKey(id)) {
                     g->setPosition({ x, y });
                     g->setScale(sc);
@@ -373,7 +373,9 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                     this->addObject(g);
                     this->addToSection(g);
                     if (m_objectLayer && g->getParent() != m_objectLayer) m_objectLayer->addChild(g, z);
+                    return g;
                 }
+                return nullptr;
             };
             spawnEd(8, 1740.0f, 1155.0f, 1.0f, 2);
             spawnEd(8, 1770.0f, 1155.0f, 1.0f, 2);
@@ -405,9 +407,34 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             for (int sx = 2010; sx <= 2280; sx += 30) spawnEd(211, (float)sx, 1080.0f, 1.0f, -2, { 35, 25, 45 });
             spawnEd(211, 1980.0f, 1095.0f, 1.0f, -1, { 245, 125, 20 });
             spawnEd(211, 2310.0f, 1095.0f, 1.0f, -1, { 245, 125, 20 });
-            spawnEd(3903, 2145.0f, 1185.0f, 1.4f, 1, { 150, 70, 180 });
+            m_fields->m_thornObj = spawnEd(3903, 2145.0f, 1185.0f, 1.4f, 1, { 150, 70, 180 }); if (m_objectLayer) { m_fields->m_thornHpLbl = CCLabelBMFont::create("CURSED THORN HP: 100/100 [Zzz]", "bigFont.fnt"); m_fields->m_thornHpLbl->setScale(0.32f); m_fields->m_thornHpLbl->setColor({ 220, 150, 255 }); m_fields->m_thornHpLbl->setPosition({ 2145.0f, 1245.0f }); m_objectLayer->addChild(m_fields->m_thornHpLbl, 5); }
         }
         if (m_fields->m_monitorRoomBuilt && px >= 1770.0f && py >= 950.0f && py <= 1350.0f) { m_gameState.m_cameraPosition = CCPoint{ 1860.0f, 960.0f }; }
+                if (m_fields->m_monitorRoomBuilt && px >= 1770.0f && py >= 950.0f && py <= 1350.0f) {
+            m_gameState.m_cameraPosition = CCPoint{ 1860.0f, 960.0f };
+            if (m_fields->m_skillCooldown > 0.0f) m_fields->m_skillCooldown -= dt;
+            if (px >= 1840.0f && m_fields->m_thornObj) {
+                float tx = std::clamp(2145.0f + (px - 2145.0f) * 0.65f, 2010.0f, 2280.0f);
+                float ty = m_player1->m_isJumping ? 1215.0f : 1175.0f;
+                m_fields->m_thornObj->setPosition({ tx, ty });
+                if (m_fields->m_thornHpLbl) {
+                    m_fields->m_thornHpLbl->setString(m_player1->m_isJumping ? "CURSED THORN HP: 100/100 [ENRAGED!]" : "CURSED THORN HP: 100/100 [AWAKE]");
+                    m_fields->m_thornHpLbl->setColor(m_player1->m_isJumping ? ccColor3B{ 255, 90, 90 } : ccColor3B{ 140, 255, 170 });
+                }
+                if (m_player1->m_isJumping && m_fields->m_skillCooldown <= 0.0f) {
+                    m_fields->m_skillCooldown = 0.35f;
+                    m_fields->m_thornObj->setColor({ 255, 70, 90 });
+                    if (auto* proj = GameObject::createWithKey(467)) {
+                        proj->setPosition({ tx, ty - 30.0f });
+                        proj->setScale(0.75f);
+                        this->addObject(proj);
+                        if (m_objectLayer && proj->getParent() != m_objectLayer) m_objectLayer->addChild(proj, 3);
+                    }
+                } else if (!m_player1->m_isJumping) {
+                    m_fields->m_thornObj->setColor({ 180, 80, 220 });
+                }
+            }
+        }
         if (!isEarlyBombActive()) return;
         if (py < 1700.0f || px < 1200.0f || px > 1750.0f) m_fields->m_bridgeTimer = 0.0f;
         else m_fields->m_bridgeTimer += dt;
