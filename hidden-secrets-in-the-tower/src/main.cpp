@@ -18,7 +18,7 @@ static CCSprite* makeEarlyBombSprite(float targetWidth) {
     if (!spr) spr = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png");
     if (spr && spr->getContentSize().width > 0.0f) {
         spr->setScale(targetWidth / spr->getContentSize().width);
-    }
+    }, { "secret_monitor_room", "Monitor Room", "v1.0.0", "monitor_room_icon.png"_spr, "Open a secret passage past the fire-ring platforms in The Cellar\nto enter the giant purple Monitor Room and control The Cursed Thorn!\n\nCreated by Janis25.", "v1.0.0\n- Added Monitor Room secret entry in The Cellar.\n- Added giant Cursed Thorn monitor icon." }
     return spr;
 }
 
