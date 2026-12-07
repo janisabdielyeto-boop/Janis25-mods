@@ -22,6 +22,55 @@ static CCSprite* makeEarlyBombSprite(float targetWidth) {
     return spr;
 }
 
+static bool isMonitorSyncActive() { return Mod::get()->getSavedValue<bool>("secret_monitor_sync_thorn", true); }
+static void toggleMonitorSync() { Mod::get()->setSavedValue("secret_monitor_sync_thorn", !isMonitorSyncActive()); }
+class MonitorRoomSettingsPopup : public FLAlertLayer {
+protected:
+    CCMenuItemSpriteExtra* m_syncBtn = nullptr;
+    void refreshSyncUI() {
+        if (m_syncBtn) { m_syncBtn->removeFromParent(); m_syncBtn = nullptr; }
+        auto spr = CCSprite::createWithSpriteFrameName(isMonitorSyncActive() ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png");
+        spr->setScale(0.75f);
+        m_syncBtn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(MonitorRoomSettingsPopup::onToggleSync));
+        auto win = CCDirector::sharedDirector()->getWinSize();
+        m_syncBtn->setPosition({ win.width * 0.5f - 115.0f, win.height * 0.5f + 5.0f });
+        m_buttonMenu->addChild(m_syncBtn);
+    }
+    bool init() {
+        if (!FLAlertLayer::init(150)) return false;
+        auto win = CCDirector::sharedDirector()->getWinSize();
+        auto bg = cocos2d::extension::CCScale9Sprite::create("GJ_square02.png");
+        bg->setContentSize({ 330.0f, 185.0f });
+        bg->setPosition(win * 0.5f);
+        m_mainLayer->addChild(bg);
+        auto title = CCLabelBMFont::create("Monitor Room Settings", "goldFont.fnt");
+        title->setScale(0.62f);
+        title->setPosition({ win.width * 0.5f, win.height * 0.5f + 68.0f });
+        m_mainLayer->addChild(title);
+        auto optLbl = CCLabelBMFont::create("Sync edits to The Secret Hollow\n(Save changes & replay them live on\nThe Cursed Thorn boss fight)", "bigFont.fnt");
+        optLbl->setAnchorPoint({ 0.0f, 0.5f });
+        optLbl->setScale(0.32f);
+        optLbl->setPosition({ win.width * 0.5f - 90.0f, win.height * 0.5f + 5.0f });
+        m_mainLayer->addChild(optLbl);
+        m_buttonMenu = CCMenu::create();
+        m_buttonMenu->setPosition({ 0.0f, 0.0f });
+        m_mainLayer->addChild(m_buttonMenu);
+        refreshSyncUI();
+        auto okSpr = ButtonSprite::create("OK", 60, true, "goldFont.fnt", "GJ_button_01.png", 28.0f, 0.65f);
+        auto okBtn = CCMenuItemSpriteExtra::create(okSpr, this, menu_selector(MonitorRoomSettingsPopup::onClose));
+        okBtn->setPosition({ win.width * 0.5f, win.height * 0.5f - 62.0f });
+        m_buttonMenu->addChild(okBtn);
+        return true;
+    }
+    void onToggleSync(CCObject*) { toggleMonitorSync(); refreshSyncUI(); }
+    void onClose(CCObject*) { this->setKeypadEnabled(false); this->removeFromParentAndCleanup(true); }
+public:
+    static MonitorRoomSettingsPopup* create() {
+        auto r = new MonitorRoomSettingsPopup;
+        if (r && r->init()) { r->autorelease(); return r; }
+        CC_SAFE_DELETE(r); return nullptr;
+    }
+};
 class SecretDetailPopup : public FLAlertLayer {
 protected:
     CCLabelBMFont* m_statusLabel = nullptr;
@@ -160,10 +209,10 @@ protected:
         );
         m_toggleBtn = CCMenuItemSpriteExtra::create(btnSpr, this, menu_selector(SecretDetailPopup::onToggleClick));
         m_toggleBtn->setPosition({ win.width * 0.5f - 132.0f, win.height * 0.5f - 72.0f });
-        m_buttonMenu->addChild(m_toggleBtn);
+        m_buttonMenu->addChild(m_toggleBtn); if (m_secretId == 1) { auto gearSpr = CCSprite::createWithSpriteFrameName("GJ_optionsBtn02_001.png"); gearSpr->setScale(0.65f); auto gearBtn = CCMenuItemSpriteExtra::create(gearSpr, this, menu_selector(SecretDetailPopup::onOpenMrSettings)); gearBtn->setPosition({ win.width * 0.5f + 138.0f, win.height * 0.5f + 88.0f }); m_buttonMenu->addChild(gearBtn); }
     }
 
-    void onToggleClick(CCObject*) {
+    void onOpenMrSettings(CCObject*) { MonitorRoomSettingsPopup::create()->show(); } void onToggleClick(CCObject*) {
         if (m_secretId == 1) toggleMonitorRoom(); else toggleEarlyBomb();
         refreshToggleUI();
         if (m_onRefreshParent) m_onRefreshParent();
@@ -415,13 +464,13 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             if (m_fields->m_skillCooldown > 0.0f) m_fields->m_skillCooldown -= dt;
             if (px >= 1840.0f && m_fields->m_thornObj) {
                 float tx = std::clamp(2145.0f + (px - 2145.0f) * 0.65f, 2010.0f, 2280.0f);
-                float ty = m_player1->m_isJumping ? 1215.0f : 1175.0f;
+                float ty = (!m_player1->m_isOnGround) ? 1215.0f : 1175.0f;
                 m_fields->m_thornObj->setPosition({ tx, ty });
                 if (m_fields->m_thornHpLbl) {
-                    m_fields->m_thornHpLbl->setString(m_player1->m_isJumping ? "CURSED THORN HP: 100/100 [ENRAGED!]" : "CURSED THORN HP: 100/100 [AWAKE]");
-                    m_fields->m_thornHpLbl->setColor(m_player1->m_isJumping ? ccColor3B{ 255, 90, 90 } : ccColor3B{ 140, 255, 170 });
+                    m_fields->m_thornHpLbl->setString((!m_player1->m_isOnGround) ? "CURSED THORN HP: 100/100 [ENRAGED!]" : "CURSED THORN HP: 100/100 [AWAKE]");
+                    m_fields->m_thornHpLbl->setColor((!m_player1->m_isOnGround) ? ccColor3B{ 255, 90, 90 } : ccColor3B{ 140, 255, 170 });
                 }
-                if (m_player1->m_isJumping && m_fields->m_skillCooldown <= 0.0f) {
+                if ((!m_player1->m_isOnGround) && m_fields->m_skillCooldown <= 0.0f) {
                     m_fields->m_skillCooldown = 0.35f;
                     m_fields->m_thornObj->setColor({ 255, 70, 90 });
                     if (auto* proj = GameObject::createWithKey(467)) {
@@ -430,7 +479,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                         this->addObject(proj);
                         if (m_objectLayer && proj->getParent() != m_objectLayer) m_objectLayer->addChild(proj, 3);
                     }
-                } else if (!m_player1->m_isJumping) {
+                } else if (!(!m_player1->m_isOnGround)) {
                     m_fields->m_thornObj->setColor({ 180, 80, 220 });
                 }
             }
