@@ -350,7 +350,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
 
         float px = m_player1->getPositionX();
                 float py = m_player1->getPositionY();
-                if (isMonitorRoomActive() && !m_fields->m_monitorRoomBuilt && px >= 1250.0f && py >= 900.0f && py <= 1250.0f) {
+                        if (isMonitorRoomActive() && !m_fields->m_monitorRoomBuilt && px >= 1250.0f && py >= 900.0f && py <= 1250.0f) {
             m_fields->m_monitorRoomBuilt = true;
             for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
                 if (!obj) continue;
@@ -361,36 +361,47 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                     obj->m_isDisabled = true;
                 }
             }
-            auto spawnEd = [this](int id, float x, float y, float sc = 1.0f, int z = 0, bool dark = false) {
+            auto spawnEd = [this](int id, float x, float y, float sc = 1.0f, int z = 0, ccColor3B col = { 255, 255, 255 }) {
                 if (auto* g = GameObject::createWithKey(id)) {
                     g->setPosition({ x, y });
                     g->setScale(sc);
-                    if (dark) g->setColor({ 18, 18, 26 });
+                    g->setColor(col);
                     this->addObject(g);
+                    this->addToSection(g);
                     if (m_objectLayer && g->getParent() != m_objectLayer) m_objectLayer->addChild(g, z);
                 }
             };
-            for (int x = 1725; x <= 2445; x += 30) {
-                spawnEd(1, (float)x, 1095.0f, 1.0f, 1);
-                spawnEd(1, (float)x, 1395.0f, 1.0f, 1);
+            spawnEd(8, 1740.0f, 1155.0f, 1.0f, 2);
+            spawnEd(8, 1770.0f, 1155.0f, 1.0f, 2);
+            spawnEd(8, 1800.0f, 1155.0f, 1.0f, 2);
+            spawnEd(8, 1830.0f, 1155.0f, 1.0f, 2);
+            spawnEd(8, 1860.0f, 1125.0f, 1.0f, 2);
+            spawnEd(8, 1860.0f, 1080.0f, 1.0f, 2);
+            spawnEd(8, 1860.0f, 1035.0f, 1.0f, 2);
+            for (int x = 1830; x <= 2460; x += 30) {
+                spawnEd(1, (float)x, 975.0f, 1.0f, 2);
+                spawnEd(1, (float)x, 1335.0f, 1.0f, 2);
             }
-            for (int y = 1125; y <= 1365; y += 30) {
-                spawnEd(1, 2445.0f, (float)y, 1.0f, 1);
+            for (int y = 1005; y <= 1305; y += 30) {
+                spawnEd(1, 2460.0f, (float)y, 1.0f, 2);
             }
-            for (int x = 2055; x <= 2355; x += 30) {
-                for (int y = 1185; y <= 1335; y += 30) {
-                    bool border = (x == 2055 || x == 2355 || y == 1185 || y == 1335);
-                    spawnEd(border ? 211 : 503, (float)x, (float)y, 1.0f, -3, border);
+            for (int y = 975; y <= 1125; y += 30) {
+                spawnEd(1, 1800.0f, (float)y, 1.0f, 2);
+            }
+            for (int x = 1950; x <= 2340; x += 30) {
+                for (int y = 1050; y <= 1260; y += 30) {
+                    bool border = (x == 1950 || x == 2340 || y == 1050 || y == 1260);
+                    spawnEd(border ? 211 : 503, (float)x, (float)y, 1.0f, -3, border ? ccColor3B{ 35, 35, 45 } : ccColor3B{ 65, 20, 95 });
                 }
             }
-            spawnEd(211, 2175.0f, 1125.0f, 1.0f, -2, true);
-            spawnEd(211, 2205.0f, 1125.0f, 1.0f, -2, true);
-            spawnEd(211, 2235.0f, 1125.0f, 1.0f, -2, true);
-            spawnEd(211, 2190.0f, 1155.0f, 1.0f, -2, true);
-            spawnEd(211, 2220.0f, 1155.0f, 1.0f, -2, true);
-            for (int lx = 1965; lx <= 2115; lx += 30) spawnEd(467, (float)lx, 1116.0f, 1.0f, 0);
-            for (int lx = 2295; lx <= 2415; lx += 30) spawnEd(467, (float)lx, 1116.0f, 1.0f, 0);
-            spawnEd(3903, 2205.0f, 1260.0f, 1.5f, 2);
+            spawnEd(211, 2040.0f, 1290.0f, 1.0f, -2, { 45, 45, 55 });
+            spawnEd(211, 2040.0f, 1315.0f, 1.0f, -2, { 45, 45, 55 });
+            spawnEd(211, 2250.0f, 1290.0f, 1.0f, -2, { 45, 45, 55 });
+            spawnEd(211, 2250.0f, 1315.0f, 1.0f, -2, { 45, 45, 55 });
+            for (int sx = 2010; sx <= 2280; sx += 30) spawnEd(211, (float)sx, 1080.0f, 1.0f, -2, { 35, 25, 45 });
+            spawnEd(211, 1980.0f, 1095.0f, 1.0f, -1, { 245, 125, 20 });
+            spawnEd(211, 2310.0f, 1095.0f, 1.0f, -1, { 245, 125, 20 });
+            spawnEd(3903, 2145.0f, 1185.0f, 1.4f, 1, { 150, 70, 180 });
         }
         if (!isEarlyBombActive()) return;
         if (py < 1700.0f || px < 1200.0f || px > 1750.0f) m_fields->m_bridgeTimer = 0.0f;
