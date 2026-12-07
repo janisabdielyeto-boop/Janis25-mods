@@ -8,7 +8,7 @@ static bool isEarlyBombActive() {
     return Mod::get()->getSavedValue<bool>("tower_early_bomb_active", false);
 }
 
-static void toggleEarlyBomb() {
+static bool isMonitorRoomActive() { return Mod::get()->getSavedValue<bool>("secret_monitor_room", true); } static void toggleMonitorRoom() { Mod::get()->setSavedValue("secret_monitor_room", !isMonitorRoomActive()); } static CCSprite* makeMonitorRoomSprite(float w) { auto s = CCSprite::create("monitor_room_icon.png"_spr); if (!s) s = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png"); if (s && s->getContentSize().width > 0.0f) s->setScale(w / s->getContentSize().width); return s; } static void toggleEarlyBomb() {
     bool next = !isEarlyBombActive();
     Mod::get()->setSavedValue("tower_early_bomb_active", next);
 }
@@ -18,7 +18,7 @@ static CCSprite* makeEarlyBombSprite(float targetWidth) {
     if (!spr) spr = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png");
     if (spr && spr->getContentSize().width > 0.0f) {
         spr->setScale(targetWidth / spr->getContentSize().width);
-    }, { "secret_monitor_room", "Monitor Room", "v1.0.0", "monitor_room_icon.png"_spr, "Open a secret passage past the fire-ring platforms in The Cellar\nto enter the giant purple Monitor Room and control The Cursed Thorn!\n\nCreated by Janis25.", "v1.0.0\n- Added Monitor Room secret entry in The Cellar.\n- Added giant Cursed Thorn monitor icon." }
+    }}
     return spr;
 }
 
@@ -250,7 +250,7 @@ protected:
         secretVer->setPosition({ win.width * 0.5f - 118.0f, cy - 33.0f });
         m_mainLayer->addChild(secretVer);
 
-        addFloorHeader("The Secret Hollow", cy - 64.0f);
+        cy -= 52.0f; auto mrCard = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); mrCard->setContentSize({ 290.0f, 44.0f }); mrCard->setColor({ 20, 20, 30 }); mrCard->setOpacity(210); mrCard->setPosition({ win.width * 0.5f, cy - 24.0f }); m_mainLayer->addChild(mrCard); if (auto mrIcon = makeMonitorRoomSprite(42.0f)) { mrIcon->setPosition({ win.width * 0.5f - 140.0f, cy - 24.0f }); m_mainLayer->addChild(mrIcon); } auto mrName = CCLabelBMFont::create("Monitor Room", "bigFont.fnt"); mrName->setAnchorPoint({ 0.0f, 0.5f }); mrName->setScale(0.42f); mrName->setPosition({ win.width * 0.5f - 110.0f, cy - 17.0f }); m_mainLayer->addChild(mrName); auto mrVer = CCLabelBMFont::create("v1.0.0", "bigFont.fnt"); mrVer->setAnchorPoint({ 0.0f, 0.5f }); mrVer->setScale(0.32f); mrVer->setColor({ 110, 215, 255 }); mrVer->setPosition({ win.width * 0.5f - 110.0f, cy - 33.0f }); m_mainLayer->addChild(mrVer); auto mrChkSpr = CCSprite::createWithSpriteFrameName(isMonitorRoomActive() ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png"); mrChkSpr->setScale(0.65f); auto mrChkBtn = CCMenuItemSpriteExtra::create(mrChkSpr, this, menu_selector(TowerSecretsListPopup::onToggleMonitorRoom)); mrChkBtn->setPosition({ 25.0f, cy - 24.0f - win.height * 0.5f }); menu->addChild(mrChkBtn); addFloorHeader("The Secret Hollow", cy - 64.0f);
         addEmptyFloorNote(cy - 82.0f);
 
         m_buttonMenu = CCMenu::create();
