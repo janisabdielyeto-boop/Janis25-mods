@@ -281,7 +281,7 @@ protected:
         m_buttonMenu->addChild(m_checkBtn); if (m_mrCheckBtn) { m_mrCheckBtn->removeFromParent(); m_mrCheckBtn = nullptr; } auto mrChkSpr = CCSprite::createWithSpriteFrameName(isMonitorRoomActive() ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png"); mrChkSpr->setScale(0.70f); m_mrCheckBtn = CCMenuItemSpriteExtra::create(mrChkSpr, this, menu_selector(TowerSecretsListPopup::onToggleMonitorRow)); m_mrCheckBtn->setPosition({ win.width * 0.5f + 86.0f, m_cellarCy - 72.0f }); m_buttonMenu->addChild(m_mrCheckBtn);
     }
 
-    void onToggleRow(CCObject*) { if (m_secretId == 1) toggleMonitorRoom(); else toggleEarlyBomb(); refreshCheckbox(); } void onToggleMonitorRow(CCObject*) { toggleMonitorRoom(); refreshCheckbox(); } void onViewMonitorRoom(CCObject*) { SecretDetailPopup::create(1, [this]() { refreshCheckbox(); })->show(); }
+    void onToggleRow(CCObject*) { toggleEarlyBomb(); refreshCheckbox(); } void onToggleMonitorRow(CCObject*) { toggleMonitorRoom(); refreshCheckbox(); } void onViewMonitorRoom(CCObject*) { SecretDetailPopup::create(1, [this]() { refreshCheckbox(); })->show(); }
     void onViewSecret(CCObject*) { SecretDetailPopup::create(0, [this]() { refreshCheckbox(); })->show(); } void onClose(CCObject*) { this->keyBackClicked(); }
 
 public:
