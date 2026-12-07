@@ -273,7 +273,7 @@ protected:
     void refreshCheckbox() {
         if (m_checkBtn) { m_checkBtn->removeFromParent(); m_checkBtn = nullptr; }
         auto win = CCDirector::sharedDirector()->getWinSize();
-    void onToggleMonitorRow(CCObject*) { toggleMonitorRoom(); refreshCheckbox(); }
+    bool active = isEarlyBombActive();
         auto chkSpr = CCSprite::createWithSpriteFrameName(active ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png");
         chkSpr->setScale(0.70f);
         m_checkBtn = CCMenuItemSpriteExtra::create(chkSpr, this, menu_selector(TowerSecretsListPopup::onToggleRow));
