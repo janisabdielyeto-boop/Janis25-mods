@@ -361,31 +361,31 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                     obj->m_isDisabled = true;
                 }
             }
-            gd::string edStr = "";
+            std::string edStr = "";
             for (int x = 2145; x <= 2805; x += 30) {
-                edStredStr += fmt::format("1,1,2,{},3,255;1,1,2,{},3,585;", x, x);
+                edStr += fmt::format("1,1,2,{},3,255;1,1,2,{},3,585;", x, x);
             }
             for (int y = 285; y <= 555; y += 30) {
-                edStredStr += fmt::format("1,1,2,2805,3,{};", y);
+                edStr += fmt::format("1,1,2,2805,3,{};", y);
             }
             for (int x = 2415; x <= 2715; x += 30) {
                 for (int y = 345; y <= 525; y += 30) {
                     bool border = (x == 2415 || x == 2715 || y == 345 || y == 525);
                     int objId = border ? 211 : 503;
-                    edStredStr += fmt::format("1,{},2,{},3,{},21,1004,24,-3;", objId, x, y);
+                    edStr += fmt::format("1,{},2,{},3,{},21,1004,24,-3;", objId, x, y);
                 }
             }
-            edStredStr += "1,211,2,2535,3,285,21,1004;1,211,2,2565,3,285,21,1004;1,211,2,2595,3,285,21,1004;";
-            edStredStr += "1,211,2,2550,3,315,21,1004;1,211,2,2580,3,315,21,1004;";
+            edStr += "1,211,2,2535,3,285,21,1004;1,211,2,2565,3,285,21,1004;1,211,2,2595,3,285,21,1004;";
+            edStr += "1,211,2,2550,3,315,21,1004;1,211,2,2580,3,315,21,1004;";
             for (int lx = 2325; lx <= 2475; lx += 30) {
-                edStredStr += fmt::format("1,467,2,{},3,276;", lx);
+                edStr += fmt::format("1,467,2,{},3,276;", lx);
             }
             for (int lx = 2655; lx <= 2775; lx += 30) {
-                edStredStr += fmt::format("1,467,2,{},3,276;", lx);
+                edStr += fmt::format("1,467,2,{},3,276;", lx);
             }
-            edStredStr += "1,3903,2,2565,3,435,32,1.6,57,777,24,2;";
-            edStredStr += "1,914,2,2625,3,485,31,Wnp6,32,0.75,57,777,24,3;";
-            this->createObjectsFromString(edStr, true, true);
+            edStr += "1,3903,2,2565,3,435,32,1.6,57,777,24,2;";
+            edStr += "1,914,2,2625,3,485,31,Wnp6,32,0.75,57,777,24,3;";
+            this->createObjectsFromSetup(edStr);
         }
         if (false && m_fields->m_coordLbl) {
             m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", px, py).c_str());
