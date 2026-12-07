@@ -54,7 +54,7 @@ protected:
             m_mainLayer->addChild(icon);
         }
 
-        auto titleLbl = CCLabelBMFont::create("Early Bomb", "goldFont.fnt");
+        auto titleLbl = CCLabelBMFont::create(m_secretId == 1 ? "Monitor Room" : "Early Bomb", "goldFont.fnt");
         titleLbl->setAlignment(kCCTextAlignmentCenter);
         titleLbl->setScale(0.52f);
         titleLbl->setPosition({ win.width * 0.5f - 132.0f, win.height * 0.5f + 26.0f });
