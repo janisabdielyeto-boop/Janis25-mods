@@ -174,7 +174,7 @@ protected:
 public:
     static SecretDetailPopup* create(int secretId, std::function<void()> cb) {
         auto ret = new SecretDetailPopup();
-        if (ret) { ret->m_secretId = secretId; if (ret->init(cb)) { ret->autorelease(); return ret; }
+        if (ret) { ret->m_secretId = secretId; if (ret->init(cb)) { ret->autorelease(); return ret; } }
         CC_SAFE_DELETE(ret); return nullptr;
     }
 };
