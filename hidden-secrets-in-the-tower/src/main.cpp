@@ -175,8 +175,7 @@ public:
     static SecretDetailPopup* create(int secretId, std::function<void()> cb) {
         auto ret = new SecretDetailPopup();
         if (ret) { ret->m_secretId = secretId; if (ret->init(cb)) { ret->autorelease(); return ret; }
-        CC_SAFE_DELETE(ret); }
-        return nullptr;
+        CC_SAFE_DELETE(ret); return nullptr;
     }
 };
 class TowerSecretsListPopup : public FLAlertLayer {
@@ -292,8 +291,7 @@ public:
     static TowerSecretsListPopup* create() {
         auto ret = new TowerSecretsListPopup();
         if (ret && ret->init()) { ret->autorelease(); return ret; }
-        CC_SAFE_DELETE(ret); }
-        return nullptr;
+        CC_SAFE_DELETE(ret); return nullptr;
     }
 };
 
