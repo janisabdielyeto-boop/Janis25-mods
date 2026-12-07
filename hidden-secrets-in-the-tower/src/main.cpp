@@ -330,7 +330,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
 
     void setupHasCompleted() {
         PlayLayer::setupHasCompleted();
-        if (!m_level || !isEarlyBombActive()) return;
+        if (!m_level || (!isEarlyBombActive() && !isMonitorRoomActive())) return;
         std::string name = m_level->m_levelName;
         if (m_level->m_levelID == 5003 || name == "The Cellar") {
             m_fields->m_active = true;
@@ -349,12 +349,50 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         if (!m_fields->m_active || !m_player1) return;
 
         float px = m_player1->getPositionX();
-        float py = m_player1->getPositionY();
+                float py = m_player1->getPositionY();
+        if (isMonitorRoomActive() && !m_fields->m_monitorRoomBuilt && px >= 1250.0f && py <= 650.0f) {
+            m_fields->m_monitorRoomBuilt = true;
+            for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
+                if (!obj) continue;
+                float ox = obj->getPositionX();
+                float oy = obj->getPositionY();
+                if (ox >= 2130.0f && ox <= 2230.0f && oy >= 240.0f && oy <= 650.0f) {
+                    obj->setVisible(false);
+                    obj->m_isDisabled = true;
+                }
+            }
+            gd::string edStr = "";
+            for (int x = 2145; x <= 2805; x += 30) {
+                edStr += fmt::format("1,1,2,{},3,255;1,1,2,{},3,585;", x, x);
+            }
+            for (int y = 285; y <= 555; y += 30) {
+                edStr += fmt::format("1,1,2,2805,3,{};", y);
+            }
+            for (int x = 2415; x <= 2715; x += 30) {
+                for (int y = 345; y <= 525; y += 30) {
+                    bool border = (x == 2415 || x == 2715 || y == 345 || y == 525);
+                    int objId = border ? 211 : 503;
+                    edStr += fmt::format("1,{},2,{},3,{},21,1004,24,-3;", objId, x, y);
+                }
+            }
+            edStr += "1,211,2,2535,3,285,21,1004;1,211,2,2565,3,285,21,1004;1,211,2,2595,3,285,21,1004;";
+            edStr += "1,211,2,2550,3,315,21,1004;1,211,2,2580,3,315,21,1004;";
+            for (int lx = 2325; lx <= 2475; lx += 30) {
+                edStr += fmt::format("1,467,2,{},3,276;", lx);
+            }
+            for (int lx = 2655; lx <= 2775; lx += 30) {
+                edStr += fmt::format("1,467,2,{},3,276;", lx);
+            }
+            edStr += "1,3903,2,2565,3,435,32,1.6,57,777,24,2;";
+            edStr += "1,914,2,2625,3,485,31,Wnp6,32,0.75,57,777,24,3;";
+            this->createObjectsFromString(edStr, true, true);
+        }
         if (false && m_fields->m_coordLbl) {
             m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", px, py).c_str());
         }
 
         
+        if (!isEarlyBombActive()) return;
         if (py < 1700.0f || px < 1200.0f || px > 1750.0f) m_fields->m_bridgeTimer = 0.0f;
         else m_fields->m_bridgeTimer += dt;
 
