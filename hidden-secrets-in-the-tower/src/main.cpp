@@ -350,18 +350,18 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
 
         float px = m_player1->getPositionX();
                 float py = m_player1->getPositionY();
-        if (isMonitorRoomActive() && !m_fields->m_monitorRoomBuilt && px >= 1250.0f && py <= 650.0f) {
+                if (isMonitorRoomActive() && !m_fields->m_monitorRoomBuilt && px >= 1250.0f && py >= 900.0f && py <= 1250.0f) {
             m_fields->m_monitorRoomBuilt = true;
             for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
                 if (!obj) continue;
                 float ox = obj->getPositionX();
                 float oy = obj->getPositionY();
-                if (ox >= 2130.0f && ox <= 2230.0f && oy >= 240.0f && oy <= 650.0f) {
+                if (ox >= 1705.0f && ox <= 1795.0f && oy >= 990.0f && oy <= 1230.0f) {
                     obj->setVisible(false);
                     obj->m_isDisabled = true;
                 }
             }
-                        auto spawnEd = [this](int id, float x, float y, float sc = 1.0f, int z = 0, bool dark = false) {
+            auto spawnEd = [this](int id, float x, float y, float sc = 1.0f, int z = 0, bool dark = false) {
                 if (auto* g = GameObject::createWithKey(id)) {
                     g->setPosition({ x, y });
                     g->setScale(sc);
@@ -370,33 +370,28 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                     if (m_objectLayer && g->getParent() != m_objectLayer) m_objectLayer->addChild(g, z);
                 }
             };
-            for (int x = 2145; x <= 2805; x += 30) {
-                spawnEd(1, (float)x, 255.0f, 1.0f, 1);
-                spawnEd(1, (float)x, 585.0f, 1.0f, 1);
+            for (int x = 1725; x <= 2445; x += 30) {
+                spawnEd(1, (float)x, 1095.0f, 1.0f, 1);
+                spawnEd(1, (float)x, 1395.0f, 1.0f, 1);
             }
-            for (int y = 285; y <= 555; y += 30) {
-                spawnEd(1, 2805.0f, (float)y, 1.0f, 1);
+            for (int y = 1125; y <= 1365; y += 30) {
+                spawnEd(1, 2445.0f, (float)y, 1.0f, 1);
             }
-            for (int x = 2415; x <= 2715; x += 30) {
-                for (int y = 345; y <= 525; y += 30) {
-                    bool border = (x == 2415 || x == 2715 || y == 345 || y == 525);
+            for (int x = 2055; x <= 2355; x += 30) {
+                for (int y = 1185; y <= 1335; y += 30) {
+                    bool border = (x == 2055 || x == 2355 || y == 1185 || y == 1335);
                     spawnEd(border ? 211 : 503, (float)x, (float)y, 1.0f, -3, border);
                 }
             }
-            spawnEd(211, 2535.0f, 285.0f, 1.0f, -2, true);
-            spawnEd(211, 2565.0f, 285.0f, 1.0f, -2, true);
-            spawnEd(211, 2595.0f, 285.0f, 1.0f, -2, true);
-            spawnEd(211, 2550.0f, 315.0f, 1.0f, -2, true);
-            spawnEd(211, 2580.0f, 315.0f, 1.0f, -2, true);
-            for (int lx = 2325; lx <= 2475; lx += 30) spawnEd(467, (float)lx, 276.0f, 1.0f, 0);
-            for (int lx = 2655; lx <= 2775; lx += 30) spawnEd(467, (float)lx, 276.0f, 1.0f, 0);
-            spawnEd(3903, 2565.0f, 435.0f, 1.5f, 2);
+            spawnEd(211, 2175.0f, 1125.0f, 1.0f, -2, true);
+            spawnEd(211, 2205.0f, 1125.0f, 1.0f, -2, true);
+            spawnEd(211, 2235.0f, 1125.0f, 1.0f, -2, true);
+            spawnEd(211, 2190.0f, 1155.0f, 1.0f, -2, true);
+            spawnEd(211, 2220.0f, 1155.0f, 1.0f, -2, true);
+            for (int lx = 1965; lx <= 2115; lx += 30) spawnEd(467, (float)lx, 1116.0f, 1.0f, 0);
+            for (int lx = 2295; lx <= 2415; lx += 30) spawnEd(467, (float)lx, 1116.0f, 1.0f, 0);
+            spawnEd(3903, 2205.0f, 1260.0f, 1.5f, 2);
         }
-        if (m_fields->m_coordLbl) {
-            m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", px, py).c_str());
-        }
-
-        
         if (!isEarlyBombActive()) return;
         if (py < 1700.0f || px < 1200.0f || px > 1750.0f) m_fields->m_bridgeTimer = 0.0f;
         else m_fields->m_bridgeTimer += dt;
