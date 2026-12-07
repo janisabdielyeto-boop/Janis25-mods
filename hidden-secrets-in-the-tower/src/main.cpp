@@ -337,7 +337,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             auto win = CCDirector::sharedDirector()->getWinSize();
             m_fields->m_coordLbl = CCLabelBMFont::create("X: 0 | Y: 0", "bigFont.fnt");
             m_fields->m_coordLbl->setScale(0.32f);
-            m_fields->m_coordLbl->setOpacity(0);
+            m_fields->m_coordLbl->setOpacity(255);
             m_fields->m_coordLbl->setPosition({ 88.0f, win.height - 18.0f });
             m_fields->m_coordLbl->setZOrder(999);
             this->addChild(m_fields->m_coordLbl);
@@ -392,7 +392,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             for (int lx = 2655; lx <= 2775; lx += 30) spawnEd(467, (float)lx, 276.0f, 1.0f, 0);
             spawnEd(3903, 2565.0f, 435.0f, 1.5f, 2);
         }
-        if (false && m_fields->m_coordLbl) {
+        if (m_fields->m_coordLbl) {
             m_fields->m_coordLbl->setString(fmt::format("X: {:.0f} | Y: {:.0f}", px, py).c_str());
         }
 
