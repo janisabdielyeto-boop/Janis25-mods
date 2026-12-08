@@ -9,6 +9,8 @@ static bool isEarlyBombActive() {
     return Mod::get()->getSavedValue<bool>("tower_early_bomb_active", false);
 }
 
+static bool isPlayThorn2P() { return Mod::get()->getSavedValue<bool>("secret_play_thorn_2p", false); }
+static void togglePlayThorn2P() { Mod::get()->setSavedValue("secret_play_thorn_2p", !isPlayThorn2P()); }
 static bool isPlayThornActive() { return Mod::get()->getSavedValue<bool>("secret_play_cursed_thorn", false); }
 static void togglePlayThorn() { Mod::get()->setSavedValue("secret_play_cursed_thorn", !isPlayThornActive()); }
 static CCSprite* makePlayThornSprite(float w) {
@@ -219,10 +221,10 @@ protected:
         );
         m_toggleBtn = CCMenuItemSpriteExtra::create(btnSpr, this, menu_selector(SecretDetailPopup::onToggleClick));
         m_toggleBtn->setPosition({ win.width * 0.5f - 132.0f, win.height * 0.5f - 72.0f });
-        m_buttonMenu->addChild(m_toggleBtn); if (m_secretId == 2) { if (m_showingChangelog) { m_bodyLabel->setString("Play as The Cursed Thorn Changelog\n\nv1.0.0\n• Added playable Cursed Thorn mode in The Secret Hollow.\n• Added live sync with Monitor Room Gear Settings.\n• Added boss projectiles, HP bar & Rage states."); } else { m_bodyLabel->setString("Become The Cursed Thorn in The Secret Hollow!\nFly freely across the boss arena, unleash\ndark fireballs & lasers, and inherit your\nMonitor Room HP, Rage & Skill settings!\n\nCreated by Janis25."); } return; } if (m_secretId == 1) { auto gearSpr = CCSprite::createWithSpriteFrameName("GJ_optionsBtn02_001.png"); gearSpr->setScale(0.65f); auto gearBtn = CCMenuItemSpriteExtra::create(gearSpr, this, menu_selector(SecretDetailPopup::onOpenMrSettings)); gearBtn->setPosition({ win.width * 0.5f - 135.0f, win.height * 0.5f - 36.0f }); m_buttonMenu->addChild(gearBtn); }
+        m_buttonMenu->addChild(m_toggleBtn); if (m_secretId == 2) { if (m_showingChangelog) { m_bodyLabel->setString("Play as The Cursed Thorn Changelog\n\nv1.0.0\n• Added playable Cursed Thorn mode in The Secret Hollow.\n• Added live sync with Monitor Room Gear Settings.\n• Added boss projectiles, HP bar & Rage states."); } else { m_bodyLabel->setString("Become The Cursed Thorn in The Secret Hollow!\nFly freely across the boss arena, unleash\ndark fireballs & lasers, and inherit your\nMonitor Room HP, Rage & Skill settings!\n\nCreated by Janis25."); } return; } if (m_secretId == 1 || m_secretId == 2) { auto gearSpr = CCSprite::createWithSpriteFrameName("GJ_optionsBtn02_001.png"); gearSpr->setScale(0.65f); auto gearBtn = CCMenuItemSpriteExtra::create(gearSpr, this, menu_selector(SecretDetailPopup::onOpenMrSettings)); gearBtn->setPosition({ win.width * 0.5f - 135.0f, win.height * 0.5f - 36.0f }); m_buttonMenu->addChild(gearBtn); }
     }
 
-    void onOpenMrSettings(CCObject*) { MonitorRoomSettingsPopup::create()->show(); } void onToggleClick(CCObject*) {
+    void onOpenMrSettings(CCObject*) { if (m_secretId == 2) { togglePlayThorn2P(); FLAlertLayer::create("Play as The Cursed Thorn Mode", isPlayThorn2P() ? "Mode switched to:\n2-PLAYER VERSUS (P1 Thorn vs P2 Hero)!" : "Mode switched to:\nSINGLEPLAYER (Thorn vs AI Hero Bot)!", "OK")->show(); } else { MonitorRoomSettingsPopup::create()->show(); } } void onToggleClick(CCObject*) {
         if (m_secretId == 2) togglePlayThorn(); else if (m_secretId == 1) toggleMonitorRoom(); else toggleEarlyBomb();
         refreshToggleUI();
         if (m_onRefreshParent) m_onRefreshParent();
