@@ -8,6 +8,15 @@ static bool isEarlyBombActive() {
     return Mod::get()->getSavedValue<bool>("tower_early_bomb_active", false);
 }
 
+static bool isPlayThornActive() { return Mod::get()->getSavedValue<bool>("secret_play_cursed_thorn", false); }
+static void togglePlayThorn() { Mod::get()->setSavedValue("secret_play_cursed_thorn", !isPlayThornActive()); }
+static CCSprite* makePlayThornSprite(float w) {
+    auto s = CCSprite::create(Mod::get()->expandSpriteName("play_cursed_thorn_icon.png").c_str());
+    if (!s) s = CCSprite::create(Mod::get()->expandSpriteName("monitor_room_icon.png").c_str());
+    if (!s) s = CCSprite::createWithSpriteFrameName("GJ_demonIcon_001.png");
+    if (s && s->getContentSize().width > 0.0f) { s->setScaleX(w / s->getContentSize().width); s->setScaleY((w * 0.58f) / s->getContentSize().height); }
+    return s;
+}
 static bool isMonitorRoomActive() { return Mod::get()->getSavedValue<bool>("secret_monitor_room", true); } static void toggleMonitorRoom() { Mod::get()->setSavedValue("secret_monitor_room", !isMonitorRoomActive()); } static CCSprite* makeMonitorRoomSprite(float w) { auto s = CCSprite::create(Mod::get()->expandSpriteName("monitor_room_icon.png").c_str()); if (!s) s = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png"); if (s && s->getContentSize().width > 0.0f) s->setScaleX(w / s->getContentSize().width); s->setScaleY((w * 0.58f) / s->getContentSize().height); return s; } static void toggleEarlyBomb() {
     bool next = !isEarlyBombActive();
     Mod::get()->setSavedValue("tower_early_bomb_active", next);
@@ -103,7 +112,7 @@ protected:
             m_mainLayer->addChild(icon);
         }
 
-        auto titleLbl = CCLabelBMFont::create(m_secretId == 1 ? "Monitor Room" : "Early Bomb", "goldFont.fnt");
+        auto titleLbl = CCLabelBMFont::create((m_secretId == 2 ? "Play as The Cursed Thorn" : (m_secretId == 1 ? "Monitor Room" : "Early Bomb")), "goldFont.fnt");
         titleLbl->setAlignment(kCCTextAlignmentCenter);
         titleLbl->setScale(0.52f);
         titleLbl->setPosition({ win.width * 0.5f - 132.0f, win.height * 0.5f + 26.0f });
@@ -196,7 +205,7 @@ protected:
     void onShowLog(CCObject*) { m_showingChangelog = true; refreshTabs(); }
 
     void refreshToggleUI() {
-        bool active = (m_secretId == 1 ? isMonitorRoomActive() : isEarlyBombActive());
+        bool active = (m_secretId == 2 ? isPlayThornActive() : (m_secretId == 1 ? isMonitorRoomActive() : isEarlyBombActive()));
         m_statusLabel->setString(active ? "STATUS: ACTIVE" : "STATUS: DISABLED");
         m_statusLabel->setColor(active ? ccColor3B{ 100, 255, 120 } : ccColor3B{ 255, 100, 100 });
         if (m_toggleBtn) { m_toggleBtn->removeFromParent(); m_toggleBtn = nullptr; }
@@ -209,11 +218,11 @@ protected:
         );
         m_toggleBtn = CCMenuItemSpriteExtra::create(btnSpr, this, menu_selector(SecretDetailPopup::onToggleClick));
         m_toggleBtn->setPosition({ win.width * 0.5f - 132.0f, win.height * 0.5f - 72.0f });
-        m_buttonMenu->addChild(m_toggleBtn); if (m_secretId == 1) { auto gearSpr = CCSprite::createWithSpriteFrameName("GJ_optionsBtn02_001.png"); gearSpr->setScale(0.65f); auto gearBtn = CCMenuItemSpriteExtra::create(gearSpr, this, menu_selector(SecretDetailPopup::onOpenMrSettings)); gearBtn->setPosition({ win.width * 0.5f - 135.0f, win.height * 0.5f - 36.0f }); m_buttonMenu->addChild(gearBtn); }
+        m_buttonMenu->addChild(m_toggleBtn); if (m_secretId == 2) { if (m_showingChangelog) { m_bodyLabel->setString("Play as The Cursed Thorn Changelog\n\nv1.0.0\n• Added playable Cursed Thorn mode in The Secret Hollow.\n• Added live sync with Monitor Room Gear Settings.\n• Added boss projectiles, HP bar & Rage states."); } else { m_bodyLabel->setString("Become The Cursed Thorn in The Secret Hollow!\nFly freely across the boss arena, unleash\ndark fireballs & lasers, and inherit your\nMonitor Room HP, Rage & Skill settings!\n\nCreated by Janis25."); } return; } if (m_secretId == 1) { auto gearSpr = CCSprite::createWithSpriteFrameName("GJ_optionsBtn02_001.png"); gearSpr->setScale(0.65f); auto gearBtn = CCMenuItemSpriteExtra::create(gearSpr, this, menu_selector(SecretDetailPopup::onOpenMrSettings)); gearBtn->setPosition({ win.width * 0.5f - 135.0f, win.height * 0.5f - 36.0f }); m_buttonMenu->addChild(gearBtn); }
     }
 
     void onOpenMrSettings(CCObject*) { MonitorRoomSettingsPopup::create()->show(); } void onToggleClick(CCObject*) {
-        if (m_secretId == 1) toggleMonitorRoom(); else toggleEarlyBomb();
+        if (m_secretId == 2) togglePlayThorn(); else if (m_secretId == 1) toggleMonitorRoom(); else toggleEarlyBomb();
         refreshToggleUI();
         if (m_onRefreshParent) m_onRefreshParent();
     }
@@ -229,7 +238,7 @@ public:
 };
 class TowerSecretsListPopup : public FLAlertLayer {
 protected:
-    CCMenuItemSpriteExtra* m_checkBtn = nullptr; CCMenuItemSpriteExtra* m_mrCheckBtn = nullptr; float m_cellarCy = 0.0f;
+    CCMenuItemSpriteExtra* m_checkBtn = nullptr; CCMenuItemSpriteExtra* m_mrCheckBtn = nullptr; CCMenuItemSpriteExtra* m_ptCheckBtn = nullptr; float m_cellarCy = 0.0f;
 
     void addFloorHeader(const char* name, float y) {
         auto win = CCDirector::sharedDirector()->getWinSize();
@@ -298,7 +307,7 @@ protected:
         secretVer->setPosition({ win.width * 0.5f - 118.0f, cy - 33.0f });
         m_mainLayer->addChild(secretVer);
 
-        m_cellarCy = cy; auto mrCard = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); mrCard->setContentSize({ 370.0f, 44.0f }); mrCard->setColor({ 20, 20, 30 }); mrCard->setOpacity(210); mrCard->setPosition({ win.width * 0.5f, cy - 72.0f }); m_mainLayer->addChild(mrCard); if (auto mrIcon = makeMonitorRoomSprite(54.0f)) { mrIcon->setPosition({ win.width * 0.5f - 146.0f, cy - 72.0f }); m_mainLayer->addChild(mrIcon); } auto mrName = CCLabelBMFont::create("Monitor Room", "bigFont.fnt"); mrName->setAnchorPoint({ 0.0f, 0.5f }); mrName->setScale(0.42f); mrName->setPosition({ win.width * 0.5f - 114.0f, cy - 65.0f }); m_mainLayer->addChild(mrName); auto mrVer = CCLabelBMFont::create("v1.0.0", "bigFont.fnt"); mrVer->setAnchorPoint({ 0.0f, 0.5f }); mrVer->setScale(0.32f); mrVer->setColor({ 110, 215, 255 }); mrVer->setPosition({ win.width * 0.5f - 114.0f, cy - 81.0f }); m_mainLayer->addChild(mrVer); addFloorHeader("The Secret Hollow", cy - 104.0f); addEmptyFloorNote(cy - 120.0f);
+        m_cellarCy = cy; auto mrCard = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); mrCard->setContentSize({ 370.0f, 44.0f }); mrCard->setColor({ 20, 20, 30 }); mrCard->setOpacity(210); mrCard->setPosition({ win.width * 0.5f, cy - 72.0f }); m_mainLayer->addChild(mrCard); if (auto mrIcon = makeMonitorRoomSprite(54.0f)) { mrIcon->setPosition({ win.width * 0.5f - 146.0f, cy - 72.0f }); m_mainLayer->addChild(mrIcon); } auto mrName = CCLabelBMFont::create("Monitor Room", "bigFont.fnt"); mrName->setAnchorPoint({ 0.0f, 0.5f }); mrName->setScale(0.42f); mrName->setPosition({ win.width * 0.5f - 114.0f, cy - 65.0f }); m_mainLayer->addChild(mrName); auto mrVer = CCLabelBMFont::create("v1.0.0", "bigFont.fnt"); mrVer->setAnchorPoint({ 0.0f, 0.5f }); mrVer->setScale(0.32f); mrVer->setColor({ 110, 215, 255 }); mrVer->setPosition({ win.width * 0.5f - 114.0f, cy - 81.0f }); m_mainLayer->addChild(mrVer); addFloorHeader("The Secret Hollow", cy - 104.0f); auto ptCard = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); ptCard->setContentSize({ 370.0f, 44.0f }); ptCard->setColor({ 20, 20, 30 }); ptCard->setOpacity(210); ptCard->setPosition({ win.width * 0.5f, cy - 134.0f }); m_mainLayer->addChild(ptCard); if (auto ptIcon = makePlayThornSprite(54.0f)) { ptIcon->setPosition({ win.width * 0.5f - 146.0f, cy - 134.0f }); m_mainLayer->addChild(ptIcon); } auto ptName = CCLabelBMFont::create("Play as The Cursed Thorn", "bigFont.fnt"); ptName->setAnchorPoint({ 0.0f, 0.5f }); ptName->setScale(0.36f); ptName->setPosition({ win.width * 0.5f - 114.0f, cy - 127.0f }); m_mainLayer->addChild(ptName); auto ptVer = CCLabelBMFont::create("v1.0.0", "bigFont.fnt"); ptVer->setAnchorPoint({ 0.0f, 0.5f }); ptVer->setScale(0.32f); ptVer->setColor({ 110, 215, 255 }); ptVer->setPosition({ win.width * 0.5f - 114.0f, cy - 143.0f }); m_mainLayer->addChild(ptVer);
 
         m_buttonMenu = CCMenu::create();
         m_buttonMenu->setPosition({ 0.0f, 0.0f });
@@ -307,7 +316,7 @@ protected:
         auto viewSpr = ButtonSprite::create("VIEW", 46, true, "bigFont.fnt", "GJ_button_04.png", 22.0f, 0.40f);
         auto viewBtn = CCMenuItemSpriteExtra::create(viewSpr, this, menu_selector(TowerSecretsListPopup::onViewSecret));
         viewBtn->setPosition({ win.width * 0.5f + 138.0f, cy - 24.0f });
-        m_buttonMenu->addChild(viewBtn); auto mrViewSpr = ButtonSprite::create("VIEW", 46, true, "bigFont.fnt", "GJ_button_04.png", 22.0f, 0.40f); auto mrViewBtn = CCMenuItemSpriteExtra::create(mrViewSpr, this, menu_selector(TowerSecretsListPopup::onViewMonitorRoom)); mrViewBtn->setPosition({ win.width * 0.5f + 138.0f, cy - 72.0f }); m_buttonMenu->addChild(mrViewBtn);
+        m_buttonMenu->addChild(viewBtn); auto mrViewSpr = ButtonSprite::create("VIEW", 46, true, "bigFont.fnt", "GJ_button_04.png", 22.0f, 0.40f); auto mrViewBtn = CCMenuItemSpriteExtra::create(mrViewSpr, this, menu_selector(TowerSecretsListPopup::onViewMonitorRoom)); mrViewBtn->setPosition({ win.width * 0.5f + 138.0f, cy - 72.0f }); m_buttonMenu->addChild(mrViewBtn); auto ptViewSpr = ButtonSprite::create("VIEW", 46, true, "bigFont.fnt", "GJ_button_04.png", 22.0f, 0.40f); auto ptViewBtn = CCMenuItemSpriteExtra::create(ptViewSpr, this, menu_selector(TowerSecretsListPopup::onViewPlayThorn)); ptViewBtn->setPosition({ win.width * 0.5f + 138.0f, cy - 134.0f }); m_buttonMenu->addChild(ptViewBtn);
 
         auto closeSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png");
         closeSpr->setScale(0.75f);
@@ -327,10 +336,10 @@ protected:
         chkSpr->setScale(0.70f);
         m_checkBtn = CCMenuItemSpriteExtra::create(chkSpr, this, menu_selector(TowerSecretsListPopup::onToggleRow));
         m_checkBtn->setPosition({ win.width * 0.5f + 86.0f, win.height * 0.5f - 24.0f });
-        m_buttonMenu->addChild(m_checkBtn); if (m_mrCheckBtn) { m_mrCheckBtn->removeFromParent(); m_mrCheckBtn = nullptr; } auto mrChkSpr = CCSprite::createWithSpriteFrameName(isMonitorRoomActive() ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png"); mrChkSpr->setScale(0.70f); m_mrCheckBtn = CCMenuItemSpriteExtra::create(mrChkSpr, this, menu_selector(TowerSecretsListPopup::onToggleMonitorRow)); m_mrCheckBtn->setPosition({ win.width * 0.5f + 86.0f, m_cellarCy - 72.0f }); m_buttonMenu->addChild(m_mrCheckBtn);
+        m_buttonMenu->addChild(m_checkBtn); if (m_mrCheckBtn) { m_mrCheckBtn->removeFromParent(); m_mrCheckBtn = nullptr; } auto mrChkSpr = CCSprite::createWithSpriteFrameName(isMonitorRoomActive() ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png"); mrChkSpr->setScale(0.70f); m_mrCheckBtn = CCMenuItemSpriteExtra::create(mrChkSpr, this, menu_selector(TowerSecretsListPopup::onToggleMonitorRow)); m_mrCheckBtn->setPosition({ win.width * 0.5f + 86.0f, m_cellarCy - 72.0f }); m_buttonMenu->addChild(m_mrCheckBtn); if (m_ptCheckBtn) { m_ptCheckBtn->removeFromParent(); m_ptCheckBtn = nullptr; } auto ptChkSpr = CCSprite::createWithSpriteFrameName(isPlayThornActive() ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png"); ptChkSpr->setScale(0.70f); m_ptCheckBtn = CCMenuItemSpriteExtra::create(ptChkSpr, this, menu_selector(TowerSecretsListPopup::onTogglePlayThornRow)); m_ptCheckBtn->setPosition({ win.width * 0.5f + 86.0f, m_cellarCy - 134.0f }); m_buttonMenu->addChild(m_ptCheckBtn);
     }
 
-    void onToggleRow(CCObject*) { toggleEarlyBomb(); refreshCheckbox(); } void onToggleMonitorRow(CCObject*) { toggleMonitorRoom(); refreshCheckbox(); } void onViewMonitorRoom(CCObject*) { SecretDetailPopup::create(1, [this]() { refreshCheckbox(); })->show(); }
+    void onToggleRow(CCObject*) { toggleEarlyBomb(); refreshCheckbox(); } void onToggleMonitorRow(CCObject*) { toggleMonitorRoom(); refreshCheckbox(); } void onViewMonitorRoom(CCObject*) { SecretDetailPopup::create(1, [this]() { refreshCheckbox(); })->show(); } void onTogglePlayThornRow(CCObject*) { togglePlayThorn(); refreshCheckbox(); } void onViewPlayThorn(CCObject*) { SecretDetailPopup::create(2, [this]() { refreshCheckbox(); })->show(); }
     void onViewSecret(CCObject*) { SecretDetailPopup::create(0, [this]() { refreshCheckbox(); })->show(); } void onClose(CCObject*) { this->keyBackClicked(); }
 
 public:
