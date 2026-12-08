@@ -1,4 +1,8 @@
-# v1.0.0
-- Initial release of **Hidden Secrets in The Tower (HSITT)** for Geometry Dash `2.2091` (Geode `v6.0.0`).
-- Added the round `?` Secrets button inside The Tower (`LevelAreaInnerLayer`) and in the Pause Menu.
-- Added teaser modal (`NO SECRETS. THEY ARE COMING SOON...`).
+# Hidden Secrets in the Tower Changelog
+
+## v1.0.0
+- Added golden **SECRETS** button inside The Tower menu.
+- Added floor-by-floor popup (**The Tower**, **The Sewers**, **The Cellar**, **The Secret Hollow**).
+- Added **Early Bomb** secret in **The Cellar** (spawn the blue bomb early on the bridge).
+- Added **Monitor Room** secret in **The Cellar** (dissolving right wall, 4 moving brown platforms, giant purple Cursed Thorn monitor, yellow-to-green floor switch with screen shake & boss controls).
+- Added **Monitor Room Settings** gear menu to sync Cursed Thorn edits to **The Secret Hollow**.

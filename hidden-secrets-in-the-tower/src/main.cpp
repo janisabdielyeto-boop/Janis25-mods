@@ -8,7 +8,7 @@ static bool isEarlyBombActive() {
     return Mod::get()->getSavedValue<bool>("tower_early_bomb_active", false);
 }
 
-static bool isMonitorRoomActive() { return Mod::get()->getSavedValue<bool>("secret_monitor_room", true); } static void toggleMonitorRoom() { Mod::get()->setSavedValue("secret_monitor_room", !isMonitorRoomActive()); } static CCSprite* makeMonitorRoomSprite(float w) { auto s = CCSprite::create(Mod::get()->expandSpriteName("monitor_room_icon.png").c_str()); if (!s) s = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png"); if (s && s->getContentSize().width > 0.0f) s->setScale(w / s->getContentSize().width); return s; } static void toggleEarlyBomb() {
+static bool isMonitorRoomActive() { return Mod::get()->getSavedValue<bool>("secret_monitor_room", true); } static void toggleMonitorRoom() { Mod::get()->setSavedValue("secret_monitor_room", !isMonitorRoomActive()); } static CCSprite* makeMonitorRoomSprite(float w) { auto s = CCSprite::create(Mod::get()->expandSpriteName("monitor_room_icon.png").c_str()); if (!s) s = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png"); if (s && s->getContentSize().width > 0.0f) s->setScaleX(w / s->getContentSize().width); s->setScaleY((w * 0.58f) / s->getContentSize().height); return s; } static void toggleEarlyBomb() {
     bool next = !isEarlyBombActive();
     Mod::get()->setSavedValue("tower_early_bomb_active", next);
 }
@@ -17,7 +17,7 @@ static CCSprite* makeEarlyBombSprite(float targetWidth) {
     auto spr = CCSprite::create("early_bomb_icon.png"_spr);
     if (!spr) spr = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png");
     if (spr && spr->getContentSize().width > 0.0f) {
-        spr->setScale(targetWidth / spr->getContentSize().width);
+        spr->setScaleX(targetWidth / spr->getContentSize().width); spr->setScaleY((targetWidth * 0.58f) / spr->getContentSize().height);
     }
     return spr;
 }
@@ -131,7 +131,7 @@ protected:
         m_bodyLabel->setAlignment(kCCTextAlignmentLeft);
         m_bodyLabel->setScale(0.56f);
         m_bodyLabel->setAnchorPoint({ 0.0f, 0.5f }); m_bodyLabel->setPosition({ win.width * 0.5f - 50.0f, win.height * 0.5f - 14.0f });
-        m_mainLayer->addChild(m_bodyLabel);
+        m_mainLayer->addChild(m_bodyLabel, 10); m_bodyLabel->setColor({ 255, 255, 255 });
 
         m_buttonMenu = CCMenu::create();
         m_buttonMenu->setPosition({ 0.0f, 0.0f });
@@ -209,7 +209,7 @@ protected:
         );
         m_toggleBtn = CCMenuItemSpriteExtra::create(btnSpr, this, menu_selector(SecretDetailPopup::onToggleClick));
         m_toggleBtn->setPosition({ win.width * 0.5f - 132.0f, win.height * 0.5f - 72.0f });
-        m_buttonMenu->addChild(m_toggleBtn); if (m_secretId == 1) { auto gearSpr = CCSprite::createWithSpriteFrameName("GJ_optionsBtn02_001.png"); gearSpr->setScale(0.65f); auto gearBtn = CCMenuItemSpriteExtra::create(gearSpr, this, menu_selector(SecretDetailPopup::onOpenMrSettings)); gearBtn->setPosition({ win.width * 0.5f + 138.0f, win.height * 0.5f + 88.0f }); m_buttonMenu->addChild(gearBtn); }
+        m_buttonMenu->addChild(m_toggleBtn); if (m_secretId == 1) { auto gearSpr = CCSprite::createWithSpriteFrameName("GJ_optionsBtn02_001.png"); gearSpr->setScale(0.65f); auto gearBtn = CCMenuItemSpriteExtra::create(gearSpr, this, menu_selector(SecretDetailPopup::onOpenMrSettings)); gearBtn->setPosition({ win.width * 0.5f - 135.0f, win.height * 0.5f - 36.0f }); m_buttonMenu->addChild(gearBtn); }
     }
 
     void onOpenMrSettings(CCObject*) { MonitorRoomSettingsPopup::create()->show(); } void onToggleClick(CCObject*) {
@@ -298,7 +298,7 @@ protected:
         secretVer->setPosition({ win.width * 0.5f - 118.0f, cy - 33.0f });
         m_mainLayer->addChild(secretVer);
 
-        m_cellarCy = cy; auto mrCard = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); mrCard->setContentSize({ 370.0f, 44.0f }); mrCard->setColor({ 20, 20, 30 }); mrCard->setOpacity(210); mrCard->setPosition({ win.width * 0.5f, cy - 72.0f }); m_mainLayer->addChild(mrCard); if (auto mrIcon = makeMonitorRoomSprite(44.0f)) { mrIcon->setPosition({ win.width * 0.5f - 146.0f, cy - 72.0f }); m_mainLayer->addChild(mrIcon); } auto mrName = CCLabelBMFont::create("Monitor Room", "bigFont.fnt"); mrName->setAnchorPoint({ 0.0f, 0.5f }); mrName->setScale(0.42f); mrName->setPosition({ win.width * 0.5f - 114.0f, cy - 65.0f }); m_mainLayer->addChild(mrName); auto mrVer = CCLabelBMFont::create("v1.0.0", "bigFont.fnt"); mrVer->setAnchorPoint({ 0.0f, 0.5f }); mrVer->setScale(0.32f); mrVer->setColor({ 110, 215, 255 }); mrVer->setPosition({ win.width * 0.5f - 114.0f, cy - 81.0f }); m_mainLayer->addChild(mrVer); addFloorHeader("The Secret Hollow", cy - 104.0f); addEmptyFloorNote(cy - 120.0f);
+        m_cellarCy = cy; auto mrCard = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); mrCard->setContentSize({ 370.0f, 44.0f }); mrCard->setColor({ 20, 20, 30 }); mrCard->setOpacity(210); mrCard->setPosition({ win.width * 0.5f, cy - 72.0f }); m_mainLayer->addChild(mrCard); if (auto mrIcon = makeMonitorRoomSprite(54.0f)) { mrIcon->setPosition({ win.width * 0.5f - 146.0f, cy - 72.0f }); m_mainLayer->addChild(mrIcon); } auto mrName = CCLabelBMFont::create("Monitor Room", "bigFont.fnt"); mrName->setAnchorPoint({ 0.0f, 0.5f }); mrName->setScale(0.42f); mrName->setPosition({ win.width * 0.5f - 114.0f, cy - 65.0f }); m_mainLayer->addChild(mrName); auto mrVer = CCLabelBMFont::create("v1.0.0", "bigFont.fnt"); mrVer->setAnchorPoint({ 0.0f, 0.5f }); mrVer->setScale(0.32f); mrVer->setColor({ 110, 215, 255 }); mrVer->setPosition({ win.width * 0.5f - 114.0f, cy - 81.0f }); m_mainLayer->addChild(mrVer); addFloorHeader("The Secret Hollow", cy - 104.0f); addEmptyFloorNote(cy - 120.0f);
 
         m_buttonMenu = CCMenu::create();
         m_buttonMenu->setPosition({ 0.0f, 0.0f });
@@ -381,7 +381,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         PlayLayer::setupHasCompleted();
         if (!m_level || (!isEarlyBombActive() && !isMonitorRoomActive())) return;
         std::string name = m_level->m_levelName;
-        if (m_level->m_levelID == 5003 || name == "The Cellar") {
+        if ((m_level->m_levelID == 5003 || std::string(m_level->m_levelName) == "The Cellar") || name == "The Cellar") {
             m_fields->m_active = true;
             auto win = CCDirector::sharedDirector()->getWinSize();
             m_fields->m_coordLbl = CCLabelBMFont::create("X: 0 | Y: 0", "bigFont.fnt");
