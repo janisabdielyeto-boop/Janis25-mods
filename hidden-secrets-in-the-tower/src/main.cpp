@@ -395,7 +395,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
 
     void resetLevel() { PlayLayer::resetLevel(); m_fields->m_bombTriggered = false; m_fields->m_monitorRoomBuilt = false; m_fields->m_thornObj = nullptr; m_fields->m_thornHpLbl = nullptr; m_fields->m_skillCooldown = 0.0f; m_fields->m_bridgeTimer = 0.0f; } void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
-        if (!m_fields->m_active || !m_player1) return;
+        if (!m_fields->m_active && m_level && (m_level->m_levelID == 5003 || std::string(m_level->m_levelName).find("Cellar") != std::string::npos)) m_fields->m_active = true; if (!m_fields->m_active || !m_player1) return;
 
         float px = m_player1->getPositionX();
                 float py = m_player1->getPositionY();
