@@ -372,112 +372,122 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
 
 class $modify(EarlyBombCellarHook, PlayLayer) {
     struct Fields {
-        bool m_active = false;
-        bool m_bombTriggered = false; bool m_monitorRoomBuilt = false; GameObject* m_thornObj = nullptr; CCLabelBMFont* m_thornHpLbl = nullptr; float m_skillCooldown = 0.0f; float m_bridgeTimer = 0.0f;
+        bool m_active = false; bool m_bombTriggered = false; bool m_monitorRoomBuilt = false;
+        int m_mrRidePhase = 0; float m_mrRideTimer = 0.0f; GameObject* m_mrPlat[4] = { nullptr, nullptr, nullptr, nullptr };
+        GameObject* m_thornObj = nullptr; GameObject* m_floorBtn = nullptr; CCLayerColor* m_btnGlow = nullptr;
+        CCParticleSystemQuad* m_btnParticles = nullptr; int m_btnState = 0; float m_btnSinkTimer = 0.0f;
+        CCLabelBMFont* m_thornHpLbl = nullptr; float m_skillCooldown = 0.0f; float m_btnCooldown = 0.0f;
+        int m_thornReaction = 0; int m_thornHp = 100; int m_thornSkill = 0; float m_bridgeTimer = 0.0f;
         CCLabelBMFont* m_coordLbl = nullptr;
     };
-
-    void setupHasCompleted() {
-        PlayLayer::setupHasCompleted();
-        if (!m_level || (!isEarlyBombActive() && !isMonitorRoomActive())) return;
+    void ensureCellarHUD() {
+        if (!m_level) return;
         std::string name = m_level->m_levelName;
-        if ((m_level->m_levelID == 5003 || std::string(m_level->m_levelName) == "The Cellar") || name == "The Cellar") {
+        if (m_level->m_levelID == 5003 || name.find("Cellar") != std::string::npos) {
             m_fields->m_active = true;
-            auto win = CCDirector::sharedDirector()->getWinSize();
-            m_fields->m_coordLbl = CCLabelBMFont::create("X: 0 | Y: 0", "bigFont.fnt");
-            m_fields->m_coordLbl->setScale(0.32f);
-            m_fields->m_coordLbl->setOpacity(255);
-            m_fields->m_coordLbl->setPosition({ 88.0f, win.height - 18.0f });
-            m_fields->m_coordLbl->setZOrder(999);
-            this->addChild(m_fields->m_coordLbl);
+            if (!m_fields->m_coordLbl) {
+                auto win = CCDirector::sharedDirector()->getWinSize();
+                m_fields->m_coordLbl = CCLabelBMFont::create("X: 0 | Y: 0", "bigFont.fnt");
+                m_fields->m_coordLbl->setScale(0.32f); m_fields->m_coordLbl->setOpacity(255);
+                m_fields->m_coordLbl->setPosition({ 88.0f, win.height - 18.0f }); m_fields->m_coordLbl->setZOrder(999);
+                this->addChild(m_fields->m_coordLbl);
+            }
         }
     }
-
-    void resetLevel() { PlayLayer::resetLevel(); m_fields->m_bombTriggered = false; m_fields->m_monitorRoomBuilt = false; m_fields->m_thornObj = nullptr; m_fields->m_thornHpLbl = nullptr; m_fields->m_skillCooldown = 0.0f; m_fields->m_bridgeTimer = 0.0f; } void postUpdate(float dt) {
+    void setupHasCompleted() { PlayLayer::setupHasCompleted(); ensureCellarHUD(); }
+    void resetLevel() {
+        PlayLayer::resetLevel();
+        m_fields->m_bombTriggered = false; m_fields->m_monitorRoomBuilt = false; m_fields->m_mrRidePhase = 0; m_fields->m_mrRideTimer = 0.0f;
+        for (int i = 0; i < 4; i++) m_fields->m_mrPlat[i] = nullptr;
+        m_fields->m_thornObj = nullptr; m_fields->m_floorBtn = nullptr; m_fields->m_btnGlow = nullptr; m_fields->m_btnParticles = nullptr;
+        m_fields->m_btnState = 0; m_fields->m_btnSinkTimer = 0.0f; m_fields->m_thornHpLbl = nullptr; m_fields->m_skillCooldown = 0.0f; m_fields->m_btnCooldown = 0.0f;
+        m_fields->m_thornReaction = Mod::get()->getSavedValue<int>("mr_thorn_reaction", 0);
+        m_fields->m_thornHp = Mod::get()->getSavedValue<int>("mr_thorn_hp", 100);
+        m_fields->m_thornSkill = Mod::get()->getSavedValue<int>("mr_thorn_skill", 0);
+        m_fields->m_bridgeTimer = 0.0f;
+    }    void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
-        if (!m_fields->m_active && m_level && (m_level->m_levelID == 5003 || std::string(m_level->m_levelName).find("Cellar") != std::string::npos)) m_fields->m_active = true; if (!m_fields->m_active || !m_player1) return;
-
-        float px = m_player1->getPositionX();
-                float py = m_player1->getPositionY();
-                        if (isMonitorRoomActive() && !m_fields->m_monitorRoomBuilt && px >= 1250.0f && py >= 900.0f && py <= 1250.0f) {
+        if (!m_fields->m_active) ensureCellarHUD();
+        if (!m_fields->m_active || !m_player1) return;
+        float px = m_player1->getPositionX(); float py = m_player1->getPositionY();
+        if (m_fields->m_coordLbl) m_fields->m_coordLbl->setString(fmt::format("X: {} | Y: {}", (int)px, (int)py).c_str());
+        if (isMonitorRoomActive() && !m_fields->m_monitorRoomBuilt && px >= 1250.0f && py >= 900.0f && py <= 1250.0f) {
             m_fields->m_monitorRoomBuilt = true;
-            
-                                    auto spawnEd = [this](int id, float x, float y, float sc = 1.0f, int z = 0, ccColor3B col = { 255, 255, 255 }, bool solid = false) -> GameObject* {
+            auto spawnEd = [this](int id, float x, float y, float sc = 1.0f, int z = 0, ccColor3B col = { 255, 255, 255 }, bool solid = false) -> GameObject* {
                 if (auto* g = GameObject::createWithKey(id)) {
-                    g->setPosition({ x, y });
-                    g->setScale(sc);
-                    g->setColor(col);
-                    if (solid) {
-                        g->m_objectType = GameObjectType::Solid;
-                        g->calculateOrientedBox();
-                    }
-                    this->addObject(g);
-                    this->addToSection(g);
+                    g->setPosition({ x, y }); g->setScale(sc); g->setColor(col);
+                    if (solid) { g->m_objectType = GameObjectType::Solid; g->calculateOrientedBox(); }
+                    this->addObject(g); this->addToSection(g);
                     if (m_objectLayer && g->getParent() != m_objectLayer) m_objectLayer->addChild(g, z);
                     return g;
                 }
                 return nullptr;
             };
-            spawnEd(8, 1740.0f, 1155.0f, 1.0f, 2);
-            spawnEd(8, 1770.0f, 1155.0f, 1.0f, 2);
-            spawnEd(8, 1800.0f, 1155.0f, 1.0f, 2);
-            spawnEd(8, 1830.0f, 1155.0f, 1.0f, 2);
-            spawnEd(8, 1860.0f, 1125.0f, 1.0f, 2);
-            spawnEd(8, 1860.0f, 1080.0f, 1.0f, 2);
-            spawnEd(8, 1860.0f, 1035.0f, 1.0f, 2);
-            for (int x = 1830; x <= 2460; x += 30) {
-                spawnEd(1, (float)x, 975.0f, 1.0f, 2, { 255, 255, 255 }, true);
-                spawnEd(1, (float)x, 1335.0f, 1.0f, 2, { 255, 255, 255 }, true);
-            }
-            for (int y = 1005; y <= 1305; y += 30) {
-                spawnEd(1, 2460.0f, (float)y, 1.0f, 2, { 255, 255, 255 }, true);
-            }
-            for (int y = 975; y <= 1125; y += 30) {
-                spawnEd(1, 1800.0f, (float)y, 1.0f, 2, { 255, 255, 255 }, true);
-            }
-            for (int x = 1950; x <= 2340; x += 30) {
-                for (int y = 1050; y <= 1260; y += 30) {
-                    bool border = (x == 1950 || x == 2340 || y == 1050 || y == 1260);
-                    spawnEd(border ? 211 : 503, (float)x, (float)y, 1.0f, -3, border ? ccColor3B{ 35, 35, 45 } : ccColor3B{ 65, 20, 95 });
-                }
-            }
-            spawnEd(211, 2040.0f, 1290.0f, 1.0f, -2, { 45, 45, 55 });
-            spawnEd(211, 2040.0f, 1315.0f, 1.0f, -2, { 45, 45, 55 });
-            spawnEd(211, 2250.0f, 1290.0f, 1.0f, -2, { 45, 45, 55 });
-            spawnEd(211, 2250.0f, 1315.0f, 1.0f, -2, { 45, 45, 55 });
+            for (int x = 1830; x <= 2460; x += 30) { spawnEd(1, (float)x, 975.0f, 1.0f, 2, { 255, 255, 255 }, true); spawnEd(1, (float)x, 1335.0f, 1.0f, 2, { 255, 255, 255 }, true); }
+            for (int y = 1005; y <= 1305; y += 30) spawnEd(1, 2460.0f, (float)y, 1.0f, 2, { 255, 255, 255 }, true);
+            for (int y = 975; y <= 1125; y += 30) spawnEd(1, 1800.0f, (float)y, 1.0f, 2, { 255, 255, 255 }, true);
+            for (int x = 1950; x <= 2340; x += 30) for (int y = 1050; y <= 1260; y += 30) { bool b = (x == 1950 || x == 2340 || y == 1050 || y == 1260); spawnEd(b ? 211 : 503, (float)x, (float)y, 1.0f, -3, b ? ccColor3B{ 35, 35, 45 } : ccColor3B{ 45, 15, 65 }); }
+            spawnEd(211, 2040.0f, 1290.0f, 1.0f, -2, { 45, 45, 55 }); spawnEd(211, 2040.0f, 1315.0f, 1.0f, -2, { 45, 45, 55 }); spawnEd(211, 2250.0f, 1290.0f, 1.0f, -2, { 45, 45, 55 }); spawnEd(211, 2250.0f, 1315.0f, 1.0f, -2, { 45, 45, 55 });
             for (int sx = 2010; sx <= 2280; sx += 30) spawnEd(211, (float)sx, 1080.0f, 1.0f, -2, { 35, 25, 45 });
-            spawnEd(211, 1980.0f, 1095.0f, 1.0f, -1, { 245, 125, 20 });
-            spawnEd(211, 2310.0f, 1095.0f, 1.0f, -1, { 245, 125, 20 });
-            m_fields->m_thornObj = spawnEd(3903, 2145.0f, 1185.0f, 1.4f, 1, { 150, 70, 180 }); if (m_objectLayer) { m_fields->m_thornHpLbl = CCLabelBMFont::create("CURSED THORN HP: 100/100 [Zzz]", "bigFont.fnt"); m_fields->m_thornHpLbl->setScale(0.32f); m_fields->m_thornHpLbl->setColor({ 220, 150, 255 }); m_fields->m_thornHpLbl->setPosition({ 2145.0f, 1245.0f }); m_objectLayer->addChild(m_fields->m_thornHpLbl, 5); }
-        }
-        if (m_fields->m_monitorRoomBuilt && px >= 1770.0f && py >= 950.0f && py <= 1350.0f) { m_gameState.m_cameraPosition = CCPoint{ 1860.0f, 960.0f }; }
-                if (m_fields->m_monitorRoomBuilt && px >= 1770.0f && py >= 950.0f && py <= 1350.0f) {
-            m_gameState.m_cameraPosition = CCPoint{ 1860.0f, 960.0f };
-            if (m_fields->m_skillCooldown > 0.0f) m_fields->m_skillCooldown -= dt;
-            if (px >= 1840.0f && m_fields->m_thornObj) {
-                float tx = std::clamp(2145.0f + (px - 2145.0f) * 0.65f, 2010.0f, 2280.0f);
-                float ty = (!m_player1->m_isOnGround) ? 1215.0f : 1175.0f;
-                m_fields->m_thornObj->setPosition({ tx, ty });
-                if (m_fields->m_thornHpLbl) {
-                    m_fields->m_thornHpLbl->setString((!m_player1->m_isOnGround) ? "CURSED THORN HP: 100/100 [ENRAGED!]" : "CURSED THORN HP: 100/100 [AWAKE]");
-                    m_fields->m_thornHpLbl->setColor((!m_player1->m_isOnGround) ? ccColor3B{ 255, 90, 90 } : ccColor3B{ 140, 255, 170 });
+            spawnEd(211, 1980.0f, 1095.0f, 1.0f, -1, { 245, 125, 20 }); spawnEd(211, 2310.0f, 1095.0f, 1.0f, -1, { 245, 125, 20 });
+            m_fields->m_floorBtn = spawnEd(211, 2145.0f, 977.0f, 1.0f, 1, { 255, 230, 40 });
+            if (m_objectLayer) {
+                m_fields->m_btnGlow = CCLayerColor::create({ 255, 230, 40, 120 }, 34.0f, 10.0f); m_fields->m_btnGlow->setPosition({ 2128.0f, 990.0f }); m_objectLayer->addChild(m_fields->m_btnGlow, 3);
+                if (auto* pts = CCParticleSun::create()) { pts->setPosition({ 2145.0f, 993.0f }); pts->setScale(0.32f); pts->setStartColor({ 1.0f, 0.9f, 0.1f, 1.0f }); pts->setEndColor({ 1.0f, 0.8f, 0.0f, 0.0f }); m_objectLayer->addChild(pts, 4); m_fields->m_btnParticles = pts; }
+                auto b1 = CCLabelBMFont::create("[REACTION]", "bigFont.fnt"); b1->setScale(0.24f); b1->setPosition({ 2040.0f, 1042.0f }); m_objectLayer->addChild(b1, 4);
+                auto b2 = CCLabelBMFont::create("[HP BAR]", "bigFont.fnt"); b2->setScale(0.24f); b2->setPosition({ 2145.0f, 1042.0f }); m_objectLayer->addChild(b2, 4);
+                auto b3 = CCLabelBMFont::create("[SKILL]", "bigFont.fnt"); b3->setScale(0.24f); b3->setPosition({ 2250.0f, 1042.0f }); m_objectLayer->addChild(b3, 4);
+                m_fields->m_thornHpLbl = CCLabelBMFont::create("CURSED THORN HP: 100/100 [Zzz]", "bigFont.fnt"); m_fields->m_thornHpLbl->setScale(0.32f); m_fields->m_thornHpLbl->setColor({ 220, 150, 255 }); m_fields->m_thornHpLbl->setPosition({ 2145.0f, 1245.0f }); m_objectLayer->addChild(m_fields->m_thornHpLbl, 5);
+            }
+            spawnEd(36, 2040.0f, 1020.0f, 0.85f, 3, { 120, 255, 150 }); spawnEd(36, 2145.0f, 1020.0f, 0.85f, 3, { 255, 215, 90 }); spawnEd(36, 2250.0f, 1020.0f, 0.85f, 3, { 220, 120, 255 });
+            m_fields->m_thornObj = spawnEd(3903, 2145.0f, 1185.0f, 1.4f, 1, { 110, 50, 135 });
+        }        if (m_fields->m_monitorRoomBuilt) {
+            if (m_fields->m_mrRidePhase == 0 && px >= 1665.0f && py >= 1110.0f && py <= 1220.0f) {
+                m_fields->m_mrRidePhase = 1; m_fields->m_mrRideTimer = 0.0f;
+                for (auto* obj : CCArrayExt<GameObject*>(m_objects)) { if (obj && obj->getPositionX() >= 1705.0f && obj->getPositionX() <= 1795.0f && obj->getPositionY() >= 990.0f && obj->getPositionY() <= 1230.0f) { obj->m_isDisabled = true; obj->runAction(CCFadeOut::create(0.45f)); } }
+                for (int i = 0; i < 4; i++) { if (auto* p = GameObject::createWithKey(8)) { p->setPosition({ 1695.0f + i * 30.0f, 1135.0f }); p->m_objectType = GameObjectType::Solid; p->calculateOrientedBox(); this->addObject(p); this->addToSection(p); if (m_objectLayer && p->getParent() != m_objectLayer) m_objectLayer->addChild(p, 4); m_fields->m_mrPlat[i] = p; } }
+            }
+            if (m_fields->m_mrRidePhase == 1) {
+                m_fields->m_mrRideTimer += dt; float t = std::min(m_fields->m_mrRideTimer / 1.35f, 1.0f); float bx = 1695.0f + t * 165.0f;
+                for (int i = 0; i < 4; i++) if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setPosition({ bx + i * 30.0f, 1135.0f });
+                m_player1->setPosition({ bx + 45.0f, 1152.0f }); m_gameState.m_cameraPosition = CCPoint{ bx - 90.0f, 990.0f };
+                if (t >= 1.0f) { m_fields->m_mrRidePhase = 2; m_fields->m_mrRideTimer = 0.0f; }
+            } else if (m_fields->m_mrRidePhase == 2) {
+                m_fields->m_mrRideTimer += dt; float t = std::min(m_fields->m_mrRideTimer / 1.25f, 1.0f); float cy = 1135.0f - t * 140.0f;
+                for (int i = 0; i < 4; i++) if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setPosition({ 1860.0f, cy - i * 30.0f });
+                m_player1->setPosition({ 1860.0f, cy + 17.0f }); m_gameState.m_cameraPosition = CCPoint{ 1860.0f, 960.0f };
+                if (t >= 1.0f) { m_fields->m_mrRidePhase = 3; for (int i = 0; i < 4; i++) if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setVisible(false); }
+            } else if (m_fields->m_mrRidePhase == 3 && px >= 1770.0f && py >= 950.0f && py <= 1350.0f) {
+                float sx = 0.0f, sy = 0.0f;
+                if (m_fields->m_btnState == 0 && std::abs(px - 2145.0f) < 18.0f && py <= 1012.0f) { m_fields->m_btnState = 1; m_fields->m_btnSinkTimer = 0.0f; if (m_fields->m_floorBtn) m_fields->m_floorBtn->setColor({ 60, 255, 90 }); if (m_fields->m_btnGlow) m_fields->m_btnGlow->setColor({ 60, 255, 90 }); if (m_fields->m_btnParticles) { m_fields->m_btnParticles->setStartColor({ 0.2f, 1.0f, 0.35f, 1.0f }); m_fields->m_btnParticles->setEndColor({ 0.0f, 0.9f, 0.2f, 0.0f }); } }
+                if (m_fields->m_btnState == 1) { m_fields->m_btnSinkTimer += dt; float st = std::min(m_fields->m_btnSinkTimer / 1.4f, 1.0f); float by = 977.0f - st * 18.0f; if (m_fields->m_floorBtn) m_fields->m_floorBtn->setPositionY(by); if (m_fields->m_btnGlow) m_fields->m_btnGlow->setPositionY(by + 13.0f); if (m_fields->m_btnParticles) m_fields->m_btnParticles->setPositionY(by + 16.0f); sx = std::sin(m_fields->m_btnSinkTimer * 55.0f) * 3.5f; sy = std::cos(m_fields->m_btnSinkTimer * 48.0f) * 3.5f; if (st >= 1.0f) { m_fields->m_btnState = 2; if (m_fields->m_floorBtn) m_fields->m_floorBtn->setVisible(false); if (m_fields->m_btnGlow) m_fields->m_btnGlow->setVisible(false); if (m_fields->m_btnParticles) m_fields->m_btnParticles->stopSystem(); if (m_fields->m_thornReaction == 0) m_fields->m_thornReaction = 1; } }
+                m_gameState.m_cameraPosition = CCPoint{ 1860.0f + sx, 960.0f + sy };
+                if (m_fields->m_btnCooldown > 0.0f) m_fields->m_btnCooldown -= dt;
+                if (m_fields->m_skillCooldown > 0.0f) m_fields->m_skillCooldown -= dt;
+                if ((!m_player1->m_isOnGround) && m_fields->m_btnCooldown <= 0.0f && py >= 995.0f && py <= 1055.0f) {
+                    if (std::abs(px - 2040.0f) < 22.0f) { m_fields->m_btnCooldown = 0.45f; m_fields->m_thornReaction = (m_fields->m_thornReaction + 1) % 3; if (isMonitorSyncActive()) Mod::get()->setSavedValue("mr_thorn_reaction", m_fields->m_thornReaction); }
+                    else if (std::abs(px - 2145.0f) < 22.0f) { m_fields->m_btnCooldown = 0.45f; m_fields->m_thornHp = (m_fields->m_thornHp == 100) ? 50 : (m_fields->m_thornHp == 50 ? 1 : 100); if (isMonitorSyncActive()) Mod::get()->setSavedValue("mr_thorn_hp", m_fields->m_thornHp); }
+                    else if (std::abs(px - 2250.0f) < 22.0f) { m_fields->m_btnCooldown = 0.45f; m_fields->m_thornSkill = (m_fields->m_thornSkill + 1) % 3; if (isMonitorSyncActive()) Mod::get()->setSavedValue("mr_thorn_skill", m_fields->m_thornSkill); }
                 }
-                if ((!m_player1->m_isOnGround) && m_fields->m_skillCooldown <= 0.0f) {
-                    m_fields->m_skillCooldown = 0.35f;
-                    m_fields->m_thornObj->setColor({ 255, 70, 90 });
-                    if (auto* proj = GameObject::createWithKey(467)) {
-                        proj->setPosition({ tx, ty - 30.0f });
-                        proj->setScale(0.75f);
-                        this->addObject(proj);
-                        if (m_objectLayer && proj->getParent() != m_objectLayer) m_objectLayer->addChild(proj, 3);
-                    }
-                } else if (!(!m_player1->m_isOnGround)) {
-                    m_fields->m_thornObj->setColor({ 180, 80, 220 });
+                if (m_fields->m_thornObj && m_fields->m_btnState == 2) {
+                    float tx = std::clamp(2145.0f + (px - 2145.0f) * 0.65f, 2010.0f, 2280.0f); float ty = (!m_player1->m_isOnGround) ? 1215.0f : 1175.0f; m_fields->m_thornObj->setPosition({ tx, ty });
+                    if (m_fields->m_thornHpLbl) { const char* st = m_fields->m_thornReaction == 2 ? "ENRAGED!" : (m_fields->m_thornReaction == 1 ? "AWAKE" : "Zzz"); const char* sk = m_fields->m_thornSkill == 2 ? "LASER" : (m_fields->m_thornSkill == 1 ? "SPIKES" : "FIREBALL"); m_fields->m_thornHpLbl->setString(fmt::format("THORN HP: {}/100 [{}] | {}", m_fields->m_thornHp, st, sk).c_str()); m_fields->m_thornHpLbl->setColor(m_fields->m_thornReaction == 2 ? ccColor3B{ 255, 90, 90 } : (m_fields->m_thornReaction == 1 ? ccColor3B{ 140, 255, 170 } : ccColor3B{ 220, 150, 255 })); }
+                    if ((!m_player1->m_isOnGround) && m_fields->m_skillCooldown <= 0.0f) { m_fields->m_skillCooldown = 0.35f; m_fields->m_thornObj->setColor({ 255, 70, 90 }); if (auto* proj = GameObject::createWithKey(467)) { proj->setPosition({ tx, ty - 30.0f }); proj->setScale(0.75f); this->addObject(proj); if (m_objectLayer && proj->getParent() != m_objectLayer) m_objectLayer->addChild(proj, 3); } }
+                    else if (m_player1->m_isOnGround) m_fields->m_thornObj->setColor({ 180, 80, 220 });
                 }
             }
         }
         if (!isEarlyBombActive()) return;
-        if (py < 1700.0f || px < 1200.0f || px > 1750.0f) m_fields->m_bridgeTimer = 0.0f;
-        else m_fields->m_bridgeTimer += dt;
-
-        bool landedOnBridge = m_player1->m_isOnGround && m_fields->m_bridgeTimer > 0.15f; if (!m_fields->m_bombTriggered && landedOnBridge) { m_fields->m_bombTriggered = true; int pg[] = { 96, 97, 98, 99, 100, 101, 144, 145, 146, 147, 282, 1000 }; for (int g : pg) { this->toggleGroup(g, true); this->spawnGroup(g, false, 0.0, {}, -1, -1); if (m_effectManager) { m_effectManager->toggleGroup(g, true); m_effectManager->spawnGroup(g, 0.0, false, {}, -1, -1); } } for (auto* obj : CCArrayExt<GameObject*>(m_objects)) { if (!obj) continue; if (obj->m_objectID == 2065 && std::abs(obj->getPositionY() - 1855.0f) < 20.0f) { obj->setVisible(true); obj->triggerObject(this, 0, nullptr); } bool in139 = false; if (obj->m_groups) { for (int i = 0; i < obj->m_groupCount; i++) { if ((*obj->m_groups)[i] == 139) in139 = true; } } if (auto* eff = typeinfo_cast<EffectGameObject*>(obj)) { if ((obj->m_objectID == 1006 && eff->m_targetGroupID == 1000) || (in139 && (obj->m_objectID == 3602 || obj->m_objectID == 1006 || obj->m_objectID == 901 || obj->m_objectID == 1268 || obj->m_objectID == 1585))) { eff->triggerObject(this, 0, nullptr); eff->m_isDisabled = true; eff->m_isActivated = true; } } } } } };
+        if (py < 1700.0f || px < 1200.0f || px > 1750.0f) m_fields->m_bridgeTimer = 0.0f; else m_fields->m_bridgeTimer += dt;
+        if (!m_fields->m_bombTriggered && m_player1->m_isOnGround && m_fields->m_bridgeTimer > 0.15f) {
+            m_fields->m_bombTriggered = true; int pg[] = { 96, 97, 98, 99, 100, 101, 144, 145, 146, 147, 282, 1000 };
+            for (int g : pg) { this->toggleGroup(g, true); this->spawnGroup(g, 0.0, false, {}, -1, -1); if (m_effectManager) { m_effectManager->toggleGroup(g, true); m_effectManager->spawnGroup(g, 0.0, false, {}, -1, -1); } }
+            for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
+                if (!obj) continue;
+                if (obj->m_objectID == 2065 && std::abs(obj->getPositionY() - 1855.0f) < 20.0f) { obj->setVisible(true); obj->triggerObject(this, 0, nullptr); }
+                bool in139 = false; if (obj->m_groups) for (int i = 0; i < obj->m_groupCount; i++) if ((*obj->m_groups)[i] == 139) in139 = true;
+                if (auto* eff = typeinfo_cast<EffectGameObject*>(obj)) if ((obj->m_objectID == 1006 && eff->m_targetGroupID == 1000) || (in139 && (obj->m_objectID == 3602 || obj->m_objectID == 1006 || obj->m_objectID == 901 || obj->m_objectID == 1268 || obj->m_objectID == 1585))) { eff->triggerObject(this, 0, nullptr); eff->m_isDisabled = true; eff->m_isActivated = true; }
+            }
+        }
+    }
+};
