@@ -221,7 +221,7 @@ protected:
         );
         m_toggleBtn = CCMenuItemSpriteExtra::create(btnSpr, this, menu_selector(SecretDetailPopup::onToggleClick));
         m_toggleBtn->setPosition({ win.width * 0.5f - 132.0f, win.height * 0.5f - 72.0f });
-        m_buttonMenu->addChild(m_toggleBtn); if (m_secretId == 2) { if (m_showingChangelog) { m_bodyLabel->setString("Play as The Cursed Thorn Changelog\n\nv1.0.0\n• Added playable Cursed Thorn mode in The Secret Hollow.\n• Added live sync with Monitor Room Gear Settings.\n• Added boss projectiles, HP bar & Rage states."); } else { m_bodyLabel->setString("Become The Cursed Thorn in The Secret Hollow!\nFly freely across the boss arena, unleash\ndark fireballs & lasers, and inherit your\nMonitor Room HP, Rage & Skill settings!\n\nCreated by Janis25."); } return; } if (m_secretId == 1 || m_secretId == 2) { auto gearSpr = CCSprite::createWithSpriteFrameName("GJ_optionsBtn02_001.png"); gearSpr->setScale(0.65f); auto gearBtn = CCMenuItemSpriteExtra::create(gearSpr, this, menu_selector(SecretDetailPopup::onOpenMrSettings)); gearBtn->setPosition({ win.width * 0.5f - 135.0f, win.height * 0.5f - 36.0f }); m_buttonMenu->addChild(gearBtn); }
+        m_buttonMenu->addChild(m_toggleBtn); if (m_secretId == 2) { if (m_showingChangelog) { m_bodyLabel->setString("Play as The Cursed Thorn Changelog\n\nv1.0.0\n• Added playable Cursed Thorn mode in The Secret Hollow.\n• Added live sync with Monitor Room Gear Settings.\n• Added boss projectiles, HP bar & Rage states."); } else { m_bodyLabel->setString("Become The Cursed Thorn in The Secret Hollow!\nFly freely across the boss arena, unleash\ndark fireballs & lasers, and inherit your\nMonitor Room HP, Rage & Skill settings!\n\nCreated by Janis25."); } return; } if (m_secretId == 1 || m_secretId == 2) { auto gearSpr = CCSprite::createWithSpriteFrameName("GJ_optionsBtn02_001.png"); gearSpr->setScale(0.65f); auto gearBtn = CCMenuItemSpriteExtra::create(gearSpr, this, menu_selector(SecretDetailPopup::onOpenMrSettings)); gearBtn->setPosition({ win.width * 0.5f - 118.0f, win.height * 0.5f - 42.0f }); m_buttonMenu->addChild(gearBtn); }
     }
 
     void onOpenMrSettings(CCObject*) { if (m_secretId == 2) { togglePlayThorn2P(); FLAlertLayer::create("Play as The Cursed Thorn Mode", isPlayThorn2P() ? "Mode switched to:\n2-PLAYER VERSUS (P1 Thorn vs P2 Hero)!" : "Mode switched to:\nSINGLEPLAYER (Thorn vs AI Hero Bot)!", "OK")->show(); } else { MonitorRoomSettingsPopup::create()->show(); } } void onToggleClick(CCObject*) {
@@ -273,7 +273,7 @@ protected:
 
         float contentH = 290.0f;
         scroll->m_contentLayer->setContentSize({ 386.0f, contentH });
-        m_scrollMenu = CCMenu::create();
+        m_scrollMenu = CCMenu::create(); m_scrollMenu->setTouchEnabled(true);
         m_scrollMenu->setPosition({ 0.0f, 0.0f });
         scroll->m_contentLayer->addChild(m_scrollMenu, 10);
 
@@ -433,7 +433,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
     }
     void setupHasCompleted() { PlayLayer::setupHasCompleted(); ensureCellarHUD(); }
     void resetLevel() {
-        PlayLayer::resetLevel();
+        PlayLayer::resetLevel(); if (m_player1) { m_player1->setVisible(true); m_player1->toggleFlyMode(false, false); }
         m_fields->m_bombTriggered = false; m_fields->m_hollowThornInit = false; m_fields->m_hollowThornObj = nullptr; m_fields->m_hollowHpLbl = nullptr; m_fields->m_hollowShotCd = 0.0f; m_fields->m_monitorRoomBuilt = false; m_fields->m_mrRidePhase = 0; m_fields->m_mrRideTimer = 0.0f;
         for (int i = 0; i < 4; i++) m_fields->m_mrPlat[i] = nullptr;
         m_fields->m_thornObj = nullptr; m_fields->m_floorBtn = nullptr; m_fields->m_btnGlow = nullptr; m_fields->m_btnParticles = nullptr;
