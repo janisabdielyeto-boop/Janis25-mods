@@ -518,7 +518,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                 int cnt = 0;
                 for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
                     if (!obj) continue;
-                    if (obj->getPositionX() > 2500.0f && (obj->m_objectID == 3903 || obj->m_objectID == 3904 || obj->m_objectID == 3905 || obj->m_objectID == 3906 || obj->m_objectID == 3907 || (obj->getPositionX() > 4200.0f && obj->getPositionY() > 200.0f && obj->getPositionY() < 900.0f && obj->m_objectType == GameObjectType::Decoration))) {
+                    if (obj->m_objectID >= 3900 && obj->m_objectID <= 3915) {
                         obj->setVisible(true);
                         obj->setOpacity(255);
                         m_fields->m_realThornParts.push_back(obj);
