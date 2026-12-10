@@ -420,8 +420,8 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             }
         }
     }
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects, bool isPlatformer) {
-        if (!PlayLayer::init(level, useReplay, dontCreateObjects, isPlatformer)) return false;
+    bool init(GJGameLevel* level, bool useReplay) {
+        if (!PlayLayer::init(level, useReplay)) return false;
         if (level) {
             std::string nm = level->m_levelName;
             if (level->m_levelID == 5004 || nm.find("Hollow") != std::string::npos || nm.find("Secret") != std::string::npos) {
