@@ -397,7 +397,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         GameObject* m_thornObj = nullptr; GameObject* m_floorBtn = nullptr; CCLayerColor* m_btnGlow = nullptr;
         CCParticleSystemQuad* m_btnParticles = nullptr; int m_btnState = 0; float m_btnSinkTimer = 0.0f;
         CCLabelBMFont* m_thornHpLbl = nullptr; float m_skillCooldown = 0.0f; float m_btnCooldown = 0.0f;
-        int m_thornReaction = 0; int m_thornHp = 100; int m_thornSkill = 0; float m_bridgeTimer = 0.0f; float m_redBombTimer = 0.0f; bool m_redBombSpawned = false; bool m_redBombBoom = false; GameObject* m_redBombObj = nullptr;
+        int m_thornReaction = 0; int m_thornHp = 100; int m_thornSkill = 0; float m_bridgeTimer = 0.0f; int m_ebPhase = 0; float m_redBombTimer = 0.0f; GameObject* m_blueBombObj = nullptr; CCLayerColor* m_blueGlow = nullptr; GameObject* m_redBombObj = nullptr;
         CCLabelBMFont* m_coordLbl = nullptr;
     };
     void ensureCellarHUD() {
@@ -427,7 +427,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         m_fields->m_thornReaction = Mod::get()->getSavedValue<int>("mr_thorn_reaction", 0);
         m_fields->m_thornHp = Mod::get()->getSavedValue<int>("mr_thorn_hp", 100);
         m_fields->m_thornSkill = Mod::get()->getSavedValue<int>("mr_thorn_skill", 0);
-        m_fields->m_bridgeTimer = 0.0f; m_fields->m_redBombTimer = 0.0f; m_fields->m_redBombSpawned = false; m_fields->m_redBombBoom = false; m_fields->m_redBombObj = nullptr;
+        m_fields->m_bridgeTimer = 0.0f; m_fields->m_ebPhase = 0; m_fields->m_redBombTimer = 0.0f; m_fields->m_blueBombObj = nullptr; m_fields->m_blueGlow = nullptr; m_fields->m_redBombObj = nullptr;
     }    void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
         if (!m_fields->m_active) ensureCellarHUD();
@@ -500,22 +500,64 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                 }
             }
         }
-        if (m_fields->m_bombTriggered) {
+                if (!isEarlyBombActive()) return;
+        if (py < 1700.0f || px < 1200.0f || px > 1750.0f) m_fields->m_bridgeTimer = 0.0f;
+        else m_fields->m_bridgeTimer += dt;
+
+        if (m_fields->m_ebPhase == 0 && m_player1->m_isOnGround && m_fields->m_bridgeTimer > 0.12f) {
+            m_fields->m_ebPhase = 1;
+            FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
+            if (auto* bb = GameObject::createWithKey(2065)) {
+                bb->setPosition({ 1310.0f, 1828.0f });
+                bb->setScale(1.15f);
+                bb->setColor({ 40, 170, 255 });
+                bb->setOpacity(255);
+                this->addObject(bb);
+                if (m_objectLayer && bb->getParent() != m_objectLayer) m_objectLayer->addChild(bb, 20);
+                m_fields->m_blueBombObj = bb;
+            }
+            if (m_objectLayer) {
+                auto glow = CCLayerColor::create({ 40, 180, 255, 150 }, 44.0f, 44.0f);
+                glow->setPosition({ 1288.0f, 1806.0f });
+                m_objectLayer->addChild(glow, 19);
+                m_fields->m_blueGlow = glow;
+            }
+        } else if (m_fields->m_ebPhase == 1) {
+            if (std::abs(px - 1310.0f) < 32.0f && py < 1880.0f) m_fields->m_ebPhase = 2;
+        } else if (m_fields->m_ebPhase == 2) {
+            if (m_fields->m_blueBombObj) m_fields->m_blueBombObj->setPosition({ px + 14.0f, py + 4.0f });
+            if (m_fields->m_blueGlow) m_fields->m_blueGlow->setPosition({ px - 8.0f, py - 18.0f });
+            if (px >= 1495.0f) {
+                m_fields->m_ebPhase = 3;
+                m_fields->m_redBombTimer = 0.0f;
+                if (m_fields->m_blueBombObj) m_fields->m_blueBombObj->setVisible(false);
+                if (m_fields->m_blueGlow) m_fields->m_blueGlow->setVisible(false);
+                FMODAudioEngine::sharedEngine()->stopAllEffects();
+                FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
+                int pg[] = { 96, 97, 98, 99, 100, 101, 144, 145, 146, 147, 282, 1000 };
+                for (int g : pg) { this->toggleGroup(g, true); this->spawnGroup(g, 0.0, false, {}, -1, -1); if (m_effectManager) { m_effectManager->toggleGroup(g, true); m_effectManager->spawnGroup(g, 0.0, false, {}, -1, -1); } }
+                for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
+                    if (obj && obj->m_objectID == 2065 && std::abs(obj->getPositionY() - 1855.0f) < 25.0f) { obj->setVisible(true); obj->setOpacity(255); obj->triggerObject(this, 0, nullptr); }
+                }
+            }
+        } else if (m_fields->m_ebPhase == 3) {
             m_fields->m_redBombTimer += dt;
-            if (!m_fields->m_redBombSpawned && m_fields->m_redBombTimer >= 3.6f) {
-                m_fields->m_redBombSpawned = true;
+            if (!m_fields->m_redBombObj && m_fields->m_redBombTimer >= 1.8f) {
+                FMODAudioEngine::sharedEngine()->stopAllEffects();
                 if (auto* rb = GameObject::createWithKey(2065)) {
                     rb->setPosition({ 1625.0f, 1835.0f });
-                    rb->setScale(2.6f);
-                    rb->setColor({ 235, 30, 30 });
+                    rb->setScale(2.7f);
+                    rb->setColor({ 235, 25, 25 });
+                    rb->setOpacity(255);
                     this->addObject(rb);
-                    if (m_objectLayer && rb->getParent() != m_objectLayer) m_objectLayer->addChild(rb, 20);
+                    if (m_objectLayer && rb->getParent() != m_objectLayer) m_objectLayer->addChild(rb, 22);
                     m_fields->m_redBombObj = rb;
                 }
             }
-            if (m_fields->m_redBombSpawned && !m_fields->m_redBombBoom && m_fields->m_redBombTimer >= 5.3f) {
-                m_fields->m_redBombBoom = true;
-                if (m_fields->m_redBombObj) m_fields->m_redBombObj->setVisible(false);
+            if (m_fields->m_redBombObj && m_fields->m_redBombTimer >= 3.5f) {
+                m_fields->m_ebPhase = 4;
+                m_fields->m_redBombObj->setVisible(false);
+                FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
                 auto win = CCDirector::sharedDirector()->getWinSize();
                 auto flash = CCLayerColor::create({ 255, 225, 40, 255 }, win.width, win.height);
                 flash->setZOrder(998);
@@ -528,18 +570,6 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                     this->addChild(pts);
                     pts->runAction(CCSequence::create(CCDelayTime::create(1.1f), CCRemoveSelf::create(), nullptr));
                 }
-            }
-        }
-        if (!isEarlyBombActive()) return;
-        if (py < 1700.0f || px < 1200.0f || px > 1750.0f) m_fields->m_bridgeTimer = 0.0f; m_fields->m_redBombTimer = 0.0f; m_fields->m_redBombSpawned = false; m_fields->m_redBombBoom = false; m_fields->m_redBombObj = nullptr; else m_fields->m_bridgeTimer += dt;
-        if (!m_fields->m_bombTriggered && m_player1->m_isOnGround && m_fields->m_bridgeTimer > 0.15f) {
-            m_fields->m_bombTriggered = true; int pg[] = { 96, 97, 98, 99, 100, 101, 144, 145, 146, 147, 282, 1000 };
-            for (int g : pg) { this->toggleGroup(g, true); this->spawnGroup(g, 0.0, false, {}, -1, -1); if (m_effectManager) { m_effectManager->toggleGroup(g, true); m_effectManager->spawnGroup(g, 0.0, false, {}, -1, -1); } }
-            for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
-                if (!obj) continue;
-                if (obj->m_objectID == 2065 && std::abs(obj->getPositionY() - 1855.0f) < 20.0f) { obj->setVisible(true); obj->triggerObject(this, 0, nullptr); }
-                bool in139 = false; if (obj->m_groups) for (int i = 0; i < obj->m_groupCount; i++) if ((*obj->m_groups)[i] == 139) in139 = true;
-                if (auto* eff = typeinfo_cast<EffectGameObject*>(obj)) if ((obj->m_objectID == 1006 && eff->m_targetGroupID == 1000) || (in139 && (obj->m_objectID == 3602 || obj->m_objectID == 1006 || obj->m_objectID == 901 || obj->m_objectID == 1268 || obj->m_objectID == 1585))) { eff->triggerObject(this, 0, nullptr); eff->m_isDisabled = true; eff->m_isActivated = true; }
             }
         }
     }
