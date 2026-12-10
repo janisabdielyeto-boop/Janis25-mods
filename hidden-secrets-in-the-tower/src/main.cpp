@@ -406,7 +406,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
     void ensureCellarHUD() {
         if (!m_level) return;
         std::string name = m_level->m_levelName;
-                        bool isMainPlat = m_level->isPlatformer();
+                        bool isMainPlat = true;
         bool isOtherTower = (m_level->m_levelID == 5001 || m_level->m_levelID == 5002 || m_level->m_levelID == 5003 || name.find("Tower") != std::string::npos || name.find("Sewer") != std::string::npos || name.find("Cellar") != std::string::npos);
         if ((isMainPlat && !isOtherTower) || m_level->m_levelID >= 5004 || name.find("Hollow") != std::string::npos) {
             m_fields->m_isHollow = true;
