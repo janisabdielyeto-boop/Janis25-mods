@@ -395,7 +395,7 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
 
 class $modify(EarlyBombCellarHook, PlayLayer) {
     struct Fields {
-        bool m_active = false; bool m_isHollow = false; bool m_hollowThornInit = false; GameObject* m_hollowThornObj = nullptr; CCLabelBMFont* m_hollowHpLbl = nullptr; float m_hollowShotCd = 0.0f; bool m_bombTriggered = false; bool m_monitorRoomBuilt = false;
+        bool m_active = false; bool m_isHollow = false; bool m_hollowThornInit = false; GameObject* m_hollowThornObj = nullptr; CCLabelBMFont* m_hollowHpLbl = nullptr; float m_hollowShotCd = 0.0f; int m_hollowCurHp = 100; GameObject* m_heroBotObj = nullptr; float m_heroBotTime = 0.0f; bool m_bombTriggered = false; bool m_monitorRoomBuilt = false;
         int m_mrRidePhase = 0; float m_mrRideTimer = 0.0f; GameObject* m_mrPlat[4] = { nullptr, nullptr, nullptr, nullptr };
         GameObject* m_thornObj = nullptr; GameObject* m_floorBtn = nullptr; CCLayerColor* m_btnGlow = nullptr;
         CCParticleSystemQuad* m_btnParticles = nullptr; int m_btnState = 0; float m_btnSinkTimer = 0.0f;
@@ -531,7 +531,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                 auto win = CCDirector::sharedDirector()->getWinSize();
                 const char* st = react == 2 ? "ENRAGED!" : (react == 1 ? "AWAKE" : "Zzz");
                 const char* skName = sk == 2 ? "LASER" : (sk == 1 ? "SPIKES" : "FIREBALL");
-                m_fields->m_hollowHpLbl = CCLabelBMFont::create(fmt::format("THORN HP: {}/{} [{}] | {} ({})", m_fields->m_hollowCurHp, maxHp, st, skName, isPlayThorn2P() ? "2P VERSUS" : "VS AI").c_str(), "goldFont.fnt");
+                m_fields->m_hollowHpLbl = CCLabelBMFont::create(fmt::format("THORN HP: {}/{} [{}] | {} ({})", m_fields->m_hollowCurHp, maxHp, st, skName, (isPlayThorn2P() ? "2P VERSUS" : "VS AI")).c_str(), "goldFont.fnt");
                 m_fields->m_hollowHpLbl->setScale(0.36f);
                 m_fields->m_hollowHpLbl->setPosition({ win.width * 0.5f, win.height - 20.0f });
                 this->addChild(m_fields->m_hollowHpLbl, 999);
