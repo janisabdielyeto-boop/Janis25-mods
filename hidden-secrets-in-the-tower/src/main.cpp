@@ -261,6 +261,7 @@ protected:
         clip->addChild(m_listContent);
 
         m_scrollMenu = CCMenu::create();
+        m_scrollMenu->setTouchEnabled(true);
         m_scrollMenu->setPosition({ 0.0f, 0.0f });
         m_listContent->addChild(m_scrollMenu, 10);
 
@@ -316,9 +317,9 @@ protected:
         m_buttonMenu->setPosition({ 0.0f, 0.0f });
         m_mainLayer->addChild(m_buttonMenu, 15);
         auto closeSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png");
-        closeSpr->setScale(0.75f);
+        closeSpr->setScale(0.82f);
         auto closeBtn = CCMenuItemSpriteExtra::create(closeSpr, this, menu_selector(TowerSecretsListPopup::onClose));
-        closeBtn->setPosition({ win.width * 0.5f - 186.0f, win.height * 0.5f + 112.0f });
+        closeBtn->setPosition({ win.width * 0.5f - 204.0f, win.height * 0.5f + 124.0f });
         m_buttonMenu->addChild(closeBtn);
 
         refreshCheckbox();
@@ -328,7 +329,8 @@ protected:
     bool scrollWheel(float y, float x) override {
         if (!m_listContent) return false;
         float ny = std::clamp(m_listContent->getPositionY() + y * 0.65f, m_baseY + m_minY, m_baseY + m_maxY);
-        m_listContent->setPositionY(ny); return true;
+        m_listContent->setPositionY(ny);
+        return true;
     }
 
     void refreshCheckbox() {
