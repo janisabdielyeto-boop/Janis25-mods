@@ -475,14 +475,23 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                 for (auto* obj : CCArrayExt<GameObject*>(m_objects)) { if (obj && obj->getPositionX() >= 1705.0f && obj->getPositionX() <= 1795.0f && obj->getPositionY() >= 990.0f && obj->getPositionY() <= 1230.0f) { obj->m_isDisabled = true; obj->runAction(CCFadeOut::create(0.45f)); } }
                 for (int i = 0; i < 4; i++) { if (auto* p = GameObject::createWithKey(8)) { p->setPosition({ 1695.0f + i * 30.0f, 1135.0f }); p->m_objectType = GameObjectType::Solid; p->calculateOrientedBox(); this->addObject(p); this->addToSection(p); if (m_objectLayer && p->getParent() != m_objectLayer) m_objectLayer->addChild(p, 4); m_fields->m_mrPlat[i] = p; } }
             }
-            if (m_fields->m_mrRidePhase == 1) {
-                m_fields->m_mrRideTimer += dt; float t = std::min(m_fields->m_mrRideTimer / 1.35f, 1.0f); float bx = 1695.0f + t * 165.0f;
-                for (int i = 0; i < 4; i++) if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setPosition({ bx + i * 30.0f, 1135.0f });
-                m_player1->m_yVelocity = 0.0; m_player1->setPosition({ bx + 45.0f, 1154.0f }); m_gameState.m_cameraPosition = CCPoint{ bx - 90.0f, 990.0f };
-                if (t >= 1.0f) { m_fields->m_mrRidePhase = 2; m_fields->m_mrRideTimer = 0.0f; }
-            } else if (m_fields->m_mrRidePhase == 2) {
-                m_fields->m_mrRideTimer += dt; float t = std::min(m_fields->m_mrRideTimer / 1.25f, 1.0f); float cy = 1135.0f - t * 140.0f;
-                for (int i = 0; i < 4; i++) if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setPosition({ 1860.0f, cy - i * 30.0f });
+                    if (m_fields->m_mrRidePhase == 1) {
+            m_fields->m_mrRideTimer += dt;
+            float t = std::min(m_fields->m_mrRideTimer / 1.15f, 1.0f);
+            float bx = 1695.0f + t * 190.0f;
+            for (int i = 0; i < 4; ++i) { if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setPosition({ bx + i * 30.0f, 1135.0f }); }
+            CCPoint ridePos = CCPoint{ bx + 45.0f, 1154.0f };
+            m_player1->m_yVelocity = 0.0; m_player1->setPosition(ridePos); m_player1->m_position = ridePos;
+            if (t >= 1.0f) { m_fields->m_mrRidePhase = 2; m_fields->m_mrRideTimer = 0.0f; if (m_gameState.m_cameraPosition.x < 1860.0f) m_gameState.m_cameraPosition = CCPoint{ 1860.0f, 990.0f }; }
+        } else if (m_fields->m_mrRidePhase == 2) {
+            m_fields->m_mrRideTimer += dt;
+            float t = std::min(m_fields->m_mrRideTimer / 1.35f, 1.0f);
+            float cy = 1135.0f - t * 145.0f;
+            for (int i = 0; i < 4; ++i) { if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setPosition({ 1885.0f + i * 30.0f, cy }); }
+            CCPoint ridePos = CCPoint{ 1930.0f, cy + 19.0f };
+            m_player1->m_yVelocity = 0.0; m_player1->setPosition(ridePos); m_player1->m_position = ridePos;
+            if (t >= 1.0f) { m_fields->m_mrRidePhase = 3; for (int i = 0; i < 4; ++i) { if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setVisible(false); } }
+        });
                 m_player1->m_yVelocity = 0.0; m_player1->setPosition({ 1860.0f, cy + 19.0f }); m_gameState.m_cameraPosition = CCPoint{ 1860.0f, 960.0f };
                 if (t >= 1.0f) { m_fields->m_mrRidePhase = 3; for (int i = 0; i < 4; i++) if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setVisible(false); }
             } else if (m_fields->m_mrRidePhase == 3 && px >= 1770.0f && py >= 950.0f && py <= 1350.0f) {
