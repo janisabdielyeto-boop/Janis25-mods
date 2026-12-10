@@ -14,10 +14,13 @@ static void togglePlayThorn2P() { Mod::get()->setSavedValue("secret_play_thorn_2
 static bool isPlayThornActive() { return Mod::get()->getSavedValue<bool>("secret_play_cursed_thorn", false); }
 static void togglePlayThorn() { Mod::get()->setSavedValue("secret_play_cursed_thorn", !isPlayThornActive()); }
 static CCSprite* makePlayThornSprite(float w) {
-    auto s = CCSprite::create(Mod::get()->expandSpriteName("play_cursed_thorn_icon.png").c_str());
-    if (!s) s = CCSprite::create(Mod::get()->expandSpriteName("monitor_room_icon.png").c_str());
-    if (!s) s = CCSprite::createWithSpriteFrameName("GJ_demonIcon_001.png");
-    if (s && s->getContentSize().width > 0.0f) { s->setScaleX(w / s->getContentSize().width); s->setScaleY((w * 0.58f) / s->getContentSize().height); }
+    auto s = CCSprite::createWithSpriteFrameName("GJ_demonIcon_001.png");
+    if (!s) s = CCSprite::createWithSpriteFrameName("GJ_infoIcon_001.png");
+    if (s) {
+        s->setColor({ 190, 70, 255 });
+        float sc = (w * 0.62f) / std::max(s->getContentSize().height, 1.0f);
+        s->setScale(sc);
+    }
     return s;
 }
 static bool isMonitorRoomActive() { return Mod::get()->getSavedValue<bool>("secret_monitor_room", true); } static void toggleMonitorRoom() { Mod::get()->setSavedValue("secret_monitor_room", !isMonitorRoomActive()); } static CCSprite* makeMonitorRoomSprite(float w) { auto s = CCSprite::create(Mod::get()->expandSpriteName("monitor_room_icon.png").c_str()); if (!s) s = CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png"); if (s && s->getContentSize().width > 0.0f) s->setScaleX(w / s->getContentSize().width); s->setScaleY((w * 0.58f) / s->getContentSize().height); return s; } static void toggleEarlyBomb() {
@@ -416,6 +419,19 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                 this->addChild(m_fields->m_coordLbl);
             }
         }
+    }
+    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+        if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+        if (level) {
+            std::string nm = level->m_levelName;
+            if (level->m_levelID == 5004 || nm.find("Hollow") != std::string::npos || nm.find("Secret") != std::string::npos) {
+                m_fields->m_isHollow = true;
+            }
+            if (level->m_levelID == 5003 || nm.find("Cellar") != std::string::npos) {
+                m_fields->m_active = true;
+            }
+        }
+        return true;
     }
     void setupHasCompleted() { PlayLayer::setupHasCompleted(); ensureCellarHUD(); }
     void resetLevel() {
