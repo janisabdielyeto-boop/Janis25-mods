@@ -491,9 +491,6 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             CCPoint ridePos = CCPoint{ 1930.0f, cy + 19.0f };
             m_player1->m_yVelocity = 0.0; m_player1->setPosition(ridePos); m_player1->m_position = ridePos;
             if (t >= 1.0f) { m_fields->m_mrRidePhase = 3; for (int i = 0; i < 4; ++i) { if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setVisible(false); } }
-        });
-                m_player1->m_yVelocity = 0.0; m_player1->setPosition({ 1860.0f, cy + 19.0f }); m_gameState.m_cameraPosition = CCPoint{ 1860.0f, 960.0f };
-                if (t >= 1.0f) { m_fields->m_mrRidePhase = 3; for (int i = 0; i < 4; i++) if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setVisible(false); }
             } else if (m_fields->m_mrRidePhase == 3 && px >= 1770.0f && py >= 950.0f && py <= 1350.0f) {
                 float sx = 0.0f, sy = 0.0f;
                 if (m_fields->m_btnState == 0 && std::abs(px - 2145.0f) < 18.0f && py <= 1012.0f) { m_fields->m_btnState = 1; m_fields->m_btnSinkTimer = 0.0f; if (m_fields->m_floorBtn) m_fields->m_floorBtn->setColor({ 60, 255, 90 }); if (m_fields->m_btnGlow) m_fields->m_btnGlow->setColor({ 60, 255, 90 }); if (m_fields->m_btnParticles) { m_fields->m_btnParticles->setStartColor({ 0.2f, 1.0f, 0.35f, 1.0f }); m_fields->m_btnParticles->setEndColor({ 0.0f, 0.9f, 0.2f, 0.0f }); } }
