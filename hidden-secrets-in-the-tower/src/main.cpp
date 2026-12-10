@@ -160,53 +160,23 @@ protected:
         return true;
     }
 
-    void refreshTabs() {
-        auto win = CCDirector::sharedDirector()->getWinSize();
-        if (m_descTabBtn) { m_descTabBtn->removeFromParent(); m_descTabBtn = nullptr; }
-        if (m_logTabBtn) { m_logTabBtn->removeFromParent(); m_logTabBtn = nullptr; }
-
-        auto descSpr = ButtonSprite::create("DESCRIPTION", 86, true, "bigFont.fnt", m_showingChangelog ? "GJ_button_04.png" : "GJ_button_01.png", 22.0f, 0.34f);
-        m_descTabBtn = CCMenuItemSpriteExtra::create(descSpr, this, menu_selector(SecretDetailPopup::onShowDesc));
-        m_descTabBtn->setPosition({ win.width * 0.5f + 16.0f, win.height * 0.5f + 98.0f });
-        m_buttonMenu->addChild(m_descTabBtn);
-
-        auto logSpr = ButtonSprite::create("CHANGELOG", 82, true, "bigFont.fnt", m_showingChangelog ? "GJ_button_01.png" : "GJ_button_04.png", 22.0f, 0.34f);
-        m_logTabBtn = CCMenuItemSpriteExtra::create(logSpr, this, menu_selector(SecretDetailPopup::onShowLog));
-        m_logTabBtn->setPosition({ win.width * 0.5f + 128.0f, win.height * 0.5f + 98.0f });
-        m_buttonMenu->addChild(m_logTabBtn);
-
-        if (!m_showingChangelog) {
-            m_bodyLabel->setString(
-                "Early Bomb (v1.0.0)\n"
-                "Why wait for the end of the speech\n"
-                "when you can blow everything up?\n\n"
-                "What it does:\n"
-                "Usually the blue bomb drops after\n"
-                "'Another time!'. Here it drops early\n"
-                "when the Bot talks! Throw it at him\n"
-                "to blow him up—enraged with orange\n"
-                "eyes, the skeleton throws a giant\n"
-                "red bomb that blasts you in Robot\n"
-                "mode straight into the cyan spikes!\n\n"
-                "How to find it:\n"
-                "Rush to the final bridge in The Cellar,\n"
-                "grab the early blue bomb, and boom!"
-            );
+        void refreshTabs() {
+        m_descBtn->setNormalImage(ButtonSprite::create("DESCRIPTION", 92, true, "bigFont.fnt", m_showingChangelog ? "GJ_button_04.png" : "GJ_button_01.png", 24.0f, 0.36f));
+        m_logBtn->setNormalImage(ButtonSprite::create("CHANGELOG", 92, true, "bigFont.fnt", m_showingChangelog ? "GJ_button_01.png" : "GJ_button_04.png", 24.0f, 0.36f));
+        if (m_secretId == 2) {
+            m_bodyLabel->setString(m_showingChangelog
+                ? "Play as The Cursed Thorn Changelog\n\nv1.0.0\n• Play as The Cursed Thorn in The Secret Hollow.\n• Live sync with Monitor Room Gear Settings.\n• Fireball, Spikes & Laser attacks vs AI / 2P."
+                : "Become The Cursed Thorn in The Secret Hollow!\nFly freely across the boss arena, unleash\ndark fireballs & lasers, and inherit your\nMonitor Room HP, Rage & Skill settings!\n\nCreated by Janis25.");
+        } else if (m_secretId == 1) {
+            m_bodyLabel->setString(m_showingChangelog
+                ? "Monitor Room Changelog\n\nv1.0.0\n• Dissolving right wall past the 4 brown platforms.\n• Giant purple Cursed Thorn monitor room.\n• Yellow-to-green floor button with screen shake.\n• Live Cursed Thorn HP, Rage & Skill controls."
+                : "Enter the secret Monitor Room in The Cellar\nby riding the 4 brown platforms through\nthe dissolving right wall! Press the glowing\nyellow button to wake up The Cursed Thorn\nand control its skills, HP & reactions.\n\nCreated by Janis25.");
         } else {
-            m_bodyLabel->setString(
-                "v1.0.0 - First Release\n"
-                "- Added Early Bomb in The Cellar!\n"
-                "- Drops the blue bomb right when\n"
-                "  the Bot starts his big speech.\n"
-                "- Custom red bomb & angry\n"
-                "  skeleton icon included!"
-            );
+            m_bodyLabel->setString(m_showingChangelog
+                ? "Early Bomb Changelog\n\nv1.0.0\n• Drops the blue bomb early on the bridge.\n• Triggers the bridge explosion right away.\n• Custom red bomb & angry skeleton icon."
+                : "Trigger the blue bomb explosion early on\nthe wooden bridge in The Cellar without\nwaiting for the Robot's long speech!\n\nCreated by Janis25.");
         }
     }
-
-    void onShowDesc(CCObject*) { m_showingChangelog = false; refreshTabs(); }
-    void onShowLog(CCObject*) { m_showingChangelog = true; refreshTabs(); }
-
     void refreshToggleUI() {
         bool active = (m_secretId == 2 ? isPlayThornActive() : (m_secretId == 1 ? isMonitorRoomActive() : isEarlyBombActive()));
         m_statusLabel->setString(active ? "STATUS: ACTIVE" : "STATUS: DISABLED");
@@ -332,7 +302,7 @@ protected:
         addFloorHeader("The Secret Hollow", cy);
         makeCard(cy - 26.0f, makePlayThornSprite(54.0f), "Play as The Cursed Thorn", "v1.0.0", menu_selector(TowerSecretsListPopup::onViewPlayThorn));
 
-        scroll->scrollToTop();
+        scroll->scrollToTop(); scroll->setPosition({ win.width * 0.5f - 193.0f, win.height * 0.5f - 109.0f }); scroll->m_contentLayer->setPosition({ 0.0f, 198.0f - contentH });
 
         m_buttonMenu = CCMenu::create();
         m_buttonMenu->setPosition({ 0.0f, 0.0f });
@@ -340,7 +310,7 @@ protected:
         auto closeSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png");
         closeSpr->setScale(0.75f);
         auto closeBtn = CCMenuItemSpriteExtra::create(closeSpr, this, menu_selector(TowerSecretsListPopup::onClose));
-        closeBtn->setPosition({ win.width * 0.5f - 194.0f, win.height * 0.5f + 120.0f });
+        closeBtn->setPosition({ win.width * 0.5f - 186.0f, win.height * 0.5f + 112.0f });
         m_buttonMenu->addChild(closeBtn);
 
         refreshCheckbox();
@@ -487,12 +457,12 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             if (m_fields->m_mrRidePhase == 1) {
                 m_fields->m_mrRideTimer += dt; float t = std::min(m_fields->m_mrRideTimer / 1.35f, 1.0f); float bx = 1695.0f + t * 165.0f;
                 for (int i = 0; i < 4; i++) if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setPosition({ bx + i * 30.0f, 1135.0f });
-                m_player1->setPosition({ bx + 45.0f, 1152.0f }); m_gameState.m_cameraPosition = CCPoint{ bx - 90.0f, 990.0f };
+                m_player1->m_yVelocity = 0.0; m_player1->setPosition({ bx + 45.0f, 1154.0f }); m_gameState.m_cameraPosition = CCPoint{ bx - 90.0f, 990.0f };
                 if (t >= 1.0f) { m_fields->m_mrRidePhase = 2; m_fields->m_mrRideTimer = 0.0f; }
             } else if (m_fields->m_mrRidePhase == 2) {
                 m_fields->m_mrRideTimer += dt; float t = std::min(m_fields->m_mrRideTimer / 1.25f, 1.0f); float cy = 1135.0f - t * 140.0f;
                 for (int i = 0; i < 4; i++) if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setPosition({ 1860.0f, cy - i * 30.0f });
-                m_player1->setPosition({ 1860.0f, cy + 17.0f }); m_gameState.m_cameraPosition = CCPoint{ 1860.0f, 960.0f };
+                m_player1->m_yVelocity = 0.0; m_player1->setPosition({ 1860.0f, cy + 19.0f }); m_gameState.m_cameraPosition = CCPoint{ 1860.0f, 960.0f };
                 if (t >= 1.0f) { m_fields->m_mrRidePhase = 3; for (int i = 0; i < 4; i++) if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setVisible(false); }
             } else if (m_fields->m_mrRidePhase == 3 && px >= 1770.0f && py >= 950.0f && py <= 1350.0f) {
                 float sx = 0.0f, sy = 0.0f;
