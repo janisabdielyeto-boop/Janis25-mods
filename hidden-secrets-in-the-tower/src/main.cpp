@@ -420,19 +420,6 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             }
         }
     }
-    bool init(GJGameLevel* level, bool useReplay) {
-        if (!PlayLayer::init(level, useReplay)) return false;
-        if (level) {
-            std::string nm = level->m_levelName;
-            if (level->m_levelID == 5004 || nm.find("Hollow") != std::string::npos || nm.find("Secret") != std::string::npos) {
-                m_fields->m_isHollow = true;
-            }
-            if (level->m_levelID == 5003 || nm.find("Cellar") != std::string::npos) {
-                m_fields->m_active = true;
-            }
-        }
-        return true;
-    }
     void setupHasCompleted() { PlayLayer::setupHasCompleted(); ensureCellarHUD(); }
     void resetLevel() {
         PlayLayer::resetLevel(); if (m_player1) { m_player1->setVisible(true); m_player1->toggleFlyMode(false, false); }
@@ -447,7 +434,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
     }    void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
         if (!m_fields->m_active) ensureCellarHUD();
-        if (!m_fields->m_active || !m_player1) return;
+        if ((!m_fields->m_active && !m_fields->m_isHollow) || !m_player1) return;
         float px = m_player1->getPositionX(); float py = m_player1->getPositionY();
         if (m_fields->m_coordLbl) m_fields->m_coordLbl->setString(fmt::format("X: {} | Y: {}", (int)px, (int)py).c_str());
         if (isMonitorRoomActive() && !m_fields->m_monitorRoomBuilt && px >= 1250.0f && py >= 900.0f && py <= 1250.0f) {
