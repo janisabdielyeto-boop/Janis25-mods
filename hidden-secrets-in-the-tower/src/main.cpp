@@ -221,7 +221,7 @@ protected:
     float m_cellarCy = 0.0f;
     float m_baseX = 0.0f;
     float m_baseY = 0.0f;
-    float m_baseX = 0.0f; float m_baseY = 0.0f; float m_minY = -92.0f;
+    float m_minY = -92.0f;
     float m_maxY = 0.0f;
 
     bool init() {
