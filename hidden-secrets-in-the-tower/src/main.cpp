@@ -395,7 +395,7 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
 
 class $modify(EarlyBombCellarHook, PlayLayer) {
     struct Fields {
-        bool m_active = false; bool m_isHollow = false; bool m_hollowThornInit = false; GameObject* m_hollowThornObj = nullptr; CCLabelBMFont* m_hollowHpLbl = nullptr; float m_hollowShotCd = 0.0f; int m_hollowCurHp = 100; GameObject* m_heroBotObj = nullptr; float m_heroBotTime = 0.0f; bool m_bombTriggered = false; bool m_monitorRoomBuilt = false;
+        bool m_active = false; bool m_isHollow = false; bool m_hollowThornInit = false; CCNode* m_hollowThornObj = nullptr; CCLabelBMFont* m_hollowHpLbl = nullptr; float m_hollowShotCd = 0.0f; int m_hollowCurHp = 100; CCNode* m_heroBotObj = nullptr; float m_heroBotTime = 0.0f; bool m_bombTriggered = false; bool m_monitorRoomBuilt = false;
         int m_mrRidePhase = 0; float m_mrRideTimer = 0.0f; GameObject* m_mrPlat[4] = { nullptr, nullptr, nullptr, nullptr };
         GameObject* m_thornObj = nullptr; GameObject* m_floorBtn = nullptr; CCLayerColor* m_btnGlow = nullptr;
         CCParticleSystemQuad* m_btnParticles = nullptr; int m_btnState = 0; float m_btnSinkTimer = 0.0f;
@@ -505,7 +505,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                 }
             }
         }
-                if (m_fields->m_isHollow && isPlayThornActive() && m_player1) {
+                        if (m_fields->m_isHollow && isPlayThornActive() && m_player1) {
             int react = isMonitorSyncActive() ? Mod::get()->getSavedValue<int>("mr_thorn_reaction", 1) : 1;
             int maxHp = isMonitorSyncActive() ? Mod::get()->getSavedValue<int>("mr_thorn_hp", 100) : 100;
             int sk = isMonitorSyncActive() ? Mod::get()->getSavedValue<int>("mr_thorn_skill", 0) : 0;
@@ -514,19 +514,23 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                 m_fields->m_hollowCurHp = maxHp;
                 m_player1->setVisible(false);
                 m_player1->toggleFlyMode(true, true);
-                if (auto* g = GameObject::createWithKey(3903)) {
-                    g->setScale(1.45f);
-                    g->setColor(react == 2 ? ccColor3B{ 255, 70, 90 } : ccColor3B{ 190, 90, 235 });
-                    this->addObject(g);
-                    if (m_objectLayer && g->getParent() != m_objectLayer) m_objectLayer->addChild(g, 15);
-                    m_fields->m_hollowThornObj = g;
-                }
-                if (auto* hb = GameObject::createWithKey(2065)) {
-                    hb->setScale(0.95f);
-                    hb->setColor({ 80, 220, 255 });
-                    this->addObject(hb);
-                    if (m_objectLayer && hb->getParent() != m_objectLayer) m_objectLayer->addChild(hb, 15);
-                    m_fields->m_heroBotObj = hb;
+                if (m_objectLayer) {
+                    auto thorn = CCSprite::create("cursed_thorn_icon.png");
+                    if (!thorn) thorn = CCSprite::createWithSpriteFrameName("GJ_demonIcon_001.png");
+                    if (thorn) {
+                        thorn->setScale(thorn->getContentSize().width > 60.0f ? 0.55f : 1.75f);
+                        thorn->setColor(react == 2 ? ccColor3B{ 255, 95, 115 } : ccColor3B{ 225, 145, 255 });
+                        m_objectLayer->addChild(thorn, 50);
+                        m_fields->m_hollowThornObj = thorn;
+                    }
+                    auto hb = CCSprite::createWithSpriteFrameName("GJ_icon_001.png");
+                    if (!hb) hb = CCSprite::createWithSpriteFrameName("GJ_demonIcon_001.png");
+                    if (hb) {
+                        hb->setScale(1.05f);
+                        hb->setColor({ 70, 225, 255 });
+                        m_objectLayer->addChild(hb, 50);
+                        m_fields->m_heroBotObj = hb;
+                    }
                 }
                 auto win = CCDirector::sharedDirector()->getWinSize();
                 const char* st = react == 2 ? "ENRAGED!" : (react == 1 ? "AWAKE" : "Zzz");
@@ -542,21 +546,23 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             m_fields->m_heroBotTime += dt;
             if (isPlayThorn2P() && m_player2) { if (m_fields->m_heroBotObj) m_fields->m_heroBotObj->setPosition(m_player2->getPosition()); }
             else if (m_fields->m_heroBotObj) {
-                float hx = pPos.x + 175.0f + std::sin(m_fields->m_heroBotTime * 2.4f) * 65.0f;
-                float hy = pPos.y - 35.0f + std::abs(std::sin(m_fields->m_heroBotTime * 4.5f)) * 55.0f;
+                float hx = pPos.x + 165.0f + std::sin(m_fields->m_heroBotTime * 2.4f) * 55.0f;
+                float hy = pPos.y - 25.0f + std::abs(std::sin(m_fields->m_heroBotTime * 4.5f)) * 50.0f;
                 m_fields->m_heroBotObj->setPosition({ hx, hy });
             }
             if (m_fields->m_hollowShotCd > 0.0f) m_fields->m_hollowShotCd -= dt;
-            if ((!m_player1->m_isOnGround) && m_fields->m_hollowShotCd <= 0.0f) {
-                m_fields->m_hollowShotCd = (react == 2) ? 0.18f : 0.30f;
-                int projId = (sk == 2) ? 211 : (sk == 1 ? 8 : 467);
-                if (auto* proj = GameObject::createWithKey(projId)) {
-                    proj->setPosition(pPos + CCPoint{ 52.0f, 0.0f });
-                    if (sk == 2) { proj->setScaleX(3.2f); proj->setScaleY(0.35f); proj->setColor({ 255, 60, 120 }); }
-                    else if (sk == 1) { proj->setScale(0.95f); proj->setColor({ 190, 90, 255 }); }
-                    else { proj->setScale(0.90f); }
-                    this->addObject(proj);
-                    if (m_objectLayer && proj->getParent() != m_objectLayer) m_objectLayer->addChild(proj, 14);
+            if ((!m_player1->m_isOnGround) && m_fields->m_hollowShotCd <= 0.0f && m_objectLayer) {
+                m_fields->m_hollowShotCd = (react == 2) ? 0.22f : 0.34f;
+                const char* frame = (sk == 2) ? "streak_05_001.png" : (sk == 1 ? "spike_01_001.png" : "fireball_01_001.png");
+                auto proj = CCSprite::createWithSpriteFrameName(frame);
+                if (!proj) proj = CCSprite::createWithSpriteFrameName("GJ_bigMoon_001.png");
+                if (proj) {
+                    proj->setPosition(pPos + CCPoint{ 34.0f, 0.0f });
+                    if (sk == 2) { proj->setScaleX(3.5f); proj->setScaleY(0.45f); proj->setColor({ 255, 50, 120 }); }
+                    else if (sk == 1) { proj->setScale(0.85f); proj->setRotation(90.0f); proj->setColor({ 195, 85, 255 }); }
+                    else { proj->setScale(0.55f); proj->setColor({ 255, 120, 40 }); }
+                    m_objectLayer->addChild(proj, 48);
+                    proj->runAction(CCSequence::create(CCMoveBy::create(0.75f, { 420.0f, 0.0f }), CCRemoveSelf::create(), nullptr));
                 }
             }
             return;
