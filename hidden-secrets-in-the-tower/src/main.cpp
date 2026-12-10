@@ -1,4 +1,4 @@
-﻿#include <Geode/ui/ScrollLayer.hpp>
+#include <Geode/ui/ScrollLayer.hpp>
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/LevelAreaInnerLayer.hpp>
@@ -213,14 +213,18 @@ public:
 };
 class TowerSecretsListPopup : public FLAlertLayer {
 protected:
+    CCLayer* m_listContent = nullptr;
     CCMenu* m_scrollMenu = nullptr;
     CCMenuItemSpriteExtra* m_checkBtn = nullptr;
     CCMenuItemSpriteExtra* m_mrCheckBtn = nullptr;
     CCMenuItemSpriteExtra* m_ptCheckBtn = nullptr;
     float m_cellarCy = 0.0f;
+    float m_minY = -92.0f;
+    float m_maxY = 0.0f;
 
     bool init() {
         if (!FLAlertLayer::init(150)) return false;
+        this->setMouseEnabled(true);
         auto win = CCDirector::sharedDirector()->getWinSize();
         auto bg = cocos2d::extension::CCScale9Sprite::create("GJ_square01.png");
         bg->setContentSize({ 420.0f, 260.0f });
@@ -239,30 +243,33 @@ protected:
         listFrame->setPosition({ win.width * 0.5f, win.height * 0.5f - 10.0f });
         m_mainLayer->addChild(listFrame);
 
-        auto scroll = geode::ScrollLayer::create({ 386.0f, 198.0f });
-        scroll->setPosition({ win.width * 0.5f - 193.0f, win.height * 0.5f - 109.0f });
-        m_mainLayer->addChild(scroll, 5);
+        auto stencil = CCLayerColor::create({ 255, 255, 255, 255 }, 386.0f, 198.0f);
+        auto clip = CCClippingNode::create(stencil);
+        clip->setContentSize({ 386.0f, 198.0f });
+        clip->setPosition({ win.width * 0.5f - 193.0f, win.height * 0.5f - 109.0f });
+        m_mainLayer->addChild(clip, 5);
 
         float contentH = 290.0f;
-        scroll->m_contentLayer->setContentSize({ 386.0f, contentH });
-        m_scrollMenu = CCMenu::create(); m_scrollMenu->setTouchEnabled(true);
+        m_minY = 198.0f - contentH;
+        m_maxY = 0.0f;
+        m_listContent = CCLayer::create();
+        m_listContent->setContentSize({ 386.0f, contentH });
+        m_listContent->setPosition({ 0.0f, m_minY });
+        clip->addChild(m_listContent);
+
+        m_scrollMenu = CCMenu::create();
         m_scrollMenu->setPosition({ 0.0f, 0.0f });
-        scroll->m_contentLayer->addChild(m_scrollMenu, 10);
+        m_listContent->addChild(m_scrollMenu, 10);
 
         auto addFloorHeader = [&](const char* name, float y) {
             auto hdr = CCLabelBMFont::create(name, "goldFont.fnt");
-            hdr->setAnchorPoint({ 0.0f, 0.5f });
-            hdr->setScale(0.46f);
-            hdr->setPosition({ 12.0f, y });
-            scroll->m_contentLayer->addChild(hdr);
+            hdr->setAnchorPoint({ 0.0f, 0.5f }); hdr->setScale(0.46f); hdr->setPosition({ 12.0f, y });
+            m_listContent->addChild(hdr);
         };
         auto addEmptyFloorNote = [&](float y) {
             auto note = CCLabelBMFont::create("Nothing yet...", "bigFont.fnt");
-            note->setAnchorPoint({ 0.0f, 0.5f });
-            note->setScale(0.30f);
-            note->setColor({ 185, 185, 200 });
-            note->setPosition({ 16.0f, y });
-            scroll->m_contentLayer->addChild(note);
+            note->setAnchorPoint({ 0.0f, 0.5f }); note->setScale(0.30f); note->setColor({ 185, 185, 200 }); note->setPosition({ 16.0f, y });
+            m_listContent->addChild(note);
         };
 
         float cy = contentH - 16.0f;
@@ -279,18 +286,16 @@ protected:
 
         auto makeCard = [&](float cardY, CCSprite* icon, const char* sName, const char* sVer, SEL_MenuHandler viewSel) {
             auto card = cocos2d::extension::CCScale9Sprite::create("square02b_001.png");
-            card->setContentSize({ 370.0f, 44.0f });
-            card->setColor({ 20, 20, 30 });
-            card->setOpacity(210);
+            card->setContentSize({ 370.0f, 44.0f }); card->setColor({ 20, 20, 30 }); card->setOpacity(210);
             card->setPosition({ 193.0f, cardY });
-            scroll->m_contentLayer->addChild(card);
-            if (icon) { icon->setPosition({ 47.0f, cardY }); scroll->m_contentLayer->addChild(icon); }
+            m_listContent->addChild(card);
+            if (icon) { icon->setPosition({ 47.0f, cardY }); m_listContent->addChild(icon); }
             auto nm = CCLabelBMFont::create(sName, "bigFont.fnt");
             nm->setAnchorPoint({ 0.0f, 0.5f }); nm->setScale(0.36f); nm->setPosition({ 79.0f, cardY + 7.0f });
-            scroll->m_contentLayer->addChild(nm);
+            m_listContent->addChild(nm);
             auto vr = CCLabelBMFont::create(sVer, "bigFont.fnt");
             vr->setAnchorPoint({ 0.0f, 0.5f }); vr->setScale(0.30f); vr->setColor({ 110, 215, 255 }); vr->setPosition({ 79.0f, cardY - 9.0f });
-            scroll->m_contentLayer->addChild(vr);
+            m_listContent->addChild(vr);
             auto vSpr = ButtonSprite::create("VIEW", 46, true, "bigFont.fnt", "GJ_button_04.png", 22.0f, 0.40f);
             auto vBtn = CCMenuItemSpriteExtra::create(vSpr, this, viewSel);
             vBtn->setPosition({ 331.0f, cardY });
@@ -304,8 +309,6 @@ protected:
         addFloorHeader("The Secret Hollow", cy);
         makeCard(cy - 26.0f, makePlayThornSprite(54.0f), "Play as The Cursed Thorn", "v1.0.0", menu_selector(TowerSecretsListPopup::onViewPlayThorn));
 
-        scroll->scrollToTop(); scroll->setPosition({ win.width * 0.5f - 193.0f, win.height * 0.5f - 109.0f }); scroll->m_contentLayer->setPosition({ 0.0f, 198.0f - contentH });
-
         m_buttonMenu = CCMenu::create();
         m_buttonMenu->setPosition({ 0.0f, 0.0f });
         m_mainLayer->addChild(m_buttonMenu, 15);
@@ -317,6 +320,12 @@ protected:
 
         refreshCheckbox();
         return true;
+    }
+
+    bool scrollWheel(float y, float x) override {
+        if (!m_listContent) return false;
+        float ny = std::clamp(m_listContent->getPositionY() + y * 0.65f, m_minY, m_maxY);
+        m_listContent->setPositionY(ny); return true;
     }
 
     void refreshCheckbox() {
