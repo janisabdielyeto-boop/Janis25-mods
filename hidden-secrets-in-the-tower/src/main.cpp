@@ -425,7 +425,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
     void setupHasCompleted() { PlayLayer::setupHasCompleted(); ensureCellarHUD(); }
     void resetLevel() {
         PlayLayer::resetLevel(); if (m_player1) { m_player1->setVisible(true); m_player1->toggleFlyMode(false, false); }
-        m_fields->m_bombTriggered = false; m_fields->m_hollowThornInit = false; m_fields->m_hollowThornObj = nullptr; m_fields->m_hollowHpLbl = nullptr; m_fields->m_hollowShotCd = 0.0f; m_fields->m_monitorRoomBuilt = false; m_fields->m_mrRidePhase = 0; m_fields->m_mrRideTimer = 0.0f;
+        m_fields->m_bombTriggered = false; m_fields->m_hollowThornInit = false; m_fields->m_realThornParts.clear(); m_fields->m_realThornOffsets.clear(); m_fields->m_hollowHpLbl = nullptr; m_fields->m_hollowShotCd = 0.0f; m_fields->m_monitorRoomBuilt = false; m_fields->m_mrRidePhase = 0; m_fields->m_mrRideTimer = 0.0f;
         for (int i = 0; i < 4; i++) m_fields->m_mrPlat[i] = nullptr;
         m_fields->m_thornObj = nullptr; m_fields->m_floorBtn = nullptr; m_fields->m_btnGlow = nullptr; m_fields->m_btnParticles = nullptr;
         m_fields->m_btnState = 0; m_fields->m_btnSinkTimer = 0.0f; m_fields->m_thornHpLbl = nullptr; m_fields->m_skillCooldown = 0.0f; m_fields->m_btnCooldown = 0.0f;
@@ -528,7 +528,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                     }
                 }
                 if (cnt > 0) {
-                    m_fields->m_realThornCenter = { sumX / cnt, sumY / cnt };
+                    m_fields->m_realThornCenter = CCPoint{ sumX / cnt, sumY / cnt };
                     for (auto* part : m_fields->m_realThornParts) {
                         m_fields->m_realThornOffsets.push_back(part->getPosition() - m_fields->m_realThornCenter);
                     }
