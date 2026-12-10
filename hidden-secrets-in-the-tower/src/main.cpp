@@ -86,7 +86,7 @@ public:
 class SecretDetailPopup : public FLAlertLayer {
 protected:
     CCLabelBMFont* m_statusLabel = nullptr;
-    CCLabelBMFont* m_bodyLabel = nullptr;
+    CCLabelBMFont* m_bodyLabel = nullptr; CCMenuItemSpriteExtra* m_descBtn = nullptr; CCMenuItemSpriteExtra* m_logBtn = nullptr;
     CCMenuItemSpriteExtra* m_toggleBtn = nullptr;
     CCMenuItemSpriteExtra* m_descTabBtn = nullptr;
     CCMenuItemSpriteExtra* m_logTabBtn = nullptr;
