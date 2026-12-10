@@ -505,7 +505,63 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                 }
             }
         }
-                if (!isEarlyBombActive()) return;
+                if (m_fields->m_isHollow && isPlayThornActive() && m_player1) {
+            int react = isMonitorSyncActive() ? Mod::get()->getSavedValue<int>("mr_thorn_reaction", 1) : 1;
+            int maxHp = isMonitorSyncActive() ? Mod::get()->getSavedValue<int>("mr_thorn_hp", 100) : 100;
+            int sk = isMonitorSyncActive() ? Mod::get()->getSavedValue<int>("mr_thorn_skill", 0) : 0;
+            if (!m_fields->m_hollowThornInit) {
+                m_fields->m_hollowThornInit = true;
+                m_fields->m_hollowCurHp = maxHp;
+                m_player1->setVisible(false);
+                m_player1->toggleFlyMode(true, true);
+                if (auto* g = GameObject::createWithKey(3903)) {
+                    g->setScale(1.45f);
+                    g->setColor(react == 2 ? ccColor3B{ 255, 70, 90 } : ccColor3B{ 190, 90, 235 });
+                    this->addObject(g);
+                    if (m_objectLayer && g->getParent() != m_objectLayer) m_objectLayer->addChild(g, 15);
+                    m_fields->m_hollowThornObj = g;
+                }
+                if (auto* hb = GameObject::createWithKey(2065)) {
+                    hb->setScale(0.95f);
+                    hb->setColor({ 80, 220, 255 });
+                    this->addObject(hb);
+                    if (m_objectLayer && hb->getParent() != m_objectLayer) m_objectLayer->addChild(hb, 15);
+                    m_fields->m_heroBotObj = hb;
+                }
+                auto win = CCDirector::sharedDirector()->getWinSize();
+                const char* st = react == 2 ? "ENRAGED!" : (react == 1 ? "AWAKE" : "Zzz");
+                const char* skName = sk == 2 ? "LASER" : (sk == 1 ? "SPIKES" : "FIREBALL");
+                m_fields->m_hollowHpLbl = CCLabelBMFont::create(fmt::format("THORN HP: {}/{} [{}] | {} ({})", m_fields->m_hollowCurHp, maxHp, st, skName, isPlayThorn2P() ? "2P VERSUS" : "VS AI").c_str(), "goldFont.fnt");
+                m_fields->m_hollowHpLbl->setScale(0.36f);
+                m_fields->m_hollowHpLbl->setPosition({ win.width * 0.5f, win.height - 20.0f });
+                this->addChild(m_fields->m_hollowHpLbl, 999);
+            }
+            m_player1->setVisible(false);
+            CCPoint pPos = m_player1->getPosition();
+            if (m_fields->m_hollowThornObj) m_fields->m_hollowThornObj->setPosition(pPos);
+            m_fields->m_heroBotTime += dt;
+            if (isPlayThorn2P() && m_player2) { if (m_fields->m_heroBotObj) m_fields->m_heroBotObj->setPosition(m_player2->getPosition()); }
+            else if (m_fields->m_heroBotObj) {
+                float hx = pPos.x + 175.0f + std::sin(m_fields->m_heroBotTime * 2.4f) * 65.0f;
+                float hy = pPos.y - 35.0f + std::abs(std::sin(m_fields->m_heroBotTime * 4.5f)) * 55.0f;
+                m_fields->m_heroBotObj->setPosition({ hx, hy });
+            }
+            if (m_fields->m_hollowShotCd > 0.0f) m_fields->m_hollowShotCd -= dt;
+            if ((!m_player1->m_isOnGround) && m_fields->m_hollowShotCd <= 0.0f) {
+                m_fields->m_hollowShotCd = (react == 2) ? 0.18f : 0.30f;
+                int projId = (sk == 2) ? 211 : (sk == 1 ? 8 : 467);
+                if (auto* proj = GameObject::createWithKey(projId)) {
+                    proj->setPosition(pPos + CCPoint{ 52.0f, 0.0f });
+                    if (sk == 2) { proj->setScaleX(3.2f); proj->setScaleY(0.35f); proj->setColor({ 255, 60, 120 }); }
+                    else if (sk == 1) { proj->setScale(0.95f); proj->setColor({ 190, 90, 255 }); }
+                    else { proj->setScale(0.90f); }
+                    this->addObject(proj);
+                    if (m_objectLayer && proj->getParent() != m_objectLayer) m_objectLayer->addChild(proj, 14);
+                }
+            }
+            return;
+        }
+        if (!isEarlyBombActive()) return;
         if (py < 1700.0f || px < 1200.0f || px > 1750.0f) m_fields->m_bridgeTimer = 0.0f;
         else m_fields->m_bridgeTimer += dt;
 
