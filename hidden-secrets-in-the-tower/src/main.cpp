@@ -150,7 +150,7 @@ protected:
         m_mainLayer->addChild(m_buttonMenu, 10);
 
         auto closeSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png");
-        closeSpr->setScale(0.75f);
+        closeSpr->setScale(0.85f);
         auto closeBtn = CCMenuItemSpriteExtra::create(closeSpr, this, menu_selector(SecretDetailPopup::onClose));
         closeBtn->setPosition({ win.width * 0.5f - 208.0f, win.height * 0.5f + 120.0f });
         m_buttonMenu->addChild(closeBtn);
@@ -221,7 +221,7 @@ protected:
     float m_cellarCy = 0.0f;
     float m_baseX = 0.0f;
     float m_baseY = 0.0f;
-    float m_minY = -92.0f;
+    float m_baseX = 0.0f; float m_baseY = 0.0f; float m_minY = -92.0f;
     float m_maxY = 0.0f;
 
     bool init() {
@@ -247,7 +247,7 @@ protected:
 
         m_baseX = win.width * 0.5f - 193.0f;
         m_baseY = win.height * 0.5f - 109.0f;
-        auto stencil = CCLayerColor::create({ 255, 255, 255, 255 }, 386.0f, 198.0f);
+        m_baseX = win.width * 0.5f - 193.0f; m_baseY = win.height * 0.5f - 109.0f; auto stencil = CCLayerColor::create({ 255, 255, 255, 255 }, 386.0f, 198.0f); stencil->setPosition({ m_baseX, m_baseY });
         stencil->setPosition({ m_baseX, m_baseY });
         auto clip = CCClippingNode::create(stencil);
         m_mainLayer->addChild(clip, 5);
