@@ -317,9 +317,9 @@ protected:
         m_buttonMenu->setPosition({ 0.0f, 0.0f });
         m_mainLayer->addChild(m_buttonMenu, 15);
         auto closeSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png");
-        closeSpr->setScale(0.82f);
+        closeSpr->setScale(0.85f);
         auto closeBtn = CCMenuItemSpriteExtra::create(closeSpr, this, menu_selector(TowerSecretsListPopup::onClose));
-        closeBtn->setPosition({ win.width * 0.5f - 204.0f, win.height * 0.5f + 124.0f });
+        closeBtn->setPosition({ win.width * 0.5f - 208.0f, win.height * 0.5f + 128.0f });
         m_buttonMenu->addChild(closeBtn);
 
         refreshCheckbox();
