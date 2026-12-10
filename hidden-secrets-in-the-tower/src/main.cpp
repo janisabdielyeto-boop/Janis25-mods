@@ -1,4 +1,4 @@
-#include <Geode/ui/ScrollLayer.hpp>
+ï»¿#include <Geode/ui/ScrollLayer.hpp>
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/LevelAreaInnerLayer.hpp>
@@ -160,20 +160,22 @@ protected:
         return true;
     }
 
-        void refreshTabs() {
-        m_descBtn->setNormalImage(ButtonSprite::create("DESCRIPTION", 92, true, "bigFont.fnt", m_showingChangelog ? "GJ_button_04.png" : "GJ_button_01.png", 24.0f, 0.36f));
-        m_logBtn->setNormalImage(ButtonSprite::create("CHANGELOG", 92, true, "bigFont.fnt", m_showingChangelog ? "GJ_button_01.png" : "GJ_button_04.png", 24.0f, 0.36f));
+            void refreshTabs() {
+        auto descSpr = ButtonSprite::create("DESCRIPTION", 92, true, "bigFont.fnt", m_showingChangelog ? "GJ_button_04.png" : "GJ_button_01.png", 24.0f, 0.36f);
+        auto logSpr = ButtonSprite::create("CHANGELOG", 92, true, "bigFont.fnt", m_showingChangelog ? "GJ_button_01.png" : "GJ_button_04.png", 24.0f, 0.36f);
+        if (m_descBtn) m_descBtn->setNormalImage(descSpr);
+        if (m_logBtn) m_logBtn->setNormalImage(logSpr);
         if (m_secretId == 2) {
             m_bodyLabel->setString(m_showingChangelog
-                ? "Play as The Cursed Thorn Changelog\n\nv1.0.0\n• Play as The Cursed Thorn in The Secret Hollow.\n• Live sync with Monitor Room Gear Settings.\n• Fireball, Spikes & Laser attacks vs AI / 2P."
+                ? "Play as The Cursed Thorn Changelog\n\nv1.0.0\n- Play as The Cursed Thorn in The Secret Hollow.\n- Live sync with Monitor Room Gear Settings.\n- Fireball, Spikes & Laser attacks vs AI / 2P."
                 : "Become The Cursed Thorn in The Secret Hollow!\nFly freely across the boss arena, unleash\ndark fireballs & lasers, and inherit your\nMonitor Room HP, Rage & Skill settings!\n\nCreated by Janis25.");
         } else if (m_secretId == 1) {
             m_bodyLabel->setString(m_showingChangelog
-                ? "Monitor Room Changelog\n\nv1.0.0\n• Dissolving right wall past the 4 brown platforms.\n• Giant purple Cursed Thorn monitor room.\n• Yellow-to-green floor button with screen shake.\n• Live Cursed Thorn HP, Rage & Skill controls."
+                ? "Monitor Room Changelog\n\nv1.0.0\n- Dissolving right wall past the 4 brown platforms.\n- Giant purple Cursed Thorn monitor room.\n- Yellow-to-green floor button with screen shake.\n- Live Cursed Thorn HP, Rage & Skill controls."
                 : "Enter the secret Monitor Room in The Cellar\nby riding the 4 brown platforms through\nthe dissolving right wall! Press the glowing\nyellow button to wake up The Cursed Thorn\nand control its skills, HP & reactions.\n\nCreated by Janis25.");
         } else {
             m_bodyLabel->setString(m_showingChangelog
-                ? "Early Bomb Changelog\n\nv1.0.0\n• Drops the blue bomb early on the bridge.\n• Triggers the bridge explosion right away.\n• Custom red bomb & angry skeleton icon."
+                ? "Early Bomb Changelog\n\nv1.0.0\n- Drops the blue bomb early on the bridge.\n- Triggers the bridge explosion right away.\n- Custom red bomb & angry skeleton icon."
                 : "Trigger the blue bomb explosion early on\nthe wooden bridge in The Cellar without\nwaiting for the Robot's long speech!\n\nCreated by Janis25.");
         }
     }
@@ -191,7 +193,7 @@ protected:
         );
         m_toggleBtn = CCMenuItemSpriteExtra::create(btnSpr, this, menu_selector(SecretDetailPopup::onToggleClick));
         m_toggleBtn->setPosition({ win.width * 0.5f - 132.0f, win.height * 0.5f - 72.0f });
-        m_buttonMenu->addChild(m_toggleBtn); if (m_secretId == 2) { if (m_showingChangelog) { m_bodyLabel->setString("Play as The Cursed Thorn Changelog\n\nv1.0.0\n• Added playable Cursed Thorn mode in The Secret Hollow.\n• Added live sync with Monitor Room Gear Settings.\n• Added boss projectiles, HP bar & Rage states."); } else { m_bodyLabel->setString("Become The Cursed Thorn in The Secret Hollow!\nFly freely across the boss arena, unleash\ndark fireballs & lasers, and inherit your\nMonitor Room HP, Rage & Skill settings!\n\nCreated by Janis25."); } return; } if (m_secretId == 1 || m_secretId == 2) { auto gearSpr = CCSprite::createWithSpriteFrameName("GJ_optionsBtn02_001.png"); gearSpr->setScale(0.65f); auto gearBtn = CCMenuItemSpriteExtra::create(gearSpr, this, menu_selector(SecretDetailPopup::onOpenMrSettings)); gearBtn->setPosition({ win.width * 0.5f - 118.0f, win.height * 0.5f - 42.0f }); m_buttonMenu->addChild(gearBtn); }
+        m_buttonMenu->addChild(m_toggleBtn); if (m_secretId == 2) { if (m_showingChangelog) { m_bodyLabel->setString("Play as The Cursed Thorn Changelog\n\nv1.0.0\n- Added playable Cursed Thorn mode in The Secret Hollow.\n- Added live sync with Monitor Room Gear Settings.\n- Added boss projectiles, HP bar & Rage states."); } else { m_bodyLabel->setString("Become The Cursed Thorn in The Secret Hollow!\nFly freely across the boss arena, unleash\ndark fireballs & lasers, and inherit your\nMonitor Room HP, Rage & Skill settings!\n\nCreated by Janis25."); } return; } if (m_secretId == 1 || m_secretId == 2) { auto gearSpr = CCSprite::createWithSpriteFrameName("GJ_optionsBtn02_001.png"); gearSpr->setScale(0.65f); auto gearBtn = CCMenuItemSpriteExtra::create(gearSpr, this, menu_selector(SecretDetailPopup::onOpenMrSettings)); gearBtn->setPosition({ win.width * 0.5f - 118.0f, win.height * 0.5f - 42.0f }); m_buttonMenu->addChild(gearBtn); }
     }
 
     void onOpenMrSettings(CCObject*) { if (m_secretId == 2) { togglePlayThorn2P(); FLAlertLayer::create("Play as The Cursed Thorn Mode", isPlayThorn2P() ? "Mode switched to:\n2-PLAYER VERSUS (P1 Thorn vs P2 Hero)!" : "Mode switched to:\nSINGLEPLAYER (Thorn vs AI Hero Bot)!", "OK")->show(); } else { MonitorRoomSettingsPopup::create()->show(); } } void onToggleClick(CCObject*) {
