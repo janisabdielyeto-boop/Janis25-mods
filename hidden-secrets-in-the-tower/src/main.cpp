@@ -395,7 +395,7 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
 
 class $modify(EarlyBombCellarHook, PlayLayer) {
     struct Fields {
-        bool m_active = false; bool m_isHollow = false; bool m_hollowThornInit = false; CCNode* m_hollowThornObj = nullptr; CCLabelBMFont* m_hollowHpLbl = nullptr; float m_hollowShotCd = 0.0f; int m_hollowCurHp = 100; CCNode* m_heroBotObj = nullptr; float m_heroBotTime = 0.0f; bool m_bombTriggered = false; bool m_monitorRoomBuilt = false;
+        bool m_active = false; bool m_isHollow = false; bool m_hollowThornInit = false; std::vector<GameObject*> m_realThornParts; std::vector<CCPoint> m_realThornOffsets; CCPoint m_realThornCenter = {0, 0}; CCLabelBMFont* m_hollowHpLbl = nullptr; float m_hollowShotCd = 0.0f; int m_hollowCurHp = 100; CCNode* m_heroBotObj = nullptr; float m_heroBotTime = 0.0f; bool m_bombTriggered = false; bool m_monitorRoomBuilt = false;
         int m_mrRidePhase = 0; float m_mrRideTimer = 0.0f; GameObject* m_mrPlat[4] = { nullptr, nullptr, nullptr, nullptr };
         GameObject* m_thornObj = nullptr; GameObject* m_floorBtn = nullptr; CCLayerColor* m_btnGlow = nullptr;
         CCParticleSystemQuad* m_btnParticles = nullptr; int m_btnState = 0; float m_btnSinkTimer = 0.0f;
@@ -505,65 +505,58 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                 }
             }
         }
-                        if (m_fields->m_isHollow && isPlayThornActive() && m_player1) {
+                                if (m_fields->m_isHollow && isPlayThornActive() && m_player1) {
             int react = isMonitorSyncActive() ? Mod::get()->getSavedValue<int>("mr_thorn_reaction", 1) : 1;
             int maxHp = isMonitorSyncActive() ? Mod::get()->getSavedValue<int>("mr_thorn_hp", 100) : 100;
             int sk = isMonitorSyncActive() ? Mod::get()->getSavedValue<int>("mr_thorn_skill", 0) : 0;
             if (!m_fields->m_hollowThornInit) {
                 m_fields->m_hollowThornInit = true;
                 m_fields->m_hollowCurHp = maxHp;
-                m_player1->setVisible(false);
-                m_player1->toggleFlyMode(true, true);
-                if (m_objectLayer) {
-                    auto thorn = CCSprite::create("cursed_thorn_icon.png");
-                    if (!thorn) thorn = CCSprite::createWithSpriteFrameName("GJ_demonIcon_001.png");
-                    if (thorn) {
-                        thorn->setScale(thorn->getContentSize().width > 60.0f ? 0.55f : 1.75f);
-                        thorn->setColor(react == 2 ? ccColor3B{ 255, 95, 115 } : ccColor3B{ 225, 145, 255 });
-                        m_objectLayer->addChild(thorn, 50);
-                        m_fields->m_hollowThornObj = thorn;
-                    }
-                    auto hb = CCSprite::createWithSpriteFrameName("GJ_icon_001.png");
-                    if (!hb) hb = CCSprite::createWithSpriteFrameName("GJ_demonIcon_001.png");
-                    if (hb) {
-                        hb->setScale(1.05f);
-                        hb->setColor({ 70, 225, 255 });
-                        m_objectLayer->addChild(hb, 50);
-                        m_fields->m_heroBotObj = hb;
+                m_fields->m_realThornParts.clear();
+                m_fields->m_realThornOffsets.clear();
+                float sumX = 0.0f, sumY = 0.0f;
+                int cnt = 0;
+                for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
+                    if (!obj) continue;
+                    if (obj->getPositionX() > 2500.0f && (obj->m_objectID == 3903 || obj->m_objectID == 3904 || obj->m_objectID == 3905 || obj->m_objectID == 3906 || obj->m_objectID == 3907 || (obj->getPositionX() > 4200.0f && obj->getPositionY() > 200.0f && obj->getPositionY() < 900.0f && obj->m_objectType == GameObjectType::Decoration))) {
+                        obj->setVisible(true);
+                        obj->setOpacity(255);
+                        m_fields->m_realThornParts.push_back(obj);
+                        sumX += obj->getPositionX();
+                        sumY += obj->getPositionY();
+                        cnt++;
                     }
                 }
+                if (cnt > 0) {
+                    m_fields->m_realThornCenter = { sumX / cnt, sumY / cnt };
+                    for (auto* part : m_fields->m_realThornParts) {
+                        m_fields->m_realThornOffsets.push_back(part->getPosition() - m_fields->m_realThornCenter);
+                    }
+                    m_player1->setPosition(m_fields->m_realThornCenter);
+                }
+                m_player1->setVisible(false);
+                m_player1->toggleFlyMode(true, true);
                 auto win = CCDirector::sharedDirector()->getWinSize();
                 const char* st = react == 2 ? "ENRAGED!" : (react == 1 ? "AWAKE" : "Zzz");
                 const char* skName = sk == 2 ? "LASER" : (sk == 1 ? "SPIKES" : "FIREBALL");
-                m_fields->m_hollowHpLbl = CCLabelBMFont::create(fmt::format("THORN HP: {}/{} [{}] | {} ({})", m_fields->m_hollowCurHp, maxHp, st, skName, (isPlayThorn2P() ? "2P VERSUS" : "VS AI")).c_str(), "goldFont.fnt");
-                m_fields->m_hollowHpLbl->setScale(0.36f);
+                m_fields->m_hollowHpLbl = CCLabelBMFont::create(fmt::format("TCT BOSS ({} PARTS) | HP: {}/{} [{}] | {}", cnt, m_fields->m_hollowCurHp, maxHp, st, skName).c_str(), "goldFont.fnt");
+                m_fields->m_hollowHpLbl->setScale(0.35f);
                 m_fields->m_hollowHpLbl->setPosition({ win.width * 0.5f, win.height - 20.0f });
                 this->addChild(m_fields->m_hollowHpLbl, 999);
             }
             m_player1->setVisible(false);
             CCPoint pPos = m_player1->getPosition();
-            if (m_fields->m_hollowThornObj) m_fields->m_hollowThornObj->setPosition(pPos);
-            m_fields->m_heroBotTime += dt;
-            if (isPlayThorn2P() && m_player2) { if (m_fields->m_heroBotObj) m_fields->m_heroBotObj->setPosition(m_player2->getPosition()); }
-            else if (m_fields->m_heroBotObj) {
-                float hx = pPos.x + 165.0f + std::sin(m_fields->m_heroBotTime * 2.4f) * 55.0f;
-                float hy = pPos.y - 25.0f + std::abs(std::sin(m_fields->m_heroBotTime * 4.5f)) * 50.0f;
-                m_fields->m_heroBotObj->setPosition({ hx, hy });
+            for (size_t i = 0; i < m_fields->m_realThornParts.size(); ++i) {
+                if (m_fields->m_realThornParts[i]) {
+                    m_fields->m_realThornParts[i]->setPosition(pPos + m_fields->m_realThornOffsets[i]);
+                }
             }
             if (m_fields->m_hollowShotCd > 0.0f) m_fields->m_hollowShotCd -= dt;
-            if ((!m_player1->m_isOnGround) && m_fields->m_hollowShotCd <= 0.0f && m_objectLayer) {
-                m_fields->m_hollowShotCd = (react == 2) ? 0.22f : 0.34f;
-                const char* frame = (sk == 2) ? "streak_05_001.png" : (sk == 1 ? "spike_01_001.png" : "fireball_01_001.png");
-                auto proj = CCSprite::createWithSpriteFrameName(frame);
-                if (!proj) proj = CCSprite::createWithSpriteFrameName("GJ_bigMoon_001.png");
-                if (proj) {
-                    proj->setPosition(pPos + CCPoint{ 34.0f, 0.0f });
-                    if (sk == 2) { proj->setScaleX(3.5f); proj->setScaleY(0.45f); proj->setColor({ 255, 50, 120 }); }
-                    else if (sk == 1) { proj->setScale(0.85f); proj->setRotation(90.0f); proj->setColor({ 195, 85, 255 }); }
-                    else { proj->setScale(0.55f); proj->setColor({ 255, 120, 40 }); }
-                    m_objectLayer->addChild(proj, 48);
-                    proj->runAction(CCSequence::create(CCMoveBy::create(0.75f, { 420.0f, 0.0f }), CCRemoveSelf::create(), nullptr));
-                }
+            if ((!m_player1->m_isOnGround) && m_fields->m_hollowShotCd <= 0.0f) {
+                m_fields->m_hollowShotCd = (react == 2) ? 0.22f : 0.35f;
+                int attackGrp = (sk == 2) ? 105 : (sk == 1 ? 102 : 101);
+                this->spawnGroup(attackGrp, 0.0, false, {}, -1, -1);
+                if (m_effectManager) m_effectManager->spawnGroup(attackGrp, 0.0, false, {}, -1, -1);
             }
             return;
         }
