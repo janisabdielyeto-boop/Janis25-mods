@@ -219,6 +219,8 @@ protected:
     CCMenuItemSpriteExtra* m_mrCheckBtn = nullptr;
     CCMenuItemSpriteExtra* m_ptCheckBtn = nullptr;
     float m_cellarCy = 0.0f;
+    float m_baseX = 0.0f;
+    float m_baseY = 0.0f;
     float m_minY = -92.0f;
     float m_maxY = 0.0f;
 
@@ -243,10 +245,11 @@ protected:
         listFrame->setPosition({ win.width * 0.5f, win.height * 0.5f - 10.0f });
         m_mainLayer->addChild(listFrame);
 
+        m_baseX = win.width * 0.5f - 193.0f;
+        m_baseY = win.height * 0.5f - 109.0f;
         auto stencil = CCLayerColor::create({ 255, 255, 255, 255 }, 386.0f, 198.0f);
+        stencil->setPosition({ m_baseX, m_baseY });
         auto clip = CCClippingNode::create(stencil);
-        clip->setContentSize({ 386.0f, 198.0f });
-        clip->setPosition({ win.width * 0.5f - 193.0f, win.height * 0.5f - 109.0f });
         m_mainLayer->addChild(clip, 5);
 
         float contentH = 290.0f;
@@ -254,7 +257,7 @@ protected:
         m_maxY = 0.0f;
         m_listContent = CCLayer::create();
         m_listContent->setContentSize({ 386.0f, contentH });
-        m_listContent->setPosition({ 0.0f, m_minY });
+        m_listContent->setPosition({ m_baseX, m_baseY + m_minY });
         clip->addChild(m_listContent);
 
         m_scrollMenu = CCMenu::create();
@@ -324,7 +327,7 @@ protected:
 
     bool scrollWheel(float y, float x) override {
         if (!m_listContent) return false;
-        float ny = std::clamp(m_listContent->getPositionY() + y * 0.65f, m_minY, m_maxY);
+        float ny = std::clamp(m_listContent->getPositionY() + y * 0.65f, m_baseY + m_minY, m_baseY + m_maxY);
         m_listContent->setPositionY(ny); return true;
     }
 
