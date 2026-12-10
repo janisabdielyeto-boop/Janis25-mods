@@ -403,7 +403,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
     void ensureCellarHUD() {
         if (!m_level) return;
         std::string name = m_level->m_levelName;
-                if (m_level->m_levelID == 5004 || name.find("Hollow") != std::string::npos) {
+                if (m_level->m_levelID == 5004 || m_level->m_levelIndex == 4 || name.find("Hollow") != std::string::npos) {
             m_fields->m_isHollow = true;
         }
         if (m_level->m_levelID == 5003 || name.find("Cellar") != std::string::npos) {
