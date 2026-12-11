@@ -124,7 +124,7 @@ protected:
         titleLbl->setPosition({ win.width * 0.5f - 132.0f, win.height * 0.5f + 26.0f });
         m_mainLayer->addChild(titleLbl);
 
-        auto verLbl = CCLabelBMFont::create("v1.0.0", "bigFont.fnt");
+        auto verLbl = CCLabelBMFont::create("v1.1.0", "bigFont.fnt");
         verLbl->setColor({ 110, 215, 255 });
         verLbl->setScale(0.32f);
         verLbl->setPosition({ win.width * 0.5f - 132.0f, win.height * 0.5f + 2.0f });
@@ -309,12 +309,12 @@ protected:
             m_scrollMenu->addChild(vBtn);
         };
 
-        makeCard(cy - 26.0f, makeEarlyBombSprite(54.0f), "Early Bomb", "v1.0.0", menu_selector(TowerSecretsListPopup::onViewSecret));
-        makeCard(cy - 74.0f, makeMonitorRoomSprite(54.0f), "Monitor Room", "v1.0.0", menu_selector(TowerSecretsListPopup::onViewMonitorRoom));
+        makeCard(cy - 26.0f, makeEarlyBombSprite(54.0f), "Early Bomb", "v1.1.0", menu_selector(TowerSecretsListPopup::onViewSecret));
+        makeCard(cy - 74.0f, makeMonitorRoomSprite(54.0f), "Monitor Room", "v1.1.0", menu_selector(TowerSecretsListPopup::onViewMonitorRoom));
 
         cy -= 108.0f;
         addFloorHeader("The Secret Hollow", cy);
-        makeCard(cy - 26.0f, makePlayThornSprite(54.0f), "Play as The Cursed Thorn", "v1.0.0", menu_selector(TowerSecretsListPopup::onViewPlayThorn));
+        makeCard(cy - 26.0f, makePlayThornSprite(54.0f), "Play as The Cursed Thorn", "v1.1.0", menu_selector(TowerSecretsListPopup::onViewPlayThorn));
 
         m_buttonMenu = CCMenu::create();
         m_buttonMenu->setPosition({ 0.0f, 0.0f });
