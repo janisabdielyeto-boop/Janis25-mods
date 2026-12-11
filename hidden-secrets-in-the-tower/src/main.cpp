@@ -435,6 +435,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         m_fields->m_bridgeTimer = 0.0f; m_fields->m_ebPhase = 0; m_fields->m_redBombTimer = 0.0f; m_fields->m_blueBombObj = nullptr; m_fields->m_blueGlow = nullptr; m_fields->m_redBombObj = nullptr;
     }    void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
+        if (m_isTestMode || !m_level || m_level->m_levelType == GJLevelType::Editor || m_level->m_accountID != 0) return;
         if (!m_fields->m_active) ensureCellarHUD();
         if ((!m_fields->m_active && !m_fields->m_isHollow) || !m_player1) return;
         float px = m_player1->getPositionX(); float py = m_player1->getPositionY();
