@@ -406,12 +406,12 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
     void ensureCellarHUD() {
         if (!m_level) return;
         std::string name = m_level->m_levelName;
-                        bool isMainPlat = true;
+        bool isMainPlat = (m_level->m_levelType != GJLevelType::Editor && m_level->m_accountID == 0 && m_level->m_levelID >= 5001 && m_level->m_levelID <= 5010);
         bool isOtherTower = (m_level->m_levelID == 5001 || m_level->m_levelID == 5002 || m_level->m_levelID == 5003 || name.find("Tower") != std::string::npos || name.find("Sewer") != std::string::npos || name.find("Cellar") != std::string::npos);
         if ((isMainPlat && !isOtherTower) || m_level->m_levelID >= 5004 || name.find("Hollow") != std::string::npos) {
             m_fields->m_isHollow = true;
         }
-        if (m_level->m_levelID == 5003 || name.find("Cellar") != std::string::npos) {
+        if (m_level->m_levelType != GJLevelType::Editor && m_level->m_accountID == 0 && m_level->m_levelID == 5003) {
             m_fields->m_active = true;
             if (!m_fields->m_coordLbl) {
                 auto win = CCDirector::sharedDirector()->getWinSize();
