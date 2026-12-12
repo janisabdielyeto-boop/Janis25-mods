@@ -1,11 +1,12 @@
 # Hidden Secrets in The Tower (HSITT)
 
-Created by **Janis25** in native **C++23** with **Geode SDK v6.0.0**!
+Created by **Janis25**! Already available in GD, Geode and github. This add HSITT, secrets you never discovered.
 
-## Features
-- **Tower Secrets Button (`?`)**: Adds an interactive round `?` button right inside **The Tower** (`LevelAreaInnerLayer`) next to the locked upper-floor arrow, plus a quick **Tower Secrets** button in the Pause Menu.
-- **Hidden Platformer Events** *(Coming Soon)*:
-  - `#5001` **The Tower**
-  - `#5002` **The Sewers**
-  - `#5003` **The Crystalised Cellar**
-  - `#5004` **The Secret Hollow**
+- **Hidden Secrets in:
+  - **The Tower** 
+  - **The Sewers**
+  - **The Cellar** 
+  - **The Secret Hollow**
+  
+   ENJOY!!! (If you want to help me in the mod, send me a friend request. At least, you must know coding/recreating a video,in your editor, as a level/reproduicing exactly a new object. Choose 1 of the 3, where you are the best 😋)
+  

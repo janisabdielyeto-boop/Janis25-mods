@@ -8,7 +8,7 @@
     },
     "id": "janis25.hidden_secrets_in_the_tower",
     "name": "Hidden Secrets in The Tower",
-    "version": "v1.1.0",
+    "version": "v1.1.0",`r`n`t"logo": "resources/logo.png",
     "developer": "Janis25",
     "description": "Adds hidden secrets, platformer Easter eggs & a built-in Secrets Guide to The Tower levels!",
     "tags": ["gameplay", "enhancement", "offline", "joke"]
