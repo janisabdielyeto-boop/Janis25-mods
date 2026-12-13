@@ -10,7 +10,7 @@
     "name": "Hidden Secrets in The Tower",
     "version": "v1.1.0",
 	"logo": "resources/logo.png",
-    "developer": "Janis25",
+    "developer": "Janis25",`r`n`t"repository": "https://github.com",
     "description": "Adds hidden secrets, platformer Easter eggs & a built-in Secrets Guide to The Tower levels!",
     "tags": ["gameplay", "enhancement", "offline", "joke"]
 , "resources": { "sprites": ["resources/early_bomb_icon.png", "resources/monitor_room_icon.png"] } }

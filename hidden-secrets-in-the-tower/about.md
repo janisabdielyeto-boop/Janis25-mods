@@ -1,12 +1,9 @@
-# Hidden Secrets in The Tower (HSITT)
+# Hidden Secrets in the Tower
 
-Created by **Janis25**! Already available in GD, Geode and github. This add HSITT, secrets you never discovered.
+Adds hidden secrets, platformer Easter eggs, and a built-in **The Tower - Secrets** guide menu directly inside Geometry Dash's Tower levels (*The Tower*, *The Sewers*, *The Cellar*, and *The Secret Hollow*)!
 
-- Hidden Secrets in the First Floor of the Tower
-  - **The Tower** 
-  - **The Sewers**
-  - **The Cellar** 
-  - **The Secret Hollow**
-  
-  ENJOY!!! (If you want to help me in the mod, send me a friend request. At least, you must know coding/recreating a video, in your editor, as a level/reproduicing exactly a specific object. Choose 1 of the 3, where you are the best 😋)
-  
+## Features
+- **The Tower - Secrets Menu:** Scrollable floor-by-floor secret selector with descriptions, changelogs, and instant toggles.
+- **The Tower:** *Monster Cage* chase event & *Defective Robots* mechanical malfunctions.
+- **The Cellar:** *Early Bomb* & the interactive *Monitor Room* elevator and Yellow -> Green button.
+- **The Secret Hollow:** *Play as The Cursed Thorn* with VS AI, 2P Versus, and Monitor Room sync.
