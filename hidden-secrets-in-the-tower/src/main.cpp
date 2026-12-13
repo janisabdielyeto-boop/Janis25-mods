@@ -234,151 +234,98 @@ class TowerSecretsListPopup : public FLAlertLayer {
 protected:
     CCLayer* m_listContent = nullptr;
     CCMenu* m_scrollMenu = nullptr;
-    CCMenuItemSpriteExtra* m_mcCheckBtn = nullptr; CCMenuItemSpriteExtra* m_drCheckBtn = nullptr; float m_towerCy = 0.0f; CCMenuItemSpriteExtra* m_checkBtn = nullptr;
+    CCMenuItemSpriteExtra* m_mcCheckBtn = nullptr;
+    CCMenuItemSpriteExtra* m_drCheckBtn = nullptr;
+    CCMenuItemSpriteExtra* m_checkBtn = nullptr;
     CCMenuItemSpriteExtra* m_mrCheckBtn = nullptr;
     CCMenuItemSpriteExtra* m_ptCheckBtn = nullptr;
+    float m_towerCy = 0.0f;
     float m_cellarCy = 0.0f;
+    float m_hollowCy = 0.0f;
     float m_baseX = 0.0f;
     float m_baseY = 0.0f;
-    float m_minY = -92.0f;
+    float m_minY = -168.0f;
     float m_maxY = 0.0f;
-
     bool init() {
         if (!FLAlertLayer::init(150)) return false;
         this->setMouseEnabled(true);
         auto win = CCDirector::sharedDirector()->getWinSize();
         auto bg = cocos2d::extension::CCScale9Sprite::create("GJ_square01.png");
-        bg->setContentSize({ 420.0f, 260.0f });
-        bg->setPosition({ win.width * 0.5f, win.height * 0.5f });
+        bg->setContentSize({ 420.0f, 260.0f }); bg->setPosition({ win.width * 0.5f, win.height * 0.5f });
         m_mainLayer->addChild(bg);
-
         auto title = CCLabelBMFont::create("The Tower - Secrets", "goldFont.fnt");
-        title->setScale(0.68f);
-        title->setPosition({ win.width * 0.5f, win.height * 0.5f + 112.0f });
+        title->setScale(0.68f); title->setPosition({ win.width * 0.5f, win.height * 0.5f + 112.0f });
         m_mainLayer->addChild(title);
-
         auto listFrame = cocos2d::extension::CCScale9Sprite::create("square02b_001.png");
-        listFrame->setContentSize({ 390.0f, 202.0f });
-        listFrame->setColor({ 125, 68, 34 });
-        listFrame->setOpacity(175);
+        listFrame->setContentSize({ 390.0f, 202.0f }); listFrame->setColor({ 125, 68, 34 }); listFrame->setOpacity(175);
         listFrame->setPosition({ win.width * 0.5f, win.height * 0.5f - 10.0f });
         m_mainLayer->addChild(listFrame);
-
-        m_baseX = win.width * 0.5f - 193.0f;
-        m_baseY = win.height * 0.5f - 109.0f;
-        m_baseX = win.width * 0.5f - 193.0f; m_baseY = win.height * 0.5f - 109.0f; auto stencil = CCLayerColor::create({ 255, 255, 255, 255 }, 386.0f, 198.0f); stencil->setPosition({ m_baseX, m_baseY });
+        m_baseX = win.width * 0.5f - 193.0f; m_baseY = win.height * 0.5f - 109.0f;
+        auto stencil = CCLayerColor::create({ 255, 255, 255, 255 }, 386.0f, 198.0f);
         stencil->setPosition({ m_baseX, m_baseY });
-        auto clip = CCClippingNode::create(stencil);
-        m_mainLayer->addChild(clip, 5);
-
-        float contentH = 366.0f;
-        m_minY = 198.0f - contentH;
-        m_maxY = 0.0f;
-        m_listContent = CCLayer::create();
-        m_listContent->setContentSize({ 386.0f, contentH });
-        m_listContent->setPosition({ m_baseX, m_baseY + m_minY });
-        clip->addChild(m_listContent);
-
-        m_scrollMenu = CCMenu::create();
-        m_scrollMenu->setTouchEnabled(true);
-        m_scrollMenu->setPosition({ 0.0f, 0.0f });
+        auto clip = CCClippingNode::create(stencil); m_mainLayer->addChild(clip, 5);
+        float contentH = 382.0f; m_minY = 198.0f - contentH; m_maxY = 0.0f;
+        m_listContent = CCLayer::create(); m_listContent->setContentSize({ 386.0f, contentH });
+        m_listContent->setPosition({ m_baseX, m_baseY + m_minY }); clip->addChild(m_listContent);
+        m_scrollMenu = CCMenu::create(); m_scrollMenu->setTouchEnabled(true); m_scrollMenu->setPosition({ 0.0f, 0.0f });
         m_listContent->addChild(m_scrollMenu, 10);
-
-        auto addFloorHeader = [&](const char* name, float y) {
-            auto hdr = CCLabelBMFont::create(name, "goldFont.fnt");
-            hdr->setAnchorPoint({ 0.0f, 0.5f }); hdr->setScale(0.46f); hdr->setPosition({ 12.0f, y });
-            m_listContent->addChild(hdr);
-        };
-        auto addEmptyFloorNote = [&](float y) {
-            auto note = CCLabelBMFont::create("Nothing yet...", "bigFont.fnt");
-            note->setAnchorPoint({ 0.0f, 0.5f }); note->setScale(0.30f); note->setColor({ 185, 185, 200 }); note->setPosition({ 16.0f, y });
-            m_listContent->addChild(note);
-        };
-
-        float cy = contentH - 16.0f;
-        addFloorHeader("The Tower", cy); m_towerCy = cy;
-        addEmptyFloorNote(cy - 17.0f);
-
-        cy -= 38.0f;
-        addFloorHeader("The Sewers", cy);
-        addEmptyFloorNote(cy - 17.0f);
-
-        cy -= 38.0f;
-        addFloorHeader("The Cellar", cy);
-        m_cellarCy = cy;
-
-        auto makeCard = [&](float cardY, CCSprite* icon, const char* sName, const char* sVer, SEL_MenuHandler viewSel) {
+        auto addHdr = [&](const char* n, float y) { auto h = CCLabelBMFont::create(n, "goldFont.fnt"); h->setAnchorPoint({ 0.0f, 0.5f }); h->setScale(0.46f); h->setPosition({ 12.0f, y }); m_listContent->addChild(h); };
+        auto makeCard = [&](float y, CCSprite* ic, const char* nm, SEL_MenuHandler sel) {
             auto card = cocos2d::extension::CCScale9Sprite::create("square02b_001.png");
-            card->setContentSize({ 370.0f, 44.0f }); card->setColor({ 20, 20, 30 }); card->setOpacity(210);
-            card->setPosition({ 193.0f, cardY });
-            m_listContent->addChild(card);
-            if (icon) { icon->setPosition({ 47.0f, cardY }); m_listContent->addChild(icon); }
-            auto nm = CCLabelBMFont::create(sName, "bigFont.fnt");
-            nm->setAnchorPoint({ 0.0f, 0.5f }); nm->setScale(0.36f); nm->setPosition({ 79.0f, cardY + 7.0f });
-            m_listContent->addChild(nm);
-            auto vr = CCLabelBMFont::create(sVer, "bigFont.fnt");
-            vr->setAnchorPoint({ 0.0f, 0.5f }); vr->setScale(0.30f); vr->setColor({ 110, 215, 255 }); vr->setPosition({ 79.0f, cardY - 9.0f });
-            m_listContent->addChild(vr);
-            auto vSpr = ButtonSprite::create("VIEW", 46, true, "bigFont.fnt", "GJ_button_04.png", 22.0f, 0.40f);
-            auto vBtn = CCMenuItemSpriteExtra::create(vSpr, this, viewSel);
-            vBtn->setPosition({ 331.0f, cardY });
-            m_scrollMenu->addChild(vBtn);
+            card->setContentSize({ 370.0f, 44.0f }); card->setColor({ 20, 20, 30 }); card->setOpacity(210); card->setPosition({ 193.0f, y }); m_listContent->addChild(card);
+            if (ic) { ic->setPosition({ 47.0f, y }); m_listContent->addChild(ic); }
+            auto l1 = CCLabelBMFont::create(nm, "bigFont.fnt"); l1->setAnchorPoint({ 0.0f, 0.5f }); l1->setScale(0.35f); l1->setPosition({ 79.0f, y + 7.0f }); m_listContent->addChild(l1);
+            auto l2 = CCLabelBMFont::create("v1.1.0", "bigFont.fnt"); l2->setAnchorPoint({ 0.0f, 0.5f }); l2->setScale(0.30f); l2->setColor({ 110, 215, 255 }); l2->setPosition({ 79.0f, y - 9.0f }); m_listContent->addChild(l2);
+            auto vBtn = CCMenuItemSpriteExtra::create(ButtonSprite::create("VIEW", 46, true, "bigFont.fnt", "GJ_button_04.png", 22.0f, 0.40f), this, sel);
+            vBtn->setPosition({ 331.0f, y }); m_scrollMenu->addChild(vBtn);
         };
-
-        makeCard(cy - 26.0f, makeEarlyBombSprite(54.0f), "Early Bomb", "v1.1.0", menu_selector(TowerSecretsListPopup::onViewSecret));
-        makeCard(cy - 74.0f, makeMonitorRoomSprite(54.0f), "Monitor Room", "v1.1.0", menu_selector(TowerSecretsListPopup::onViewMonitorRoom));
-
-        cy -= 108.0f;
-        addFloorHeader("The Secret Hollow", cy);
-        makeCard(cy - 26.0f, makePlayThornSprite(54.0f), "Play as The Cursed Thorn", "v1.1.0", menu_selector(TowerSecretsListPopup::onViewPlayThorn));
-
-        m_buttonMenu = CCMenu::create();
-        m_buttonMenu->setPosition({ 0.0f, 0.0f });
-        m_mainLayer->addChild(m_buttonMenu, 15);
-        auto closeSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png");
-        closeSpr->setScale(0.85f);
+        float cy = contentH - 16.0f;
+        addHdr("The Tower", cy); m_towerCy = cy;
+        makeCard(cy - 28.0f, makeMonsterCageSprite(54.0f), "Monster Cage", menu_selector(TowerSecretsListPopup::onViewMonsterCage));
+        makeCard(cy - 76.0f, makeDefectiveRobotsSprite(54.0f), "Defective Robots", menu_selector(TowerSecretsListPopup::onViewDefectiveRobots));
+        cy -= 112.0f; addHdr("The Sewers", cy);
+        auto note = CCLabelBMFont::create("Nothing yet...", "bigFont.fnt"); note->setAnchorPoint({ 0.0f, 0.5f }); note->setScale(0.30f); note->setColor({ 185, 185, 200 }); note->setPosition({ 16.0f, cy - 17.0f }); m_listContent->addChild(note);
+        cy -= 38.0f; addHdr("The Cellar", cy); m_cellarCy = cy;
+        makeCard(cy - 28.0f, makeEarlyBombSprite(54.0f), "Early Bomb", menu_selector(TowerSecretsListPopup::onViewSecret));
+        makeCard(cy - 76.0f, makeMonitorRoomSprite(54.0f), "Monitor Room", menu_selector(TowerSecretsListPopup::onViewMonitorRoom));
+        cy -= 112.0f; addHdr("The Secret Hollow", cy); m_hollowCy = cy;
+        makeCard(cy - 28.0f, makePlayThornSprite(54.0f), "Play as The Cursed Thorn", menu_selector(TowerSecretsListPopup::onViewPlayThorn));
+        m_buttonMenu = CCMenu::create(); m_buttonMenu->setPosition({ 0.0f, 0.0f }); m_mainLayer->addChild(m_buttonMenu, 15);
+        auto closeSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png"); closeSpr->setScale(0.85f);
         auto closeBtn = CCMenuItemSpriteExtra::create(closeSpr, this, menu_selector(TowerSecretsListPopup::onClose));
-        closeBtn->setPosition({ win.width * 0.5f - 208.0f, win.height * 0.5f + 128.0f });
-        m_buttonMenu->addChild(closeBtn);
-
-        refreshCheckbox();
-        return true;
+        closeBtn->setPosition({ win.width * 0.5f - 208.0f, win.height * 0.5f + 128.0f }); m_buttonMenu->addChild(closeBtn);
+        refreshCheckbox(); return true;
     }
-
     bool scrollWheel(float y, float x) override {
         if (!m_listContent) return false;
-        float ny = std::clamp(m_listContent->getPositionY() + y * 0.65f, m_baseY + m_minY, m_baseY + m_maxY);
-        m_listContent->setPositionY(ny);
+        m_listContent->setPositionY(std::clamp(m_listContent->getPositionY() + y * 0.65f, m_baseY + m_minY, m_baseY + m_maxY));
         return true;
     }
-
     void refreshCheckbox() {
-        auto makeChk = [&](CCMenuItemSpriteExtra*& btn, bool on, float y, SEL_MenuHandler sel) {
-            if (btn) { btn->removeFromParent(); btn = nullptr; }
-            auto s = CCSprite::createWithSpriteFrameName(on ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png");
-            s->setScale(0.70f);
-            btn = CCMenuItemSpriteExtra::create(s, this, sel);
-            btn->setPosition({ 279.0f, y });
-            m_scrollMenu->addChild(btn);
+        auto mk = [&](CCMenuItemSpriteExtra*& b, bool on, float y, SEL_MenuHandler s) {
+            if (b) { b->removeFromParent(); b = nullptr; }
+            auto sp = CCSprite::createWithSpriteFrameName(on ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png"); sp->setScale(0.70f);
+            b = CCMenuItemSpriteExtra::create(sp, this, s); b->setPosition({ 279.0f, y }); m_scrollMenu->addChild(b);
         };
-        makeChk(m_mcCheckBtn, isMonsterCageActive(), m_towerCy - 26.0f, menu_selector(TowerSecretsListPopup::onToggleMonsterCage)); makeChk(m_drCheckBtn, isDefectiveRobotsActive(), m_towerCy - 74.0f, menu_selector(TowerSecretsListPopup::onToggleDefectiveRobots)); makeChk(m_checkBtn, isEarlyBombActive(), m_cellarCy - 26.0f, menu_selector(TowerSecretsListPopup::onToggleRow));
-        makeChk(m_mrCheckBtn, isMonitorRoomActive(), m_cellarCy - 74.0f, menu_selector(TowerSecretsListPopup::onToggleMonitorRow));
-        makeChk(m_ptCheckBtn, isPlayThornActive(), m_cellarCy - 134.0f, menu_selector(TowerSecretsListPopup::onTogglePlayThornRow));
+        mk(m_mcCheckBtn, isMonsterCageActive(), m_towerCy - 28.0f, menu_selector(TowerSecretsListPopup::onToggleMonsterCage));
+        mk(m_drCheckBtn, isDefectiveRobotsActive(), m_towerCy - 76.0f, menu_selector(TowerSecretsListPopup::onToggleDefectiveRobots));
+        mk(m_checkBtn, isEarlyBombActive(), m_cellarCy - 28.0f, menu_selector(TowerSecretsListPopup::onToggleRow));
+        mk(m_mrCheckBtn, isMonitorRoomActive(), m_cellarCy - 76.0f, menu_selector(TowerSecretsListPopup::onToggleMonitorRow));
+        mk(m_ptCheckBtn, isPlayThornActive(), m_hollowCy - 28.0f, menu_selector(TowerSecretsListPopup::onTogglePlayThornRow));
     }
-
-    void onToggleMonsterCage(CCObject*) { toggleMonsterCage(); refreshCheckbox(); } void onToggleDefectiveRobots(CCObject*) { toggleDefectiveRobots(); refreshCheckbox(); } void onViewMonsterCage(CCObject*) { SecretDetailPopup::create(3, [=]() { refreshCheckbox(); })->show(); } void onViewDefectiveRobots(CCObject*) { SecretDetailPopup::create(4, [=]() { refreshCheckbox(); })->show(); } void onToggleRow(CCObject*) { toggleEarlyBomb(); refreshCheckbox(); }
+    void onToggleMonsterCage(CCObject*) { toggleMonsterCage(); refreshCheckbox(); }
+    void onToggleDefectiveRobots(CCObject*) { toggleDefectiveRobots(); refreshCheckbox(); }
+    void onToggleRow(CCObject*) { toggleEarlyBomb(); refreshCheckbox(); }
     void onToggleMonitorRow(CCObject*) { toggleMonitorRoom(); refreshCheckbox(); }
     void onTogglePlayThornRow(CCObject*) { togglePlayThorn(); refreshCheckbox(); }
-    void onViewSecret(CCObject*) { SecretDetailPopup::create(0, [this]() { refreshCheckbox(); })->show(); }
-    void onViewMonitorRoom(CCObject*) { SecretDetailPopup::create(1, [this]() { refreshCheckbox(); })->show(); }
-    void onViewPlayThorn(CCObject*) { SecretDetailPopup::create(2, [this]() { refreshCheckbox(); })->show(); }
+    void onViewMonsterCage(CCObject*) { SecretDetailPopup::create(3, [=]() { refreshCheckbox(); })->show(); }
+    void onViewDefectiveRobots(CCObject*) { SecretDetailPopup::create(4, [=]() { refreshCheckbox(); })->show(); }
+    void onViewSecret(CCObject*) { SecretDetailPopup::create(0, [=]() { refreshCheckbox(); })->show(); }
+    void onViewMonitorRoom(CCObject*) { SecretDetailPopup::create(1, [=]() { refreshCheckbox(); })->show(); }
+    void onViewPlayThorn(CCObject*) { SecretDetailPopup::create(2, [=]() { refreshCheckbox(); })->show(); }
     void onClose(CCObject*) { this->keyBackClicked(); }
 public:
-    static TowerSecretsListPopup* create() {
-        auto ret = new TowerSecretsListPopup();
-        if (ret && ret->init()) { ret->autorelease(); return ret; }
-        CC_SAFE_DELETE(ret); return nullptr;
-    }
+    static TowerSecretsListPopup* create() { auto r = new TowerSecretsListPopup(); if (r && r->init()) { r->autorelease(); return r; } CC_SAFE_DELETE(r); return nullptr; }
 };
 class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
     bool init(bool returning) {
@@ -456,16 +403,16 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             float px = m_player1->getPositionX();
             float py = m_player1->getPositionY();
             if (isMonsterCageActive()) {
-                if (m_fields->m_mcPhase == 0 && px >= 640.0f && px <= 880.0f && py >= 165.0f) {
+                if (m_fields->m_mcPhase == 0 && px >= 320.0f && px <= 540.0f && py >= 150.0f) {
                     m_fields->m_mcPhase = 1; m_fields->m_mcTimer = 0.0f;
                     FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
+                    for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
+                        if (obj && std::abs(obj->getPositionX() - 425.0f) < 60.0f && obj->getPositionY() > 170.0f && obj->getPositionY() < 260.0f)
+                            obj->setColor({ 255, 30, 30 });
+                    }
                     auto win = CCDirector::sharedDirector()->getWinSize();
-                    auto flash = CCLayerColor::create({ 220, 20, 30, 190 }, win.width, win.height);
-                    this->addChild(flash, 995);
-                    flash->runAction(CCSequence::create(CCFadeOut::create(0.75f), CCRemoveSelf::create(), nullptr));
                     auto cd = CCLabelBMFont::create("3", "bigFont.fnt");
-                    cd->setScale(1.6f); cd->setColor({ 255, 220, 40 });
-                    cd->setPosition({ win.width * 0.5f, win.height * 0.65f });
+                    cd->setScale(1.6f); cd->setColor({ 255, 220, 40 }); cd->setPosition({ win.width * 0.5f, win.height * 0.65f });
                     this->addChild(cd, 999); m_fields->m_mcCountdown = cd;
                 } else if (m_fields->m_mcPhase == 1) {
                     m_fields->m_mcTimer += dt;
@@ -478,35 +425,32 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                     }
                     if (!m_fields->m_mcWall) {
                         auto win = CCDirector::sharedDirector()->getWinSize();
-                        auto wall = CCLayerColor::create({ 175, 12, 22, 215 }, 140.0f, win.height);
-                        wall->setPosition({ -140.0f, 0.0f }); this->addChild(wall, 990); m_fields->m_mcWall = wall;
+                        auto wall = CCLayerColor::create({ 25, 5, 10, 245 }, 135.0f, win.height);
+                        auto edge = CCLayerColor::create({ 210, 20, 30, 255 }, 10.0f, win.height); edge->setPosition({ 125.0f, 0.0f }); wall->addChild(edge);
+                        auto e1 = CCLayerColor::create({ 255, 40, 40, 255 }, 24.0f, 12.0f); e1->setPosition({ 86.0f, win.height * 0.56f }); wall->addChild(e1);
+                        auto e2 = CCLayerColor::create({ 255, 40, 40, 255 }, 24.0f, 12.0f); e2->setPosition({ 86.0f, win.height * 0.44f }); wall->addChild(e2);
+                        wall->setPosition({ -135.0f, 0.0f }); this->addChild(wall, 990); m_fields->m_mcWall = wall;
                     }
                 } else if (m_fields->m_mcPhase == 2) {
                     m_fields->m_mcTimer += dt;
-                    if (m_fields->m_mcWall) m_fields->m_mcWall->setPositionX(std::min(-140.0f + m_fields->m_mcTimer * 95.0f, 110.0f));
+                    if (m_fields->m_mcWall) m_fields->m_mcWall->setPositionX(std::min(-135.0f + m_fields->m_mcTimer * 90.0f, 95.0f));
                 }
             }
             if (isDefectiveRobotsActive()) {
-                if (m_fields->m_drPhase == 0 && px >= 1060.0f && px <= 1340.0f) {
+                if (m_fields->m_drPhase == 0 && px >= 1220.0f && px <= 1650.0f) {
                     m_fields->m_drPhase = 1; FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
-                    for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
-                        if (obj && std::abs(obj->getPositionX() - 1220.0f) < 95.0f && obj->getPositionY() > 140.0f && obj->getPositionY() < 340.0f)
-                            obj->runAction(CCSequence::create(CCRotateBy::create(0.35f, 180.0f), CCMoveBy::create(0.28f, { 0.0f, -95.0f }), nullptr));
-                    }
-                } else if (m_fields->m_drPhase == 1 && px >= 1780.0f && px <= 2120.0f) {
-                    m_fields->m_drPhase = 2; FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
                     auto win = CCDirector::sharedDirector()->getWinSize();
                     auto warn = CCLabelBMFont::create("WARNING!", "bigFont.fnt");
                     warn->setScale(0.95f); warn->setColor({ 255, 60, 60 }); warn->setPosition({ win.width * 0.5f, win.height * 0.68f });
                     this->addChild(warn, 999); warn->runAction(CCSequence::create(CCDelayTime::create(0.9f), CCRemoveSelf::create(), nullptr));
                     for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
-                        if (obj && std::abs(obj->getPositionX() - 1960.0f) < 110.0f && obj->getPositionY() > 140.0f && obj->getPositionY() < 360.0f) obj->setVisible(false);
+                        if (obj && obj->getPositionX() >= 1340.0f && obj->getPositionX() <= 1700.0f && obj->getPositionY() >= 210.0f && obj->getPositionY() <= 320.0f)
+                            obj->runAction(CCSequence::create(CCRotateBy::create(0.32f, 180.0f), CCMoveBy::create(0.28f, { 0.0f, -115.0f }), nullptr));
                     }
                 }
             }
             return;
-        }
-        if (!m_fields->m_active) ensureCellarHUD();
+        }        if (!m_fields->m_active) ensureCellarHUD();
         if ((!m_fields->m_active && !m_fields->m_isHollow) || !m_player1) return;
         float px = m_player1->getPositionX(); float py = m_player1->getPositionY();
         if (m_fields->m_coordLbl) m_fields->m_coordLbl->setString(fmt::format("X: {} | Y: {}", (int)px, (int)py).c_str());
