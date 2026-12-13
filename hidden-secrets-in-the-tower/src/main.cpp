@@ -5,6 +5,22 @@
 
 using namespace geode::prelude;
 
+static bool isMonsterCageActive() { return Mod::get()->getSavedValue<bool>("monster_cage_active", false); }
+static void toggleMonsterCage() { Mod::get()->setSavedValue("monster_cage_active", !isMonsterCageActive()); }
+static bool isDefectiveRobotsActive() { return Mod::get()->getSavedValue<bool>("defective_robots_active", false); }
+static void toggleDefectiveRobots() { Mod::get()->setSavedValue("defective_robots_active", !isDefectiveRobotsActive()); }
+static CCSprite* makeMonsterCageSprite(float w) {
+    auto s = CCSprite::createWithSpriteFrameName("GJ_demonIcon_001.png");
+    if (!s) s = CCSprite::createWithSpriteFrameName("GJ_infoIcon_001.png");
+    if (s) { s->setColor({ 235, 45, 55 }); float sc = (w * 0.62f) / std::max(s->getContentSize().height, 1.0f); s->setScale(sc); }
+    return s;
+}
+static CCSprite* makeDefectiveRobotsSprite(float w) {
+    auto s = CCSprite::createWithSpriteFrameName("GJ_sCog01_001.png");
+    if (!s) s = CCSprite::createWithSpriteFrameName("GJ_optionsBtn_001.png");
+    if (s) { s->setColor({ 255, 165, 35 }); float sc = (w * 0.62f) / std::max(s->getContentSize().height, 1.0f); s->setScale(sc); }
+    return s;
+}
 static bool isEarlyBombActive() {
     return Mod::get()->getSavedValue<bool>("tower_early_bomb_active", false);
 }
@@ -218,7 +234,7 @@ class TowerSecretsListPopup : public FLAlertLayer {
 protected:
     CCLayer* m_listContent = nullptr;
     CCMenu* m_scrollMenu = nullptr;
-    CCMenuItemSpriteExtra* m_checkBtn = nullptr;
+    CCMenuItemSpriteExtra* m_mcCheckBtn = nullptr; CCMenuItemSpriteExtra* m_drCheckBtn = nullptr; float m_towerCy = 0.0f; CCMenuItemSpriteExtra* m_checkBtn = nullptr;
     CCMenuItemSpriteExtra* m_mrCheckBtn = nullptr;
     CCMenuItemSpriteExtra* m_ptCheckBtn = nullptr;
     float m_cellarCy = 0.0f;
@@ -255,7 +271,7 @@ protected:
         auto clip = CCClippingNode::create(stencil);
         m_mainLayer->addChild(clip, 5);
 
-        float contentH = 290.0f;
+        float contentH = 366.0f;
         m_minY = 198.0f - contentH;
         m_maxY = 0.0f;
         m_listContent = CCLayer::create();
@@ -280,7 +296,7 @@ protected:
         };
 
         float cy = contentH - 16.0f;
-        addFloorHeader("The Tower", cy);
+        addFloorHeader("The Tower", cy); m_towerCy = cy;
         addEmptyFloorNote(cy - 17.0f);
 
         cy -= 38.0f;
@@ -345,12 +361,12 @@ protected:
             btn->setPosition({ 279.0f, y });
             m_scrollMenu->addChild(btn);
         };
-        makeChk(m_checkBtn, isEarlyBombActive(), m_cellarCy - 26.0f, menu_selector(TowerSecretsListPopup::onToggleRow));
+        makeChk(m_mcCheckBtn, isMonsterCageActive(), m_towerCy - 26.0f, menu_selector(TowerSecretsListPopup::onToggleMonsterCage)); makeChk(m_drCheckBtn, isDefectiveRobotsActive(), m_towerCy - 74.0f, menu_selector(TowerSecretsListPopup::onToggleDefectiveRobots)); makeChk(m_checkBtn, isEarlyBombActive(), m_cellarCy - 26.0f, menu_selector(TowerSecretsListPopup::onToggleRow));
         makeChk(m_mrCheckBtn, isMonitorRoomActive(), m_cellarCy - 74.0f, menu_selector(TowerSecretsListPopup::onToggleMonitorRow));
         makeChk(m_ptCheckBtn, isPlayThornActive(), m_cellarCy - 134.0f, menu_selector(TowerSecretsListPopup::onTogglePlayThornRow));
     }
 
-    void onToggleRow(CCObject*) { toggleEarlyBomb(); refreshCheckbox(); }
+    void onToggleMonsterCage(CCObject*) { toggleMonsterCage(); refreshCheckbox(); } void onToggleDefectiveRobots(CCObject*) { toggleDefectiveRobots(); refreshCheckbox(); } void onViewMonsterCage(CCObject*) { SecretDetailPopup::create(3, [=]() { refreshCheckbox(); })->show(); } void onViewDefectiveRobots(CCObject*) { SecretDetailPopup::create(4, [=]() { refreshCheckbox(); })->show(); } void onToggleRow(CCObject*) { toggleEarlyBomb(); refreshCheckbox(); }
     void onToggleMonitorRow(CCObject*) { toggleMonitorRoom(); refreshCheckbox(); }
     void onTogglePlayThornRow(CCObject*) { togglePlayThorn(); refreshCheckbox(); }
     void onViewSecret(CCObject*) { SecretDetailPopup::create(0, [this]() { refreshCheckbox(); })->show(); }
@@ -395,7 +411,7 @@ class $modify(TowerInnerSecretsHook, LevelAreaInnerLayer) {
 
 class $modify(EarlyBombCellarHook, PlayLayer) {
     struct Fields {
-        bool m_active = false; bool m_isHollow = false; bool m_hollowThornInit = false; std::vector<GameObject*> m_realThornParts; std::vector<CCPoint> m_realThornOffsets; CCPoint m_realThornCenter = {0, 0}; CCLabelBMFont* m_hollowHpLbl = nullptr; float m_hollowShotCd = 0.0f; int m_hollowCurHp = 100; CCNode* m_heroBotObj = nullptr; float m_heroBotTime = 0.0f; bool m_bombTriggered = false; bool m_monitorRoomBuilt = false;
+        int m_mcPhase = 0; float m_mcTimer = 0.0f; CCLayerColor* m_mcWall = nullptr; CCLabelBMFont* m_mcCountdown = nullptr; int m_drPhase = 0; float m_drTimer = 0.0f; bool m_active = false; bool m_isHollow = false; bool m_hollowThornInit = false; std::vector<GameObject*> m_realThornParts; std::vector<CCPoint> m_realThornOffsets; CCPoint m_realThornCenter = {0, 0}; CCLabelBMFont* m_hollowHpLbl = nullptr; float m_hollowShotCd = 0.0f; int m_hollowCurHp = 100; CCNode* m_heroBotObj = nullptr; float m_heroBotTime = 0.0f; bool m_bombTriggered = false; bool m_monitorRoomBuilt = false;
         int m_mrRidePhase = 0; float m_mrRideTimer = 0.0f; GameObject* m_mrPlat[4] = { nullptr, nullptr, nullptr, nullptr };
         GameObject* m_thornObj = nullptr; GameObject* m_floorBtn = nullptr; CCLayerColor* m_btnGlow = nullptr;
         CCParticleSystemQuad* m_btnParticles = nullptr; int m_btnState = 0; float m_btnSinkTimer = 0.0f;
@@ -436,6 +452,60 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
     }    void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
         if (m_isTestMode || !m_level || m_level->m_levelType == GJLevelType::Editor || m_level->m_accountID != 0) return;
+        if (m_level->m_levelID == 5001) {
+            float px = m_player1->getPositionX();
+            float py = m_player1->getPositionY();
+            if (isMonsterCageActive()) {
+                if (m_fields->m_mcPhase == 0 && px >= 640.0f && px <= 880.0f && py >= 165.0f) {
+                    m_fields->m_mcPhase = 1; m_fields->m_mcTimer = 0.0f;
+                    FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
+                    auto win = CCDirector::sharedDirector()->getWinSize();
+                    auto flash = CCLayerColor::create({ 220, 20, 30, 190 }, win.width, win.height);
+                    this->addChild(flash, 995);
+                    flash->runAction(CCSequence::create(CCFadeOut::create(0.75f), CCRemoveSelf::create(), nullptr));
+                    auto cd = CCLabelBMFont::create("3", "bigFont.fnt");
+                    cd->setScale(1.6f); cd->setColor({ 255, 220, 40 });
+                    cd->setPosition({ win.width * 0.5f, win.height * 0.65f });
+                    this->addChild(cd, 999); m_fields->m_mcCountdown = cd;
+                } else if (m_fields->m_mcPhase == 1) {
+                    m_fields->m_mcTimer += dt;
+                    if (m_fields->m_mcCountdown) {
+                        if (m_fields->m_mcTimer < 0.75f) m_fields->m_mcCountdown->setString("3");
+                        else if (m_fields->m_mcTimer < 1.50f) m_fields->m_mcCountdown->setString("2");
+                        else if (m_fields->m_mcTimer < 2.25f) m_fields->m_mcCountdown->setString("1");
+                        else if (m_fields->m_mcTimer < 2.95f) { m_fields->m_mcCountdown->setString("GO!!!"); m_fields->m_mcCountdown->setColor({ 60, 255, 90 }); }
+                        else { m_fields->m_mcCountdown->removeFromParent(); m_fields->m_mcCountdown = nullptr; m_fields->m_mcPhase = 2; m_fields->m_mcTimer = 0.0f; }
+                    }
+                    if (!m_fields->m_mcWall) {
+                        auto win = CCDirector::sharedDirector()->getWinSize();
+                        auto wall = CCLayerColor::create({ 175, 12, 22, 215 }, 140.0f, win.height);
+                        wall->setPosition({ -140.0f, 0.0f }); this->addChild(wall, 990); m_fields->m_mcWall = wall;
+                    }
+                } else if (m_fields->m_mcPhase == 2) {
+                    m_fields->m_mcTimer += dt;
+                    if (m_fields->m_mcWall) m_fields->m_mcWall->setPositionX(std::min(-140.0f + m_fields->m_mcTimer * 95.0f, 110.0f));
+                }
+            }
+            if (isDefectiveRobotsActive()) {
+                if (m_fields->m_drPhase == 0 && px >= 1060.0f && px <= 1340.0f) {
+                    m_fields->m_drPhase = 1; FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
+                    for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
+                        if (obj && std::abs(obj->getPositionX() - 1220.0f) < 95.0f && obj->getPositionY() > 140.0f && obj->getPositionY() < 340.0f)
+                            obj->runAction(CCSequence::create(CCRotateBy::create(0.35f, 180.0f), CCMoveBy::create(0.28f, { 0.0f, -95.0f }), nullptr));
+                    }
+                } else if (m_fields->m_drPhase == 1 && px >= 1780.0f && px <= 2120.0f) {
+                    m_fields->m_drPhase = 2; FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
+                    auto win = CCDirector::sharedDirector()->getWinSize();
+                    auto warn = CCLabelBMFont::create("WARNING!", "bigFont.fnt");
+                    warn->setScale(0.95f); warn->setColor({ 255, 60, 60 }); warn->setPosition({ win.width * 0.5f, win.height * 0.68f });
+                    this->addChild(warn, 999); warn->runAction(CCSequence::create(CCDelayTime::create(0.9f), CCRemoveSelf::create(), nullptr));
+                    for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
+                        if (obj && std::abs(obj->getPositionX() - 1960.0f) < 110.0f && obj->getPositionY() > 140.0f && obj->getPositionY() < 360.0f) obj->setVisible(false);
+                    }
+                }
+            }
+            return;
+        }
         if (!m_fields->m_active) ensureCellarHUD();
         if ((!m_fields->m_active && !m_fields->m_isHollow) || !m_player1) return;
         float px = m_player1->getPositionX(); float py = m_player1->getPositionY();
