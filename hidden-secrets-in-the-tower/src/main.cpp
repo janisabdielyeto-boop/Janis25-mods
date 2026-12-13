@@ -363,7 +363,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         GameObject* m_thornObj = nullptr; GameObject* m_floorBtn = nullptr; CCLayerColor* m_btnGlow = nullptr;
         CCParticleSystemQuad* m_btnParticles = nullptr; int m_btnState = 0; float m_btnSinkTimer = 0.0f;
         CCLabelBMFont* m_thornHpLbl = nullptr; float m_skillCooldown = 0.0f; float m_btnCooldown = 0.0f;
-        int m_thornReaction = 0; int m_thornHp = 100; int m_thornSkill = 0; float m_bridgeTimer = 0.0f; int m_ebPhase = 0; float m_redBombTimer = 0.0f; GameObject* m_blueBombObj = nullptr; CCLayerColor* m_blueGlow = nullptr; GameObject* m_redBombObj = nullptr;
+        int m_thornReaction = 0; int m_thornHp = 100; int m_thornSkill = 0; float m_bridgeTimer = 0.0f; int m_ebPhase = 0; float m_redBombTimer = 0.0f; CCNode* m_blueBombObj = nullptr; CCLayerColor* m_blueGlow = nullptr; CCNode* m_redBombObj = nullptr;
         CCLabelBMFont* m_coordLbl = nullptr;
     };
     void ensureCellarHUD() {
@@ -585,29 +585,27 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         if (py < 1700.0f || px < 1200.0f || px > 1750.0f) m_fields->m_bridgeTimer = 0.0f;
         else m_fields->m_bridgeTimer += dt;
 
-        if (m_fields->m_ebPhase == 0 && m_player1->m_isOnGround && m_fields->m_bridgeTimer > 0.12f) {
+        if (m_fields->m_ebPhase == 0 && m_player1->m_isOnGround && m_fields->m_bridgeTimer > 0.12f && m_objectLayer) {
             m_fields->m_ebPhase = 1;
             FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
-            if (auto* bb = GameObject::createWithKey(2065)) {
+            auto bb = CCSprite::createWithSpriteFrameName("GJ_bigMoon_001.png");
+            if (!bb) bb = CCSprite::createWithSpriteFrameName("GJ_colorBtn_001.png");
+            if (bb) {
                 bb->setPosition({ 1310.0f, 1828.0f });
-                bb->setScale(1.15f);
-                bb->setColor({ 40, 170, 255 });
-                bb->setOpacity(255);
-                this->addObject(bb);
-                if (m_objectLayer && bb->getParent() != m_objectLayer) m_objectLayer->addChild(bb, 20);
+                bb->setScale(0.62f);
+                bb->setColor({ 35, 175, 255 });
+                m_objectLayer->addChild(bb, 55);
                 m_fields->m_blueBombObj = bb;
             }
-            if (m_objectLayer) {
-                auto glow = CCLayerColor::create({ 40, 180, 255, 150 }, 44.0f, 44.0f);
-                glow->setPosition({ 1288.0f, 1806.0f });
-                m_objectLayer->addChild(glow, 19);
-                m_fields->m_blueGlow = glow;
-            }
+            auto glow = CCLayerColor::create({ 40, 185, 255, 155 }, 44.0f, 44.0f);
+            glow->setPosition({ 1288.0f, 1806.0f });
+            m_objectLayer->addChild(glow, 54);
+            m_fields->m_blueGlow = glow;
         } else if (m_fields->m_ebPhase == 1) {
-            if (std::abs(px - 1310.0f) < 32.0f && py < 1880.0f) m_fields->m_ebPhase = 2;
+            if (std::abs(px - 1310.0f) < 34.0f && py < 1885.0f) m_fields->m_ebPhase = 2;
         } else if (m_fields->m_ebPhase == 2) {
-            if (m_fields->m_blueBombObj) m_fields->m_blueBombObj->setPosition({ px + 14.0f, py + 4.0f });
-            if (m_fields->m_blueGlow) m_fields->m_blueGlow->setPosition({ px - 8.0f, py - 18.0f });
+            if (m_fields->m_blueBombObj) m_fields->m_blueBombObj->setPosition({ px + 14.0f, py + 5.0f });
+            if (m_fields->m_blueGlow) m_fields->m_blueGlow->setPosition({ px - 8.0f, py - 17.0f });
             if (px >= 1495.0f) {
                 m_fields->m_ebPhase = 3;
                 m_fields->m_redBombTimer = 0.0f;
@@ -617,38 +615,33 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                 FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
                 int pg[] = { 96, 97, 98, 99, 100, 101, 144, 145, 146, 147, 282, 1000 };
                 for (int g : pg) { this->toggleGroup(g, true); this->spawnGroup(g, 0.0, false, {}, -1, -1); if (m_effectManager) { m_effectManager->toggleGroup(g, true); m_effectManager->spawnGroup(g, 0.0, false, {}, -1, -1); } }
-                for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
-                    if (obj && obj->m_objectID == 2065 && std::abs(obj->getPositionY() - 1855.0f) < 25.0f) { obj->setVisible(true); obj->setOpacity(255); obj->triggerObject(this, 0, nullptr); }
-                }
             }
         } else if (m_fields->m_ebPhase == 3) {
             m_fields->m_redBombTimer += dt;
-            if (!m_fields->m_redBombObj && m_fields->m_redBombTimer >= 1.8f) {
+            if (!m_fields->m_redBombObj && m_fields->m_redBombTimer >= 1.5f && m_objectLayer) {
                 FMODAudioEngine::sharedEngine()->stopAllEffects();
-                if (auto* rb = GameObject::createWithKey(2065)) {
-                    rb->setPosition({ 1625.0f, 1835.0f });
-                    rb->setScale(2.7f);
-                    rb->setColor({ 235, 25, 25 });
-                    rb->setOpacity(255);
-                    this->addObject(rb);
-                    if (m_objectLayer && rb->getParent() != m_objectLayer) m_objectLayer->addChild(rb, 22);
+                auto rb = CCSprite::createWithSpriteFrameName("GJ_bigMoon_001.png");
+                if (!rb) rb = CCSprite::createWithSpriteFrameName("GJ_colorBtn_001.png");
+                if (rb) {
+                    rb->setPosition({ 1620.0f, 1852.0f });
+                    rb->setScale(2.15f);
+                    rb->setColor({ 240, 25, 25 });
+                    rb->runAction(CCRepeatForever::create(CCSequence::create(CCScaleTo::create(0.22f, 2.45f), CCScaleTo::create(0.22f, 2.05f), nullptr)));
+                    m_objectLayer->addChild(rb, 60);
                     m_fields->m_redBombObj = rb;
                 }
             }
-            if (m_fields->m_redBombObj && m_fields->m_redBombTimer >= 3.5f) {
+            if (m_fields->m_redBombObj && m_fields->m_redBombTimer >= 3.2f) {
                 m_fields->m_ebPhase = 4;
                 m_fields->m_redBombObj->setVisible(false);
                 FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
                 auto win = CCDirector::sharedDirector()->getWinSize();
                 auto flash = CCLayerColor::create({ 255, 225, 40, 255 }, win.width, win.height);
-                flash->setZOrder(998);
-                this->addChild(flash);
+                this->addChild(flash, 998);
                 flash->runAction(CCSequence::create(CCFadeOut::create(1.1f), CCRemoveSelf::create(), nullptr));
                 if (auto* pts = CCParticleSun::create()) {
                     pts->setPosition({ win.width * 0.5f, win.height * 0.5f });
-                    pts->setScale(3.5f);
-                    pts->setZOrder(999);
-                    this->addChild(pts);
+                    pts->setScale(3.5f); this->addChild(pts, 999);
                     pts->runAction(CCSequence::create(CCDelayTime::create(1.1f), CCRemoveSelf::create(), nullptr));
                 }
             }
