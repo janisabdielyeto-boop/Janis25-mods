@@ -296,6 +296,31 @@ protected:
         closeBtn->setPosition({ win.width * 0.5f - 208.0f, win.height * 0.5f + 128.0f }); m_buttonMenu->addChild(closeBtn);
         refreshCheckbox(); return true;
     }
+    float m_dragStartY = 0.0f;
+    float m_listStartY = 0.0f;
+    bool m_isDraggingList = false;
+    bool ccTouchBegan(CCTouch* touch, CCEvent* event) override {
+        if (FLAlertLayer::ccTouchBegan(touch, event)) return true;
+        if (m_listContent) {
+            m_isDraggingList = true;
+            m_dragStartY = touch->getLocation().y;
+            m_listStartY = m_listContent->getPositionY();
+            return true;
+        }
+        return false;
+    }
+    void ccTouchMoved(CCTouch* touch, CCEvent* event) override {
+        FLAlertLayer::ccTouchMoved(touch, event);
+        if (m_isDraggingList && m_listContent) {
+            float dy = touch->getLocation().y - m_dragStartY;
+            float ny = std::clamp(m_listStartY + dy, m_baseY + m_minY, m_baseY + m_maxY);
+            m_listContent->setPositionY(ny);
+        }
+    }
+    void ccTouchEnded(CCTouch* touch, CCEvent* event) override {
+        FLAlertLayer::ccTouchEnded(touch, event);
+        m_isDraggingList = false;
+    }
     bool scrollWheel(float y, float x) override {
         if (!m_listContent) return false;
         m_listContent->setPositionY(std::clamp(m_listContent->getPositionY() + y * 0.65f, m_baseY + m_minY, m_baseY + m_maxY));
@@ -374,7 +399,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         if ((isMainPlat && !isOtherTower) || m_level->m_levelID >= 5004 || name.find("Hollow") != std::string::npos) {
             m_fields->m_isHollow = true;
         }
-        if (m_level->m_levelType != GJLevelType::Editor && m_level->m_accountID == 0 && m_level->m_levelID == 5003) {
+        if (m_level->m_accountID == 0 && m_level->m_levelID == 5003) {
             m_fields->m_active = true;
             if (!m_fields->m_coordLbl) {
                 auto win = CCDirector::sharedDirector()->getWinSize();
@@ -398,7 +423,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
         m_fields->m_bridgeTimer = 0.0f; m_fields->m_ebPhase = 0; m_fields->m_redBombTimer = 0.0f; m_fields->m_blueBombObj = nullptr; m_fields->m_blueGlow = nullptr; m_fields->m_redBombObj = nullptr;
     }    void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
-        if (m_isTestMode || !m_level || m_level->m_levelType == GJLevelType::Editor || m_level->m_accountID != 0) return;
+        if (!m_level || m_level->m_accountID != 0 || m_level->m_levelID < 5001 || m_level->m_levelID > 5010) return;
         if (m_level->m_levelID == 5001) {
             float px = m_player1->getPositionX();
             float py = m_player1->getPositionY();
