@@ -518,7 +518,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                     if (m_fields->m_mrRidePhase == 1) { this->toggleGroup(136, false); this->toggleGroup(416, false);
             m_fields->m_mrRideTimer += dt;
             float t = std::min(m_fields->m_mrRideTimer / 1.15f, 1.0f);
-            float bx = 1695.0f + t * 190.0f;
+            float bx = 1695.0f + t * 235.0f;
             for (int i = 0; i < 4; ++i) { if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setPosition({ bx + i * 30.0f, 1135.0f }); }
             CCPoint ridePos = CCPoint{ bx + 45.0f, 1154.0f };
             m_player1->m_yVelocity = 0.0; m_player1->setPosition(ridePos); m_player1->m_position = ridePos;
@@ -530,7 +530,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             for (int i = 0; i < 4; ++i) { if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setPosition({ 1885.0f + i * 30.0f, cy }); }
             CCPoint ridePos = CCPoint{ 1930.0f, cy + 19.0f };
             m_player1->m_yVelocity = 0.0; m_player1->setPosition(ridePos); m_player1->m_position = ridePos;
-            if (t >= 1.0f) { m_fields->m_mrRidePhase = 3; for (int i = 0; i < 4; ++i) { if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setVisible(false); } }
+            if (t >= 1.0f) { m_fields->m_mrRidePhase = 3; for (int i = 0; i < 4; ++i) { if (m_fields->m_mrPlat[i]) { m_fields->m_mrPlat[i]->setRotation(90.0f); m_fields->m_mrPlat[i]->setPosition({ 1875.0f, 1095.0f - i * 30.0f }); } } }
             } else if (m_fields->m_mrRidePhase == 3 && px >= 1770.0f && py >= 950.0f && py <= 1350.0f) {
                 float sx = 0.0f, sy = 0.0f;
                 if (m_fields->m_btnState == 0 && std::abs(px - 2145.0f) < 18.0f && py <= 1012.0f) { m_fields->m_btnState = 1; m_fields->m_btnSinkTimer = 0.0f; if (m_fields->m_floorBtn) m_fields->m_floorBtn->setColor({ 60, 255, 90 }); if (m_fields->m_btnGlow) m_fields->m_btnGlow->setColor({ 60, 255, 90 }); if (m_fields->m_btnParticles) { m_fields->m_btnParticles->setStartColor({ 0.2f, 1.0f, 0.35f, 1.0f }); m_fields->m_btnParticles->setEndColor({ 0.0f, 0.9f, 0.2f, 0.0f }); } }
