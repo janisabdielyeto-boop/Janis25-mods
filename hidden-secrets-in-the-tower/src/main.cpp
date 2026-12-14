@@ -490,7 +490,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
                 for (auto* obj : CCArrayExt<GameObject*>(m_objects)) { if (obj && obj->getPositionX() >= 1705.0f && obj->getPositionX() <= 1795.0f && obj->getPositionY() >= 990.0f && obj->getPositionY() <= 1230.0f) { obj->m_isDisabled = true; obj->runAction(CCFadeOut::create(0.45f)); } }
                 for (int i = 0; i < 4; i++) { if (auto* p = GameObject::createWithKey(8)) { p->setPosition({ 1695.0f + i * 30.0f, 1135.0f }); p->m_objectType = GameObjectType::Solid; p->calculateOrientedBox(); this->addObject(p); this->addToSection(p); if (m_objectLayer && p->getParent() != m_objectLayer) m_objectLayer->addChild(p, 4); m_fields->m_mrPlat[i] = p; } }
             }
-                    if (m_fields->m_mrRidePhase == 1) {
+                    if (m_fields->m_mrRidePhase == 1) { this->toggleGroup(136, false); this->toggleGroup(416, false);
             m_fields->m_mrRideTimer += dt;
             float t = std::min(m_fields->m_mrRideTimer / 1.15f, 1.0f);
             float bx = 1695.0f + t * 190.0f;
