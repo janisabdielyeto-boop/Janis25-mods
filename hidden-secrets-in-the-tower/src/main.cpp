@@ -522,7 +522,7 @@ class $modify(EarlyBombCellarHook, PlayLayer) {
             for (int i = 0; i < 4; ++i) { if (m_fields->m_mrPlat[i]) m_fields->m_mrPlat[i]->setPosition({ bx + i * 30.0f, 1135.0f }); }
             CCPoint ridePos = CCPoint{ bx + 45.0f, 1154.0f };
             m_player1->m_yVelocity = 0.0; m_player1->setPosition(ridePos); m_player1->m_position = ridePos;
-            if (t >= 1.0f) { m_fields->m_mrRidePhase = 2; m_fields->m_mrRideTimer = 0.0f; if (m_gameState.m_cameraPosition.x < 1860.0f) m_gameState.m_cameraPosition = CCPoint{ 1860.0f, 990.0f }; }
+            if (t >= 1.0f) { m_fields->m_mrRidePhase = 2; m_fields->m_mrRideTimer = 0.0f; if (m_gameState.m_cameraPosition.x < 1860.0f) m_gameState.m_cameraPosition = CCPoint{ 1860.0f, 960.0f }; m_gameState.m_cameraPosition2 = CCPoint{ 1860.0f, 960.0f }; }
         } else if (m_fields->m_mrRidePhase == 2) {
             m_fields->m_mrRideTimer += dt;
             float t = std::min(m_fields->m_mrRideTimer / 1.35f, 1.0f);
