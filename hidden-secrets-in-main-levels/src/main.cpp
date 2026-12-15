@@ -1,24 +1,20 @@
-#include <Geode/ui/Popup.hpp>
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
-#include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/LevelSelectLayer.hpp>
+#include <Geode/modify/EndLevelLayer.hpp>
 #include <Geode/modify/PauseLayer.hpp>
 #include <vector>
-#include <cmath>
+#include <string>
 #include <algorithm>
+#include <cmath>
 
 using namespace geode::prelude;
 
-static bool g_orbGroup1Clicked = false;
-static bool hasGroupId(GameObject* obj, int targetGroup) {
-    if (!obj || !obj->m_groups) return false;
-    for (int i = 0; i < obj->m_groupCount; ++i) {
-        if (obj->m_groups->at(i) == targetGroup) return true;
-    }
-    return false;
-}
-static bool g_triggerGroup2Now = false;
+static bool isRevMadnessOn() { return Mod::get()->getSavedValue<bool>("rev_madness_on", true); }
+static void toggleRevMadness() { Mod::get()->setSavedValue("rev_madness_on", !isRevMadnessOn()); }
+static bool isOffTrackOn() { return Mod::get()->getSavedValue<bool>("off_track_on", true); }
+static void toggleOffTrack() { Mod::get()->setSavedValue("off_track_on", !isOffTrackOn()); }
+static bool g_triggerEndRewind = false;
 
 struct RewindFrame {
     float x;
@@ -29,304 +25,321 @@ struct RewindFrame {
     unsigned int musicMS;
 };
 
-class $modify(ReverseOrbHook, GJBaseGameLayer) {
-    void toggleGroup(int group, bool activate) {
-        GJBaseGameLayer::toggleGroup(group, activate);
-        if (group == 1 || group == 4) {
-            g_orbGroup1Clicked = true;
-            g_triggerGroup2Now = true;
-        }
-    }
-};
+static int countFoundMainSecrets() {
+    int c = 0;
+    if (Mod::get()->getSavedValue<bool>("found_rev_madness", false)) c++;
+    if (Mod::get()->getSavedValue<bool>("found_off_track", false)) c++;
+    return c;
+}
 
-class ReverseConfirmPopup : public FLAlertLayer {
+class MainSecretViewPopup : public FLAlertLayer {
 protected:
-    std::function<void(bool)> m_callback;
+    CCLabelBMFont* m_bodyLbl = nullptr;
+    float m_baseY = 0.0f;
+    float m_minY = 0.0f;
+    float m_maxY = 0.0f;
+    int m_idx = 0;
+    std::function<void()> m_onBack;
 
-    bool init(std::function<void(bool)> cb) {
-        if (!FLAlertLayer::init(0)) return false;
-        m_callback = std::move(cb);
-
+    bool init(int idx, std::function<void()> onBack) {
+        if (!FLAlertLayer::init(160)) return false;
+        this->setMouseEnabled(true);
+        m_idx = idx;
+        m_onBack = onBack;
         auto win = CCDirector::sharedDirector()->getWinSize();
-        m_mainLayer->setPosition({ 0.0f, win.height });
 
-        auto bg = extension::CCScale9Sprite::create("GJ_square01.png");
-        bg->setContentSize({ 360.0f, 185.0f });
+        auto bg = cocos2d::extension::CCScale9Sprite::create("GJ_square01.png");
+        bg->setContentSize({ 380.0f, 240.0f });
         bg->setPosition({ win.width * 0.5f, win.height * 0.5f });
         m_mainLayer->addChild(bg);
 
-        auto title = CCLabelBMFont::create("Reverse Secret", "goldFont.fnt");
-        title->setPosition({ win.width * 0.5f, win.height * 0.5f + 64.0f });
-        title->setScale(0.75f);
+        const char* titleStr = (idx == 0) ? "1. Reverse Madness" : "2. Off-Track Ceiling";
+        auto title = CCLabelBMFont::create(titleStr, "goldFont.fnt");
+        title->setScale(0.62f);
+        title->setPosition({ win.width * 0.5f, win.height * 0.5f + 98.0f });
         m_mainLayer->addChild(title);
 
-        auto msg1 = CCLabelBMFont::create("You clicked on a toggle orb, which activated a secret.", "bigFont.fnt");
-        msg1->setScale(0.32f);
-        msg1->setPosition({ win.width * 0.5f, win.height * 0.5f + 18.0f });
-        m_mainLayer->addChild(msg1);
+        auto box = cocos2d::extension::CCScale9Sprite::create("square02b_001.png");
+        box->setContentSize({ 344.0f, 142.0f });
+        box->setColor({ 18, 28, 52 });
+        box->setOpacity(220);
+        box->setPosition({ win.width * 0.5f, win.height * 0.5f + 4.0f });
+        m_mainLayer->addChild(box);
 
-        auto msg2 = CCLabelBMFont::create("Do you want to confirm the click ?", "bigFont.fnt");
-        msg2->setScale(0.35f);
-        msg2->setPosition({ win.width * 0.5f, win.height * 0.5f - 4.0f });
-        m_mainLayer->addChild(msg2);
+        float clipX = win.width * 0.5f - 164.0f;
+        float clipY = win.height * 0.5f - 62.0f;
+        float clipW = 328.0f;
+        float clipH = 132.0f;
+        auto stencil = CCLayerColor::create({ 255, 255, 255, 255 }, clipW, clipH);
+        stencil->setPosition({ clipX, clipY });
+        auto clip = CCClippingNode::create(stencil);
+        m_mainLayer->addChild(clip, 5);
 
-        auto menu = CCMenu::create();
-        menu->setPosition({ 0.0f, 0.0f });
-        m_mainLayer->addChild(menu);
+        std::string txt = (idx == 0)
+            ? "LEVEL: Stereo Madness (Level 1)\n\n"
+              "HOW TO TRIGGER:\n"
+              "1. Make sure Reverse Madness is checked [V].\n"
+              "2. Complete Stereo Madness normally up to 100%.\n"
+              "3. On the LEVEL COMPLETE! stats screen, press the\n"
+              "   new Rewind button (<<) next to the green buttons!\n\n"
+              "WHAT HAPPENS:\n"
+              "A white flash and a giant << rewind wipe sweep\n"
+              "from right to left, pulling the end wall, the win\n"
+              "sound, the music, and your player backwards!\n"
+              "Play the entire level in reverse facing LEFT\n"
+              "while a blinking << icon tracks your rewind!"
+            : "LEVEL: Back on Track (Level 2)\n\n"
+              "HOW TO TRIGGER:\n"
+              "1. Make sure Off-Track Ceiling is checked [V].\n"
+              "2. Around 35% (before the first ship portal), jump\n"
+              "   early so you clear the yellow jump pad without\n"
+              "   touching it!\n\n"
+              "WHAT HAPPENS:\n"
+              "Gravity flips upward into a hidden golden ceiling\n"
+              "route high above the normal track, returning you\n"
+              "safely to the main path at 75%!";
 
-        auto yesSpr = ButtonSprite::create("YES", 90, true, "goldFont.fnt", "GJ_button_01.png", 30.0f, 0.8f);
-        auto yesBtn = CCMenuItemSpriteExtra::create(yesSpr, this, menu_selector(ReverseConfirmPopup::onYes));
-        yesBtn->setPosition({ win.width * 0.5f - 68.0f, win.height * 0.5f - 54.0f });
-        menu->addChild(yesBtn);
+        m_bodyLbl = CCLabelBMFont::create(txt.c_str(), "bigFont.fnt");
+        m_bodyLbl->setAnchorPoint({ 0.0f, 1.0f });
+        m_bodyLbl->setScale(0.31f);
+        float textH = m_bodyLbl->getContentSize().height * 0.31f;
+        m_baseY = clipY + clipH - 6.0f;
+        m_minY = m_baseY;
+        m_maxY = m_baseY + std::max(0.0f, textH - clipH + 16.0f);
+        m_bodyLbl->setPosition({ clipX + 6.0f, m_baseY });
+        clip->addChild(m_bodyLbl);
 
-        auto noSpr = ButtonSprite::create("NO", 90, true, "goldFont.fnt", "GJ_button_06.png", 30.0f, 0.8f);
-        auto noBtn = CCMenuItemSpriteExtra::create(noSpr, this, menu_selector(ReverseConfirmPopup::onNo));
-        noBtn->setPosition({ win.width * 0.5f + 68.0f, win.height * 0.5f - 54.0f });
-        menu->addChild(noBtn);
+        m_buttonMenu = CCMenu::create();
+        m_buttonMenu->setPosition({ 0.0f, 0.0f });
+        m_mainLayer->addChild(m_buttonMenu, 10);
 
-        m_mainLayer->runAction(CCEaseBackOut::create(CCMoveTo::create(0.32f, { 0.0f, 0.0f })));
+        auto okSpr = ButtonSprite::create("OK", 54, true, "goldFont.fnt", "GJ_button_01.png", 28.0f, 0.55f);
+        auto okBtn = CCMenuItemSpriteExtra::create(okSpr, this, menu_selector(MainSecretViewPopup::onClose));
+        okBtn->setPosition({ win.width * 0.5f, win.height * 0.5f - 92.0f });
+        m_buttonMenu->addChild(okBtn);
         return true;
     }
 
-    void closeWithChoice(bool yes) {
-        auto win = CCDirector::sharedDirector()->getWinSize();
-        m_mainLayer->runAction(CCSequence::create(
-            CCEaseBackIn::create(CCMoveTo::create(0.28f, { 0.0f, win.height })),
-            CCCallFunc::create(this, callfunc_selector(ReverseConfirmPopup::finishClose)),
-            nullptr
-        ));
-        if (m_callback) m_callback(yes);
+    bool scrollWheel(float y, float x) override {
+        if (!m_bodyLbl) return false;
+        float ny = std::clamp(m_bodyLbl->getPositionY() - y * 0.65f, m_minY, m_maxY);
+        m_bodyLbl->setPositionY(ny);
+        return true;
     }
 
-    void finishClose() { this->removeFromParentAndCleanup(true); }
-    void onYes(CCObject*) { closeWithChoice(true); }
-    void onNo(CCObject*) { closeWithChoice(false); }
-    void keyBackClicked() override {}
-
+    void onClose(CCObject*) {
+        auto cb = m_onBack;
+        this->removeFromParentAndCleanup(true);
+        if (cb) cb();
+    }
 public:
-    static ReverseConfirmPopup* create(std::function<void(bool)> cb) {
-        auto ret = new ReverseConfirmPopup();
-        if (ret && ret->init(std::move(cb))) { ret->autorelease(); return ret; }
-        CC_SAFE_DELETE(ret);
-        return nullptr;
+    static MainSecretViewPopup* create(int idx, std::function<void()> onBack) {
+        auto r = new MainSecretViewPopup();
+        if (r && r->init(idx, onBack)) { r->autorelease(); return r; }
+        CC_SAFE_DELETE(r); return nullptr;
     }
 };
-static int countFoundSecrets() {
-    int count = 0;
-    if (Mod::get()->getSavedValue<bool>("secret_dry_out", false)) count++;
-    return count;
-}
+class MainLevelsSecretsPopup : public FLAlertLayer {
+protected:
+    CCLayer* m_listLayer = nullptr;
+    CCMenu* m_scrollMenu = nullptr;
+    CCMenuItemSpriteExtra* m_chkRev = nullptr;
+    CCMenuItemSpriteExtra* m_chkOff = nullptr;
+    float m_baseX = 0.0f;
+    float m_baseY = 0.0f;
+    float m_minY = 0.0f;
+    float m_maxY = 0.0f;
+    float m_yRev = 0.0f;
+    float m_yOff = 0.0f;
 
+    bool init() {
+        if (!FLAlertLayer::init(150)) return false;
+        this->setMouseEnabled(true);
+        auto win = CCDirector::sharedDirector()->getWinSize();
 
-class $modify(SecretsMenuHook, LevelSelectLayer) {
+        auto bg = cocos2d::extension::CCScale9Sprite::create("GJ_square01.png");
+        bg->setContentSize({ 410.0f, 258.0f });
+        bg->setPosition({ win.width * 0.5f, win.height * 0.5f });
+        m_mainLayer->addChild(bg);
+
+        auto title = CCLabelBMFont::create("Main Levels - Secrets", "goldFont.fnt");
+        title->setScale(0.66f);
+        title->setPosition({ win.width * 0.5f, win.height * 0.5f + 111.0f });
+        m_mainLayer->addChild(title);
+
+        auto frame = cocos2d::extension::CCScale9Sprite::create("square02b_001.png");
+        frame->setContentSize({ 382.0f, 204.0f });
+        frame->setColor({ 16, 32, 64 });
+        frame->setOpacity(210);
+        frame->setPosition({ win.width * 0.5f, win.height * 0.5f - 10.0f });
+        m_mainLayer->addChild(frame);
+
+        float clipW = 374.0f;
+        float clipH = 196.0f;
+        m_baseX = win.width * 0.5f - clipW * 0.5f;
+        m_baseY = win.height * 0.5f - 10.0f - clipH * 0.5f;
+
+        auto stencil = CCLayerColor::create({ 255, 255, 255, 255 }, clipW, clipH);
+        stencil->setPosition({ m_baseX, m_baseY });
+        auto clip = CCClippingNode::create(stencil);
+        m_mainLayer->addChild(clip, 5);
+
+        const char* levels[22] = {
+            "1. Stereo Madness", "2. Back on Track", "3. Polargeist", "4. Dry Out",
+            "5. Base After Base", "6. Cant Let Go", "7. Jumper", "8. Time Machine",
+            "9. Cycles", "10. xStep", "11. Clutterfunk", "12. Theory of Everything",
+            "13. Electroman Adventures", "14. Clubstep", "15. Electrodynamix", "16. Hexagon Force",
+            "17. Blast Processing", "18. Theory of Everything 2", "19. Geometrical Dominator",
+            "20. Deadlocked", "21. Fingerdash", "22. Dash"
+        };
+
+        float contentH = 2.0f * 58.0f + 20.0f * 36.0f + 16.0f;
+        m_minY = clipH - contentH;
+        m_maxY = 0.0f;
+
+        m_listLayer = CCLayer::create();
+        m_listLayer->setContentSize({ clipW, contentH });
+        m_listLayer->setPosition({ m_baseX, m_baseY + m_minY });
+        clip->addChild(m_listLayer);
+
+        m_scrollMenu = CCMenu::create();
+        m_scrollMenu->setTouchEnabled(true);
+        m_scrollMenu->setPosition({ 0.0f, 0.0f });
+        m_listLayer->addChild(m_scrollMenu, 10);
+
+        float cy = contentH - 12.0f;
+        for (int i = 0; i < 22; ++i) {
+            auto hdr = CCLabelBMFont::create(levels[i], "goldFont.fnt");
+            hdr->setAnchorPoint({ 0.0f, 0.5f });
+            hdr->setScale(0.42f);
+            hdr->setPosition({ 10.0f, cy });
+            m_listLayer->addChild(hdr);
+
+            if (i == 0 || i == 1) {
+                float rowY = cy - 23.0f;
+                if (i == 0) m_yRev = rowY; else m_yOff = rowY;
+                auto card = cocos2d::extension::CCScale9Sprite::create("square02b_001.png");
+                card->setContentSize({ 358.0f, 30.0f });
+                card->setColor({ 10, 18, 36 });
+                card->setOpacity(215);
+                card->setPosition({ clipW * 0.5f, rowY });
+                m_listLayer->addChild(card);
+
+                auto sName = CCLabelBMFont::create(i == 0 ? "Reverse Madness" : "Off-Track Ceiling", "bigFont.fnt");
+                sName->setAnchorPoint({ 0.0f, 0.5f });
+                sName->setScale(0.35f);
+                sName->setPosition({ 18.0f, rowY });
+                m_listLayer->addChild(sName);
+
+                auto vSpr = ButtonSprite::create("VIEW", 44, true, "bigFont.fnt", "GJ_button_04.png", 20.0f, 0.38f);
+                auto vBtn = CCMenuItemSpriteExtra::create(vSpr, this, i == 0 ? menu_selector(MainLevelsSecretsPopup::onViewRev) : menu_selector(MainLevelsSecretsPopup::onViewOff));
+                vBtn->setPosition({ 326.0f, rowY });
+                m_scrollMenu->addChild(vBtn);
+                cy -= 58.0f;
+            } else {
+                auto none = CCLabelBMFont::create("Nothing yet...", "bigFont.fnt");
+                none->setAnchorPoint({ 0.0f, 0.5f });
+                none->setScale(0.28f);
+                none->setColor({ 175, 185, 210 });
+                none->setPosition({ 18.0f, cy - 15.0f });
+                m_listLayer->addChild(none);
+                cy -= 36.0f;
+            }
+        }
+
+        m_buttonMenu = CCMenu::create();
+        m_buttonMenu->setPosition({ 0.0f, 0.0f });
+        m_mainLayer->addChild(m_buttonMenu, 15);
+        auto closeSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png");
+        closeSpr->setScale(0.82f);
+        auto closeBtn = CCMenuItemSpriteExtra::create(closeSpr, this, menu_selector(MainLevelsSecretsPopup::onClose));
+        closeBtn->setPosition({ win.width * 0.5f - 202.0f, win.height * 0.5f + 126.0f });
+        m_buttonMenu->addChild(closeBtn);
+
+        refreshChecks();
+        return true;
+    }
+
+    bool scrollWheel(float y, float x) override {
+        if (!m_listLayer) return false;
+        float ny = std::clamp(m_listLayer->getPositionY() + y * 0.65f, m_baseY + m_minY, m_baseY + m_maxY);
+        m_listLayer->setPositionY(ny);
+        return true;
+    }
+
+    void refreshChecks() {
+        if (m_chkRev) { m_chkRev->removeFromParent(); m_chkRev = nullptr; }
+        if (m_chkOff) { m_chkOff->removeFromParent(); m_chkOff = nullptr; }
+        auto s1 = CCSprite::createWithSpriteFrameName(isRevMadnessOn() ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png");
+        s1->setScale(0.65f);
+        m_chkRev = CCMenuItemSpriteExtra::create(s1, this, menu_selector(MainLevelsSecretsPopup::onTogRev));
+        m_chkRev->setPosition({ 278.0f, m_yRev });
+        m_scrollMenu->addChild(m_chkRev);
+
+        auto s2 = CCSprite::createWithSpriteFrameName(isOffTrackOn() ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png");
+        s2->setScale(0.65f);
+        m_chkOff = CCMenuItemSpriteExtra::create(s2, this, menu_selector(MainLevelsSecretsPopup::onTogOff));
+        m_chkOff->setPosition({ 278.0f, m_yOff });
+        m_scrollMenu->addChild(m_chkOff);
+    }
+
+    void onTogRev(CCObject*) { toggleRevMadness(); refreshChecks(); }
+    void onTogOff(CCObject*) { toggleOffTrack(); refreshChecks(); }
+    void onViewRev(CCObject*) { MainSecretViewPopup::create(0, [=]() { refreshChecks(); })->show(); }
+    void onViewOff(CCObject*) { MainSecretViewPopup::create(1, [=]() { refreshChecks(); })->show(); }
+    void onClose(CCObject*) { this->keyBackClicked(); }
+public:
+    static MainLevelsSecretsPopup* create() {
+        auto r = new MainLevelsSecretsPopup();
+        if (r && r->init()) { r->autorelease(); return r; }
+        CC_SAFE_DELETE(r); return nullptr;
+    }
+};
+class $modify(MainSecretsMenuHook, LevelSelectLayer) {
     bool init(int page) {
         if (!LevelSelectLayer::init(page)) return false;
         auto win = CCDirector::sharedDirector()->getWinSize();
-        auto label = CCLabelBMFont::create(
-            fmt::format("Secrets Found: {}/22", countFoundSecrets()).c_str(),
-            "goldFont.fnt"
-        );
-        label->setScale(0.45f);
-        label->setPosition({ win.width * 0.5f, win.height - 20.0f });
-        label->setZOrder(50);
-        this->addChild(label);
+        auto menu = CCMenu::create();
+        menu->setPosition({ 0.0f, 0.0f });
+        this->addChild(menu, 25);
+        std::string str = fmt::format("Secrets Found: {}/22", countFoundMainSecrets());
+        auto lbl = CCLabelBMFont::create(str.c_str(), "goldFont.fnt");
+        lbl->setScale(0.46f);
+        auto btn = CCMenuItemSpriteExtra::create(lbl, this, menu_selector(MainSecretsMenuHook::onOpenSecrets));
+        btn->setPosition({ win.width * 0.5f, win.height - 18.0f });
+        menu->addChild(btn);
         return true;
     }
+    void onOpenSecrets(CCObject*) { MainLevelsSecretsPopup::create()->show(); }
 };
 
-class $modify(StereoReversePlayHook, PlayLayer) {
-    struct Fields {
-        bool m_isReverseEligible = false;
-        bool m_isOfficialSM = false;
-        int m_activeLevelId = 0;
-        std::vector<RewindFrame> m_history;
-        int m_state = 0;
-        float m_timer = 0.0f;
-        float m_rewindCursor = 0.0f;
-        float m_realMaxX = 0.0f;
-        CCNode* m_completeTextNode = nullptr;
-    };
-
-    void configureGroup2ReverseCourse() {
-        this->toggleGroup(2, true);
-        if (!m_fields->m_isOfficialSM) return;
-        if (m_objects) {
-            for (int i = 0; i < m_objects->count(); ++i) {
-                auto obj = typeinfo_cast<GameObject*>(m_objects->objectAtIndex(i));
-                if (!obj) continue;
-                int id = obj->m_objectID;
-                if (id == 12 || id == 13) {
-                    obj->addToGroup(2);
-                    obj->setPosition({ obj->getPositionX() + 90.0f, obj->getPositionY() + 15.0f });
-                }
-            }
-        }
+class $modify(RewindEndLevelHook, EndLevelLayer) {
+    void customSetup() {
+        EndLevelLayer::customSetup();
+        if (!m_playLayer || !m_playLayer->m_level) return;
+        if (m_playLayer->m_level->m_levelID != 1 || !isRevMadnessOn()) return;
+        auto win = CCDirector::sharedDirector()->getWinSize();
+        auto menu = CCMenu::create();
+        menu->setPosition({ 0.0f, 0.0f });
+        m_mainLayer->addChild(menu, 50);
+        auto revSpr = ButtonSprite::create("<<", 36, true, "bigFont.fnt", "GJ_button_05.png", 34.0f, 0.65f);
+        auto revBtn = CCMenuItemSpriteExtra::create(revSpr, this, menu_selector(RewindEndLevelHook::onPressRewind));
+        revBtn->setPosition({ win.width * 0.5f, win.height * 0.5f - 102.0f });
+        menu->addChild(revBtn);
     }
-
-    bool init(GJGameLevel* level, bool useReplay) {
-
-        if (!PlayLayer::init(level, useReplay)) return false;
-        if (!level) return true;
-        std::string name = level->m_levelName;
-        bool isDryOut = (level->m_levelID == 4 || name == "Dry Out" || name == "Secret Dry Out");
-        if (isDryOut) {
-            m_fields->m_isReverseEligible = true;
-            m_fields->m_isOfficialSM = false;
-            m_fields->m_activeLevelId = 4;
-        }
-        if (m_objects) {
-            for (int i = 0; i < m_objects->count(); ++i) {
-                if (auto obj = typeinfo_cast<GameObject*>(m_objects->objectAtIndex(i))) {
-                    if (obj->getPositionX() > m_fields->m_realMaxX) m_fields->m_realMaxX = obj->getPositionX();
-                }
-            }
-        }
-
-        return true;
-    }
-
-    void resetRewindState() {
-        g_orbGroup1Clicked = false;
-        g_triggerGroup2Now = false;
-        m_fields->m_history.clear();
-        m_fields->m_state = 0;
-        m_fields->m_timer = 0.0f;
-        m_fields->m_rewindCursor = 0.0f;
-        m_fields->m_completeTextNode = nullptr;
-        if (m_player1) {
-            m_player1->m_isGoingLeft = false;
-            m_player1->setFlipX(false);
-        }
-    }
-
-    void resetLevel() { resetRewindState(); PlayLayer::resetLevel(); }
-    void onQuit() { resetRewindState(); PlayLayer::onQuit(); }
-    void triggerReverseSequence() {
-        if (m_fields->m_state != 0) return;
-        m_fields->m_state = 1;
-        m_fields->m_timer = 1.0f;
-        if (auto children = this->getChildren()) {
-            for (int i = children->count() - 1; i >= 0; --i) {
-                auto node = static_cast<CCNode*>(children->objectAtIndex(i));
-                if (node && node->getZOrder() >= 10 && node != m_player1) {
-                    m_fields->m_completeTextNode = node;
-                    break;
-                }
-            }
-        }
-    }
-
-    void showCompleteText() {
-        PlayLayer::showCompleteText();
-        if (g_orbGroup1Clicked && m_fields->m_isReverseEligible) {
-            triggerReverseSequence();
-        }
-    }
-
-    void showEndLayer() {
-        if (g_orbGroup1Clicked && m_fields->m_isReverseEligible && m_fields->m_state != 99) {
-            triggerReverseSequence();
-            return;
-        }
-        PlayLayer::showEndLayer();
-    }
-
-    void startFullRewind() {
-        if (m_fields->m_activeLevelId == 4) {
-            Mod::get()->setSavedValue("secret_dry_out", true);
-        }
-        m_fields->m_state = 3;
-        m_fields->m_timer = 0.35f;
-        if (auto fmod = FMODAudioEngine::sharedEngine()) fmod->playEffect("sfx_endStart_02_rev.ogg"_spr);
-        if (m_fields->m_completeTextNode) {
-            m_fields->m_completeTextNode->stopAllActions();
-            m_fields->m_completeTextNode->runAction(CCSequence::create(CCEaseBackIn::create(CCScaleTo::create(0.32f, 0.0f)), CCHide::create(), nullptr));
-        }
-    }
-
+    void onPressRewind(CCObject*) { g_triggerEndRewind = true; this->removeFromParentAndCleanup(true); }
+};
+class $modify(MainSecretsPlayHook, PlayLayer) {
+    struct Fields { int m_activeLevelId = 0; int m_state = 0; std::vector<RewindFrame> m_history; float m_rewindCursor = 0.0f; float m_timer = 0.0f; float m_realMaxX = 0.0f; CCLabelBMFont* m_hudRewindBadge = nullptr; bool m_offTrackTriggered = false; };
+    void reverseLevelTriggers() { this->toggleGroup(2, true); if (!m_objects) return; for (int i = 0; i < (int)m_objects->count(); ++i) { auto obj = static_cast<GameObject*>(m_objects->objectAtIndex(i)); if (!obj) continue; if (obj->m_objectID == 12 || obj->m_objectID == 13) obj->setFlipX(true); if (obj->m_objectID == 10 || obj->m_objectID == 11) obj->flipGravity(true); } }
+    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) { if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false; m_fields->m_activeLevelId = level ? level->m_levelID : 0; m_fields->m_state = 0; m_fields->m_history.clear(); m_fields->m_timer = 0.0f; m_fields->m_realMaxX = 0.0f; m_fields->m_offTrackTriggered = false; g_triggerEndRewind = false; if (m_objects) { for (int i = 0; i < (int)m_objects->count(); ++i) { auto obj = static_cast<GameObject*>(m_objects->objectAtIndex(i)); if (obj && obj->getPositionX() > m_fields->m_realMaxX) m_fields->m_realMaxX = obj->getPositionX(); } } return true; }
+    void resetLevel() { m_fields->m_state = 0; m_fields->m_history.clear(); m_fields->m_timer = 0.0f; m_fields->m_offTrackTriggered = false; g_triggerEndRewind = false; if (m_fields->m_hudRewindBadge) { m_fields->m_hudRewindBadge->removeFromParent(); m_fields->m_hudRewindBadge = nullptr; } if (m_player1) { m_player1->m_isGoingLeft = false; m_player1->setFlipX(false); } PlayLayer::resetLevel(); }
+    void startReverseWipe() { m_fields->m_state = 2; m_fields->m_timer = 0.0f; Mod::get()->setSavedValue("found_rev_madness", true); FMODAudioEngine::sharedEngine()->playEffect("sfx_endStart_02_rev.ogg"); auto win = CCDirector::sharedDirector()->getWinSize(); auto flash = CCLayerColor::create({ 255, 255, 255, 245 }, win.width, win.height); this->addChild(flash, 1005); flash->runAction(CCSequence::create(CCFadeOut::create(0.65f), CCRemoveSelf::create(), nullptr)); auto wipe = CCLabelBMFont::create("<<", "bigFont.fnt"); wipe->setScale(7.5f); wipe->setColor({ 120, 235, 255 }); wipe->setPosition({ win.width + 180.0f, win.height * 0.5f }); this->addChild(wipe, 1004); wipe->runAction(CCSequence::create(CCMoveTo::create(0.85f, { -220.0f, win.height * 0.5f }), CCRemoveSelf::create(), nullptr)); auto badge = CCLabelBMFont::create("<<", "bigFont.fnt"); badge->setScale(0.75f); badge->setColor({ 90, 235, 255 }); badge->setPosition({ win.width - 28.0f, 22.0f }); this->addChild(badge, 999); badge->runAction(CCRepeatForever::create(CCSequence::create(CCFadeTo::create(0.32f, 70), CCFadeTo::create(0.32f, 255), nullptr))); m_fields->m_hudRewindBadge = badge; }
     void postUpdate(float dt) {
-        if (!m_fields->m_isReverseEligible || !m_player1) { PlayLayer::postUpdate(dt); return; }
-        if (g_triggerGroup2Now) { g_triggerGroup2Now = false; this->configureGroup2ReverseCourse(); }
-
-        if (m_fields->m_state == 0) {
-            PlayLayer::postUpdate(dt);
-            unsigned int ms = 0;
-            if (auto fmod = FMODAudioEngine::sharedEngine()) ms = fmod->getMusicTimeMS(0);
-            m_fields->m_history.push_back({ m_player1->getPositionX(), m_player1->getPositionY(), m_player1->getRotation(), m_player1->m_isUpsideDown, m_player1->m_isShip, ms });
-            return;
-        }
-        if (m_fields->m_state == 1) {
-            m_fields->m_timer -= dt;
-            if (m_fields->m_timer <= 0.0f) {
-                m_fields->m_state = 2;
-                auto pop = ReverseConfirmPopup::create([this](bool confirmed) {
-                    if (!confirmed) { m_fields->m_state = 99; this->showEndLayer(); }
-                    else { this->startFullRewind(); }
-                });
-                if (pop) { pop->setZOrder(1000); this->addChild(pop); }
-            }
-            return;
-        }
-        if (m_fields->m_state == 2) return;
-        if (m_fields->m_state == 3) {
-            m_fields->m_timer -= dt;
-            if (m_fields->m_timer <= 0.0f) {
-                m_fields->m_state = 4;
-                m_fields->m_timer = 1.15f;
-                m_fields->m_rewindCursor = static_cast<float>(m_fields->m_history.size()) - 1.0f;
-                this->m_hasCompletedLevel = false;
-                m_player1->setVisible(true);
-                m_player1->setFlipX(true);
-                if (auto fmod = FMODAudioEngine::sharedEngine()) {
-                    const char* revTrack = (m_fields->m_activeLevelId == 4) ? "04_DryOut_rev.mp3"_spr : "01_StereoMadness_rev.mp3"_spr;
-                    fmod->playMusic(revTrack, false, 0.0f, 0);
-                    unsigned int endMS = m_fields->m_history.empty() ? 0 : m_fields->m_history.back().musicMS;
-                    unsigned int totalMS = fmod->getMusicLengthMS(0);
-                    if (totalMS > endMS) fmod->setMusicTimeMS(totalMS - endMS, true, 0);
-                }
-            }
-            return;
-        }
-        if (m_fields->m_state == 4) {
-            m_fields->m_timer -= dt;
-            m_fields->m_rewindCursor -= dt * 60.0f;
-            int idx = static_cast<int>(m_fields->m_rewindCursor);
-            if (m_fields->m_timer > 0.0f && idx > 0 && !m_fields->m_history.empty()) {
-                const auto& f = m_fields->m_history[std::min(idx, static_cast<int>(m_fields->m_history.size()) - 1)];
-                m_player1->setPosition({ f.x, f.y });
-                m_player1->m_position = CCPoint(f.x, f.y);
-                m_player1->setRotation(f.rotation);
-                m_player1->setFlipX(true);
-                this->m_gameState.m_cameraPosition.x = std::max(0.0f, f.x - 140.0f);
-            } else {
-                m_fields->m_state = 5;
-                m_player1->m_isGoingLeft = true;
-                m_player1->setFlipX(true);
-            }
-            return;
-        }
-        if (m_fields->m_state == 5) {
-            PlayLayer::postUpdate(dt);
-            m_player1->setFlipX(true);
-            float curX = m_player1->getPositionX();
-            if (m_fields->m_realMaxX > 300.0f) {
-                float revPct = std::clamp((curX / m_fields->m_realMaxX) * 100.0f, 0.0f, 100.0f);
-                if (m_percentageLabel) m_percentageLabel->setString(fmt::format("{:.2f}%", revPct).c_str());
-                // Barre de progression mise a jour via m_percentageLabel
-            }
-            if (curX <= 65.0f) {
-                m_fields->m_state = 6;
-                m_fields->m_timer = 0.55f;
-                if (auto fmod = FMODAudioEngine::sharedEngine()) {
-                    fmod->stopAllMusic(true);
-                    fmod->playEffect("sfx_playSound_01_rev.ogg"_spr);
-                }
-            }
-            return;
-        }
-        if (m_fields->m_state == 6) {
-            m_fields->m_timer -= dt;
-            if (m_fields->m_timer <= 0.0f) { m_fields->m_state = 99; this->onQuit(); }
-        }
+        if (g_triggerEndRewind && m_fields->m_state == 0) { g_triggerEndRewind = false; startReverseWipe(); return; }
+        if (m_fields->m_state == 0) { PlayLayer::postUpdate(dt); if (m_fields->m_activeLevelId == 1 && m_player1) { auto fmod = FMODAudioEngine::sharedEngine(); unsigned int ms = fmod ? fmod->getMusicTimeMS(0) : 0; m_fields->m_history.push_back({ m_player1->getPositionX(), m_player1->getPositionY(), m_player1->getRotation(), m_player1->m_isUpsideDown, m_player1->m_isShip, ms }); } if (m_fields->m_activeLevelId == 2 && isOffTrackOn() && m_player1) { float px = m_player1->getPositionX(); float py = m_player1->getPositionY(); if (!m_fields->m_offTrackTriggered && px >= 3350.0f && px <= 3680.0f && py >= 145.0f) { m_fields->m_offTrackTriggered = true; Mod::get()->setSavedValue("found_off_track", true); FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg"); m_player1->flipGravity(true, true); auto win = CCDirector::sharedDirector()->getWinSize(); auto flash = CCLayerColor::create({ 255, 225, 60, 185 }, win.width, win.height); this->addChild(flash, 995); flash->runAction(CCSequence::create(CCFadeOut::create(0.6f), CCRemoveSelf::create(), nullptr)); auto banner = CCLabelBMFont::create("SECRET FOUND: OFF-TRACK CEILING!", "goldFont.fnt"); banner->setScale(0.55f); banner->setPosition({ win.width * 0.5f, win.height * 0.72f }); this->addChild(banner, 999); banner->runAction(CCSequence::create(CCDelayTime::create(1.8f), CCRemoveSelf::create(), nullptr)); } else if (m_fields->m_offTrackTriggered && px < 7600.0f) { if (m_player1->getPositionY() > 385.0f) m_player1->setPositionY(385.0f); } else if (m_fields->m_offTrackTriggered && px >= 7600.0f) { m_fields->m_offTrackTriggered = false; m_player1->flipGravity(false, true); } } return; }
+        if (m_fields->m_state == 2) { m_fields->m_timer += dt; if (m_fields->m_timer >= 0.85f) { m_fields->m_state = 4; m_fields->m_timer = 0.0f; m_fields->m_rewindCursor = (float)m_fields->m_history.size() - 1.0f; reverseLevelTriggers(); auto fmod = FMODAudioEngine::sharedEngine(); if (fmod) { fmod->stopAllMusic(true); fmod->playMusic("StereoMadness_rev.mp3", false, 0.0f, 0); unsigned int endMS = m_fields->m_history.empty() ? 0 : m_fields->m_history.back().musicMS; unsigned int totalMS = fmod->getMusicLengthMS(0); if (totalMS > endMS) fmod->setMusicTimeMS(totalMS - endMS, true, 0); } } return; }
+        if (m_fields->m_state == 4) { m_fields->m_timer += dt; m_fields->m_rewindCursor -= dt * 60.0f; int idx = static_cast<int>(m_fields->m_rewindCursor); if (idx > 0 && !m_fields->m_history.empty()) { auto const& f = m_fields->m_history[std::min(idx, (int)m_fields->m_history.size() - 1)]; m_player1->setPosition({ f.x, f.y }); m_player1->m_position = CCPoint{ f.x, f.y }; m_player1->setRotation(f.rotation); m_player1->setFlipX(true); m_player1->m_isGoingLeft = true; m_gameState.m_cameraPosition = CCPoint{ std::max(0.0f, f.x - 140.0f), 6.0f }; if (m_percentageLabel && m_fields->m_realMaxX > 0.0f) { float revPct = std::clamp((f.x / m_fields->m_realMaxX) * 100.0f, 0.0f, 100.0f); m_percentageLabel->setString(fmt::format("{:.2f}%", revPct).c_str()); } } else { m_fields->m_state = 6; m_fields->m_timer = 0.0f; auto fmod = FMODAudioEngine::sharedEngine(); if (fmod) { fmod->stopAllMusic(true); fmod->playEffect("sfx_playSound_01_rev.ogg"); } } return; }
+        if (m_fields->m_state == 6) { m_fields->m_timer += dt; if (m_fields->m_timer >= 0.45f) { m_fields->m_state = 99; this->onQuit(); } }
     }
 };
