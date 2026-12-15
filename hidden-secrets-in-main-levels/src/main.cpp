@@ -322,16 +322,16 @@ class $modify(RewindEndLevelHook, EndLevelLayer) {
         auto menu = CCMenu::create();
         menu->setPosition({ 0.0f, 0.0f });
         m_mainLayer->addChild(menu, 50);
-                auto revNode = CCNode::create();
-        revNode->setContentSize({ 54.0f, 42.0f });
-        auto a1 = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png");
-        a1->setColor({ 115, 245, 40 }); a1->setScale(0.95f); a1->setPosition({ 20.0f, 21.0f });
-        auto a2 = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png");
-        a2->setColor({ 115, 245, 40 }); a2->setScale(0.95f); a2->setPosition({ 36.0f, 21.0f });
-        revNode->addChild(a2, 1); revNode->addChild(a1, 2);
-        auto revSpr = revNode;
-        auto revBtn = CCMenuItemSpriteExtra::create(revSpr, this, menu_selector(RewindEndLevelHook::onPressRewind));
-        revBtn->setPosition({ win.width * 0.5f + 168.0f, win.height * 0.5f + 22.0f });
+                        auto arrows = CCNode::create();
+        arrows->setContentSize({ 44.0f, 32.0f });
+        auto w1 = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png"); w1->setColor({ 255, 255, 255 }); w1->setScale(0.76f); w1->setPosition({ 15.0f, 16.0f });
+        auto w2 = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png"); w2->setColor({ 255, 255, 255 }); w2->setScale(0.76f); w2->setPosition({ 29.0f, 16.0f });
+        auto y1 = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png"); y1->setColor({ 255, 220, 30 }); y1->setScale(0.64f); y1->setPosition({ 15.0f, 16.0f });
+        auto y2 = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png"); y2->setColor({ 255, 220, 30 }); y2->setScale(0.64f); y2->setPosition({ 29.0f, 16.0f });
+        arrows->addChild(w2, 1); arrows->addChild(w1, 2); arrows->addChild(y2, 3); arrows->addChild(y1, 4);
+        auto circleSpr = CircleButtonSprite::create(arrows, CircleBaseColor::Green, CircleBaseSize::Medium);
+        auto revBtn = CCMenuItemSpriteExtra::create(circleSpr, this, menu_selector(RewindEndLevelHook::onPressRewind));
+        revBtn->setPosition({ win.width * 0.5f + 132.0f, win.height * 0.5f - 28.0f });
         menu->addChild(revBtn);
     }
     void onPressRewind(CCObject*) { g_triggerEndRewind = true; this->removeFromParentAndCleanup(true); }
