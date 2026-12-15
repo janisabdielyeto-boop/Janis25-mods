@@ -322,24 +322,120 @@ class $modify(RewindEndLevelHook, EndLevelLayer) {
         auto menu = CCMenu::create();
         menu->setPosition({ 0.0f, 0.0f });
         m_mainLayer->addChild(menu, 50);
-        auto revSpr = ButtonSprite::create("<<", 36, true, "bigFont.fnt", "GJ_button_05.png", 34.0f, 0.65f);
+                auto revNode = CCNode::create();
+        revNode->setContentSize({ 54.0f, 42.0f });
+        auto a1 = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png");
+        a1->setColor({ 115, 245, 40 }); a1->setScale(0.95f); a1->setPosition({ 20.0f, 21.0f });
+        auto a2 = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png");
+        a2->setColor({ 115, 245, 40 }); a2->setScale(0.95f); a2->setPosition({ 36.0f, 21.0f });
+        revNode->addChild(a2, 1); revNode->addChild(a1, 2);
+        auto revSpr = revNode;
         auto revBtn = CCMenuItemSpriteExtra::create(revSpr, this, menu_selector(RewindEndLevelHook::onPressRewind));
-        revBtn->setPosition({ win.width * 0.5f, win.height * 0.5f - 102.0f });
+        revBtn->setPosition({ win.width * 0.5f + 168.0f, win.height * 0.5f + 22.0f });
         menu->addChild(revBtn);
     }
     void onPressRewind(CCObject*) { g_triggerEndRewind = true; this->removeFromParentAndCleanup(true); }
 };
 class $modify(MainSecretsPlayHook, PlayLayer) {
-    struct Fields { int m_activeLevelId = 0; int m_state = 0; std::vector<RewindFrame> m_history; float m_rewindCursor = 0.0f; float m_timer = 0.0f; float m_realMaxX = 0.0f; CCLabelBMFont* m_hudRewindBadge = nullptr; bool m_offTrackTriggered = false; };
+    struct Fields { int m_activeLevelId = 0; int m_state = 0; float m_timer = 0.0f; float m_realMaxX = 0.0f; float m_startRewindX = 0.0f; CCNode* m_hudRewindBadge = nullptr; bool m_offTrackTriggered = false; };
+    std::string resPath(const char* name) { return (Mod::get()->getResourcesDir() / name).string(); }
+    void keepAllObjectsVisible() { if (!m_objects) return; for (int i = 0; i < (int)m_objects->count(); ++i) { auto obj = static_cast<GameObject*>(m_objects->objectAtIndex(i)); if (obj) { obj->setVisible(true); obj->setOpacity(255); } } }
     void reverseLevelTriggers() { this->toggleGroup(2, true); if (!m_objects) return; for (int i = 0; i < (int)m_objects->count(); ++i) { auto obj = static_cast<GameObject*>(m_objects->objectAtIndex(i)); if (!obj) continue; if (obj->m_objectID == 12 || obj->m_objectID == 13) obj->setFlipX(true); if (obj->m_objectID == 10 || obj->m_objectID == 11) obj->setFlipY(true); } }
-    bool init(GJGameLevel* level, bool useReplay) { if (!PlayLayer::init(level, useReplay)) return false; m_fields->m_activeLevelId = level ? level->m_levelID : 0; m_fields->m_state = 0; m_fields->m_history.clear(); m_fields->m_timer = 0.0f; m_fields->m_realMaxX = 0.0f; m_fields->m_offTrackTriggered = false; g_triggerEndRewind = false; if (m_objects) { for (int i = 0; i < (int)m_objects->count(); ++i) { auto obj = static_cast<GameObject*>(m_objects->objectAtIndex(i)); if (obj && obj->getPositionX() > m_fields->m_realMaxX) m_fields->m_realMaxX = obj->getPositionX(); } } return true; }
-    void resetLevel() { m_fields->m_state = 0; m_fields->m_history.clear(); m_fields->m_timer = 0.0f; m_fields->m_offTrackTriggered = false; g_triggerEndRewind = false; if (m_fields->m_hudRewindBadge) { m_fields->m_hudRewindBadge->removeFromParent(); m_fields->m_hudRewindBadge = nullptr; } if (m_player1) { m_player1->m_isGoingLeft = false; m_player1->setFlipX(false); } PlayLayer::resetLevel(); }
-    void startReverseWipe() { m_fields->m_state = 2; m_fields->m_timer = 0.0f; Mod::get()->setSavedValue("found_rev_madness", true); FMODAudioEngine::sharedEngine()->playEffect("sfx_endStart_02_rev.ogg"); auto win = CCDirector::sharedDirector()->getWinSize(); auto flash = CCLayerColor::create({ 255, 255, 255, 245 }, win.width, win.height); this->addChild(flash, 1005); flash->runAction(CCSequence::create(CCFadeOut::create(0.65f), CCRemoveSelf::create(), nullptr)); auto wipe = CCLabelBMFont::create("<<", "bigFont.fnt"); wipe->setScale(7.5f); wipe->setColor({ 120, 235, 255 }); wipe->setPosition({ win.width + 180.0f, win.height * 0.5f }); this->addChild(wipe, 1004); wipe->runAction(CCSequence::create(CCMoveTo::create(0.85f, { -220.0f, win.height * 0.5f }), CCRemoveSelf::create(), nullptr)); auto badge = CCLabelBMFont::create("<<", "bigFont.fnt"); badge->setScale(0.75f); badge->setColor({ 90, 235, 255 }); badge->setPosition({ win.width - 28.0f, 22.0f }); this->addChild(badge, 999); badge->runAction(CCRepeatForever::create(CCSequence::create(CCFadeTo::create(0.32f, 70), CCFadeTo::create(0.32f, 255), nullptr))); m_fields->m_hudRewindBadge = badge; }
+    bool init(GJGameLevel* level, bool useReplay) { if (!PlayLayer::init(level, useReplay)) return false; m_fields->m_activeLevelId = level ? level->m_levelID : 0; m_fields->m_state = 0; m_fields->m_timer = 0.0f; m_fields->m_realMaxX = 0.0f; m_fields->m_offTrackTriggered = false; g_triggerEndRewind = false; if (m_objects) { for (int i = 0; i < (int)m_objects->count(); ++i) { auto obj = static_cast<GameObject*>(m_objects->objectAtIndex(i)); if (obj && obj->getPositionX() > m_fields->m_realMaxX) m_fields->m_realMaxX = obj->getPositionX(); } } return true; }
+    void resetLevel() { if (m_fields->m_state == 5) { m_fields->m_state = 0; if (m_fields->m_hudRewindBadge) { m_fields->m_hudRewindBadge->removeFromParent(); m_fields->m_hudRewindBadge = nullptr; } if (m_player1) { m_player1->m_isGoingLeft = false; m_player1->setFlipX(false); } } m_fields->m_offTrackTriggered = false; g_triggerEndRewind = false; PlayLayer::resetLevel(); }
+    void startReverseWipe() {
+        m_fields->m_state = 2; m_fields->m_timer = 0.0f;
+        m_fields->m_startRewindX = m_player1 ? m_player1->getPositionX() : m_fields->m_realMaxX;
+        Mod::get()->setSavedValue("found_rev_madness", true);
+        FMODAudioEngine::sharedEngine()->playEffect(resPath("sfx_endStart_02_rev.ogg").c_str());
+        auto win = CCDirector::sharedDirector()->getWinSize();
+
+        auto flash = CCLayerColor::create({ 255, 255, 255, 255 }, win.width, win.height);
+        this->addChild(flash, 1010);
+        flash->runAction(CCSequence::create(CCDelayTime::create(0.18f), CCFadeOut::create(0.45f), CCRemoveSelf::create(), nullptr));
+
+        auto holeStencil = CCNode::create();
+        auto h1 = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png"); h1->setScale(4.6f); h1->setPosition({ -48.0f, 0.0f });
+        auto h2 = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png"); h2->setScale(4.6f); h2->setPosition({ 48.0f, 0.0f });
+        holeStencil->addChild(h1); holeStencil->addChild(h2);
+        holeStencil->setPosition({ win.width * 0.5f, win.height * 0.5f });
+        auto clip = CCClippingNode::create(holeStencil);
+        clip->setInverted(true); clip->setAlphaThreshold(0.05f);
+        auto darkMask = CCLayerColor::create({ 10, 16, 32, 235 }, win.width, win.height);
+        clip->addChild(darkMask);
+        this->addChild(clip, 1005);
+        holeStencil->runAction(CCSequence::create(CCDelayTime::create(0.25f), CCMoveBy::create(0.22f, { 34.0f, 0.0f }), CCMoveTo::create(0.65f, { -260.0f, win.height * 0.5f }), nullptr));
+        clip->runAction(CCSequence::create(CCDelayTime::create(1.15f), CCRemoveSelf::create(), nullptr));
+
+        auto hud = CCNode::create();
+        auto b1 = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png"); b1->setColor({ 115, 245, 40 }); b1->setScale(0.62f); b1->setPosition({ -10.0f, 0.0f });
+        auto b2 = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png"); b2->setColor({ 115, 245, 40 }); b2->setScale(0.62f); b2->setPosition({ 10.0f, 0.0f });
+        hud->addChild(b2); hud->addChild(b1);
+        hud->setPosition({ win.width - 34.0f, 24.0f });
+        this->addChild(hud, 999);
+        hud->runAction(CCRepeatForever::create(CCSequence::create(CCScaleTo::create(0.32f, 1.15f), CCScaleTo::create(0.32f, 0.88f), nullptr)));
+        m_fields->m_hudRewindBadge = hud;
+    }
     void postUpdate(float dt) {
         if (g_triggerEndRewind && m_fields->m_state == 0) { g_triggerEndRewind = false; startReverseWipe(); return; }
-        if (m_fields->m_state == 0) { PlayLayer::postUpdate(dt); if (m_fields->m_activeLevelId == 1 && m_player1) { auto fmod = FMODAudioEngine::sharedEngine(); unsigned int ms = fmod ? fmod->getMusicTimeMS(0) : 0; m_fields->m_history.push_back({ m_player1->getPositionX(), m_player1->getPositionY(), m_player1->getRotation(), m_player1->m_isUpsideDown, m_player1->m_isShip, ms }); } if (m_fields->m_activeLevelId == 2 && isOffTrackOn() && m_player1) { float px = m_player1->getPositionX(); float py = m_player1->getPositionY(); if (!m_fields->m_offTrackTriggered && px >= 3350.0f && px <= 3680.0f && py >= 145.0f) { m_fields->m_offTrackTriggered = true; Mod::get()->setSavedValue("found_off_track", true); FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg"); m_player1->flipGravity(true, true); auto win = CCDirector::sharedDirector()->getWinSize(); auto flash = CCLayerColor::create({ 255, 225, 60, 185 }, win.width, win.height); this->addChild(flash, 995); flash->runAction(CCSequence::create(CCFadeOut::create(0.6f), CCRemoveSelf::create(), nullptr)); auto banner = CCLabelBMFont::create("SECRET FOUND: OFF-TRACK CEILING!", "goldFont.fnt"); banner->setScale(0.55f); banner->setPosition({ win.width * 0.5f, win.height * 0.72f }); this->addChild(banner, 999); banner->runAction(CCSequence::create(CCDelayTime::create(1.8f), CCRemoveSelf::create(), nullptr)); } else if (m_fields->m_offTrackTriggered && px < 7600.0f) { if (m_player1->getPositionY() > 385.0f) m_player1->setPositionY(385.0f); } else if (m_fields->m_offTrackTriggered && px >= 7600.0f) { m_fields->m_offTrackTriggered = false; m_player1->flipGravity(false, true); } } return; }
-        if (m_fields->m_state == 2) { m_fields->m_timer += dt; if (m_fields->m_timer >= 0.85f) { m_fields->m_state = 4; m_fields->m_timer = 0.0f; m_fields->m_rewindCursor = (float)m_fields->m_history.size() - 1.0f; reverseLevelTriggers(); auto fmod = FMODAudioEngine::sharedEngine(); if (fmod) { fmod->stopAllMusic(true); fmod->playMusic("StereoMadness_rev.mp3", false, 0.0f, 0); unsigned int endMS = m_fields->m_history.empty() ? 0 : m_fields->m_history.back().musicMS; unsigned int totalMS = fmod->getMusicLengthMS(0); if (totalMS > endMS) fmod->setMusicTimeMS(totalMS - endMS, true, 0); } } return; }
-        if (m_fields->m_state == 4) { m_fields->m_timer += dt; m_fields->m_rewindCursor -= dt * 60.0f; int idx = static_cast<int>(m_fields->m_rewindCursor); if (idx > 0 && !m_fields->m_history.empty()) { auto const& f = m_fields->m_history[std::min(idx, (int)m_fields->m_history.size() - 1)]; m_player1->setPosition({ f.x, f.y }); m_player1->m_position = CCPoint{ f.x, f.y }; m_player1->setRotation(f.rotation); m_player1->setFlipX(true); m_player1->m_isGoingLeft = true; m_gameState.m_cameraPosition = CCPoint{ std::max(0.0f, f.x - 140.0f), 6.0f }; if (m_percentageLabel && m_fields->m_realMaxX > 0.0f) { float revPct = std::clamp((f.x / m_fields->m_realMaxX) * 100.0f, 0.0f, 100.0f); m_percentageLabel->setString(fmt::format("{:.2f}%", revPct).c_str()); } } else { m_fields->m_state = 6; m_fields->m_timer = 0.0f; auto fmod = FMODAudioEngine::sharedEngine(); if (fmod) { fmod->stopAllMusic(true); fmod->playEffect("sfx_playSound_01_rev.ogg"); } } return; }
-        if (m_fields->m_state == 6) { m_fields->m_timer += dt; if (m_fields->m_timer >= 0.45f) { m_fields->m_state = 99; this->onQuit(); } }
+        if (m_fields->m_state == 0) {
+            PlayLayer::postUpdate(dt);
+            if (m_fields->m_activeLevelId == 2 && isOffTrackOn() && m_player1) {
+                float px = m_player1->getPositionX(); float py = m_player1->getPositionY();
+                if (!m_fields->m_offTrackTriggered && px >= 3350.0f && px <= 3680.0f && py >= 145.0f) {
+                    m_fields->m_offTrackTriggered = true; Mod::get()->setSavedValue("found_off_track", true);
+                    FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg"); m_player1->flipGravity(true, true);
+                    auto win = CCDirector::sharedDirector()->getWinSize();
+                    auto banner = CCLabelBMFont::create("SECRET FOUND: OFF-TRACK CEILING!", "goldFont.fnt");
+                    banner->setScale(0.55f); banner->setPosition({ win.width * 0.5f, win.height * 0.72f });
+                    this->addChild(banner, 999); banner->runAction(CCSequence::create(CCDelayTime::create(1.8f), CCRemoveSelf::create(), nullptr));
+                } else if (m_fields->m_offTrackTriggered && px < 7600.0f) {
+                    if (m_player1->getPositionY() > 385.0f) m_player1->setPositionY(385.0f);
+                } else if (m_fields->m_offTrackTriggered && px >= 7600.0f) {
+                    m_fields->m_offTrackTriggered = false; m_player1->flipGravity(false, true);
+                }
+            }
+            return;
+        }
+        if (m_fields->m_state == 2) {
+            m_fields->m_timer += dt;
+            keepAllObjectsVisible();
+            if (m_player1) {
+                float pullX = std::max(0.0f, m_fields->m_startRewindX - m_fields->m_timer * 210.0f);
+                m_player1->setPositionX(pullX); m_player1->m_position.x = pullX;
+                m_player1->setFlipX(true); m_player1->m_isGoingLeft = true;
+                m_gameState.m_cameraPosition.x = std::max(0.0f, pullX - 240.0f);
+            }
+            if (m_fields->m_timer >= 1.15f) {
+                m_fields->m_state = 5; m_fields->m_timer = 0.0f;
+                reverseLevelTriggers();
+                auto fmod = FMODAudioEngine::sharedEngine();
+                if (fmod) { fmod->stopAllMusic(true); fmod->playMusic(resPath("01_StereoMadness_rev.mp3"), false, 0.0f, 0); }
+            }
+            return;
+        }
+        if (m_fields->m_state == 5) {
+            keepAllObjectsVisible();
+            if (m_player1) { m_player1->m_isGoingLeft = true; m_player1->setFlipX(true); }
+            PlayLayer::postUpdate(dt);
+            if (m_player1) {
+                m_player1->m_isGoingLeft = true; m_player1->setFlipX(true);
+                float px = m_player1->getPositionX();
+                if (m_percentageLabel && m_fields->m_realMaxX > 0.0f) {
+                    float revPct = std::clamp((px / m_fields->m_realMaxX) * 100.0f, 0.0f, 100.0f);
+                    m_percentageLabel->setString(fmt::format("{:.2f}%", revPct).c_str());
+                }
+                if (px <= 45.0f) {
+                    m_fields->m_state = 6; m_fields->m_timer = 0.0f;
+                    auto fmod = FMODAudioEngine::sharedEngine();
+                    if (fmod) { fmod->stopAllMusic(true); fmod->playEffect(resPath("sfx_playSound_01_rev.ogg").c_str()); }
+                }
+            }
+            return;
+        }
+        if (m_fields->m_state == 6) {
+            m_fields->m_timer += dt;
+            if (m_fields->m_timer >= 0.45f) { m_fields->m_state = 99; this->onQuit(); }
+        }
     }
 };
