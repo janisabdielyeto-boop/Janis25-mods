@@ -340,7 +340,40 @@ class $modify(MainSecretsPlayHook, PlayLayer) {
     struct Fields { int m_activeLevelId = 0; int m_state = 0; float m_timer = 0.0f; float m_realMaxX = 0.0f; float m_startRewindX = 0.0f; CCNode* m_hudRewindBadge = nullptr; bool m_offTrackTriggered = false; };
     std::string resPath(const char* name) { return (Mod::get()->getResourcesDir() / name).string(); }
     void keepAllObjectsVisible() { if (!m_objects) return; for (int i = 0; i < (int)m_objects->count(); ++i) { auto obj = static_cast<GameObject*>(m_objects->objectAtIndex(i)); if (obj) { obj->setVisible(true); obj->setOpacity(255); } } }
-    void reverseLevelTriggers() { this->toggleGroup(1, true); this->toggleGroup(2, false); if (!m_objects) return; for (int i = 0; i < (int)m_objects->count(); ++i) { auto obj = static_cast<GameObject*>(m_objects->objectAtIndex(i)); if (!obj) continue; if (obj->m_objectID == 12 || obj->m_objectID == 13) obj->setFlipX(true); if (obj->m_objectID == 10 || obj->m_objectID == 11) obj->setFlipY(true); } }
+        void reverseLevelTriggers() {
+        auto gdlvl = resPath("ReverseMadness.gdlvl");
+        if (std::filesystem::exists(gdlvl)) {
+            auto raw = file::readString(gdlvl).unwrapOr("");
+            if (!raw.empty()) {
+                auto dec = ZipUtils::decompressString(raw, false, 0);
+                std::string extraObjs;
+                size_t pos = 0;
+                while (pos < dec.size()) {
+                    size_t semi = dec.find(';', pos);
+                    std::string tok = (semi == std::string::npos) ? dec.substr(pos) : dec.substr(pos, semi - pos);
+                    if (tok.rfind("1,", 0) == 0 && tok.find(",57,") != std::string::npos) { extraObjs += tok + ";"; }
+                    if (semi == std::string::npos) break;
+                    pos = semi + 1;
+                }
+                if (!extraObjs.empty()) this->createObjectsFromSetup(extraObjs);
+            }
+        }
+        this->toggleGroup(1, true);
+        this->toggleGroup(2, false);
+        if (!m_objects) return;
+        for (int i = 0; i < (int)m_objects->count(); ++i) {
+            auto obj = static_cast<GameObject*>(m_objects->objectAtIndex(i));
+            if (!obj) continue;
+            if (obj->m_objectID == 12 || obj->m_objectID == 13) obj->setFlipX(true);
+            if (obj->m_objectID == 10 || obj->m_objectID == 11) obj->setFlipY(true);
+            if (obj->m_enterEffect == 2) obj->m_enterEffect = 3;
+            else if (obj->m_enterEffect == 3) obj->m_enterEffect = 2;
+            else if (obj->m_enterEffect == 4) obj->m_enterEffect = 5;
+            else if (obj->m_enterEffect == 5) obj->m_enterEffect = 4;
+            else if (obj->m_enterEffect == 6) obj->m_enterEffect = 7;
+            else if (obj->m_enterEffect == 7) obj->m_enterEffect = 6;
+        }
+    } }
     bool init(GJGameLevel* level, bool useReplay) { if (!PlayLayer::init(level, useReplay)) return false; this->toggleGroup(1, false); this->toggleGroup(2, true); m_fields->m_activeLevelId = level ? level->m_levelID : 0; m_fields->m_state = 0; m_fields->m_timer = 0.0f; m_fields->m_realMaxX = 0.0f; m_fields->m_offTrackTriggered = false; g_triggerEndRewind = false; if (m_objects) { for (int i = 0; i < (int)m_objects->count(); ++i) { auto obj = static_cast<GameObject*>(m_objects->objectAtIndex(i)); if (obj && obj->getPositionX() > m_fields->m_realMaxX) m_fields->m_realMaxX = obj->getPositionX(); } } return true; }
     void resetLevel() { bool wasRev = (m_fields->m_state == 5); m_fields->m_offTrackTriggered = false; g_triggerEndRewind = false; PlayLayer::resetLevel(); if (wasRev && m_player1) { m_fields->m_state = 5; float endX = m_fields->m_startRewindX > 100.0f ? m_fields->m_startRewindX : m_fields->m_realMaxX; m_player1->setPosition({ endX, 165.0f }); m_player1->m_position = CCPoint{ endX, 165.0f }; m_player1->m_isLocked = false; m_levelEndAnimationStarted = false; m_player1->m_isGoingLeft = true; m_player1->setFlipX(true); m_gameState.m_cameraPosition.x = std::max(0.0f, endX - 280.0f); auto fmod = FMODAudioEngine::sharedEngine(); if (fmod) { fmod->stopAllMusic(true); fmod->playMusic(resPath("01_StereoMadness_rev.mp3"), false, 0.0f, 0); } } }
     void startReverseWipe() {
@@ -425,7 +458,7 @@ class $modify(MainSecretsPlayHook, PlayLayer) {
                     float revPct = std::clamp((px / m_fields->m_realMaxX) * 100.0f, 0.0f, 100.0f);
                     m_percentageLabel->setString(fmt::format("{:.2f}%", revPct).c_str());
                 }
-                if (px <= 45.0f) {
+                if (px <= 9650.0f && m_gameState.m_currentChannel != 99) { m_gameState.m_currentChannel = 99; if (m_background) m_background->setColor({ 241, 0, 38 }); if (m_groundLayer && m_groundLayer->m_ground1Sprite) m_groundLayer->m_ground1Sprite->setColor({ 140, 0, 30 }); } if (px <= 45.0f) {
                     m_fields->m_state = 6; m_fields->m_timer = 0.0f;
                     auto fmod = FMODAudioEngine::sharedEngine();
                     if (fmod) { fmod->stopAllMusic(true); fmod->playEffect(resPath("sfx_playSound_01_rev.ogg").c_str()); }
