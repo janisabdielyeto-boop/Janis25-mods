@@ -458,7 +458,7 @@ class $modify(MainSecretsPlayHook, PlayLayer) {
                     float revPct = std::clamp((px / m_fields->m_realMaxX) * 100.0f, 0.0f, 100.0f);
                     m_percentageLabel->setString(fmt::format("{:.2f}%", revPct).c_str());
                 }
-                if (px <= 9650.0f && m_gameState.m_currentChannel != 99) { m_gameState.m_currentChannel = 99; if (m_background) m_background->setColor({ 241, 0, 38 }); if (m_groundLayer && m_groundLayer->m_ground1Sprite) m_groundLayer->m_ground1Sprite->setColor({ 140, 0, 30 }); } if (px <= 45.0f) {
+                if (px <= 9650.0f && m_gameState.m_currentChannel != 99) { m_gameState.m_currentChannel = 99; if (m_background) m_background->setColor({ 241, 0, 38 }); if (m_groundLayer && m_groundLayer->m_ground1Sprite) m_groundLayer->m_ground1Sprite->setColor({ 140, 0, 30 }); } if (px <= 9650.0f && m_gameState.m_currentChannel != 99) { m_gameState.m_currentChannel = 99; if (m_background) m_background->setColor({ 241, 0, 38 }); if (m_groundLayer && m_groundLayer->m_ground1Sprite) m_groundLayer->m_ground1Sprite->setColor({ 140, 0, 30 }); } if (px <= 45.0f) {
                     m_fields->m_state = 6; m_fields->m_timer = 0.0f;
                     auto fmod = FMODAudioEngine::sharedEngine();
                     if (fmod) { fmod->stopAllMusic(true); fmod->playEffect(resPath("sfx_playSound_01_rev.ogg").c_str()); }
