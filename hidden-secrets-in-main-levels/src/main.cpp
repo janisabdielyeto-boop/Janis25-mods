@@ -393,7 +393,7 @@ class $modify(MainSecretsPlayHook, PlayLayer) {
                 } else if (m_fields->m_offTrackTriggered && px < 7600.0f) {
                     if (m_player1->getPositionY() > 385.0f) m_player1->setPositionY(385.0f);
                 } else if (m_fields->m_offTrackTriggered && px >= 7600.0f) {
-                    m_fields->m_offTrackTriggered = false; m_player1->flipGravity(false, true);
+                    m_fields->m_offTrackTriggered = false; m_player1->flipGravity(false, true); m_gameState.m_cameraPosition.y = 6.0f; FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
                 }
             }
             return;
