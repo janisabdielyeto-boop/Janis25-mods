@@ -26,10 +26,10 @@ struct RewindFrame {
     unsigned int musicMS;
 };
 
-static int countFoundMainSecrets() {
+static bool isPhantomVoidOn() { return Mod::get()->getSavedValue<bool>("phantom_void_on", true); } static void togglePhantomVoid() { Mod::get()->setSavedValue("phantom_void_on", !isPhantomVoidOn()); } static int countTotalCreatedSecrets() { return 3; } static int countFoundMainSecrets() {
     int c = 0;
     if (Mod::get()->getSavedValue<bool>("found_rev_madness", false)) c++;
-    if (Mod::get()->getSavedValue<bool>("found_off_track", false)) c++;
+    if (Mod::get()->getSavedValue<bool>("found_off_track", false)) c++; if (Mod::get()->getSavedValue<bool>("found_phantom_void", false)) c++;
     return c;
 }
 
@@ -54,7 +54,7 @@ protected:
         bg->setPosition({ win.width * 0.5f, win.height * 0.5f });
         m_mainLayer->addChild(bg);
 
-        const char* titleStr = (idx == 0) ? "1. Reverse Madness" : "2. Off-Track Ceiling";
+        const char* titleStr = (idx == 0) ? "1. Reverse Madness" : (idx == 1 ? "2. Off-Track Ceiling" : "3. Phantom Void");
         auto title = CCLabelBMFont::create(titleStr, "goldFont.fnt");
         title->setScale(0.62f);
         title->setPosition({ win.width * 0.5f, win.height * 0.5f + 98.0f });
@@ -185,7 +185,7 @@ protected:
             "20. Deadlocked", "21. Fingerdash", "22. Dash"
         };
 
-        float contentH = 2.0f * 58.0f + 20.0f * 36.0f + 16.0f;
+        float contentH = 3.0f * 58.0f + 19.0f * 36.0f + 16.0f;
         auto content = m_scroll->m_contentLayer;
         content->setContentSize({ clipW, contentH }); content->setAnchorPoint({ 0.0f, 0.0f }); content->setPosition({ 0.0f, 0.0f });
 
@@ -201,7 +201,7 @@ protected:
             hdr->setPosition({ 10.0f, cy });
             content->addChild(hdr);
 
-            if (i == 0 || i == 1) {
+            if (i == 0 || i == 1 || i == 5) {
                 float rowY = cy - 23.0f;
                 if (i == 0) m_yRev = rowY; else m_yOff = rowY;
                 auto card = cocos2d::extension::CCScale9Sprite::create("square02b_001.png");
@@ -211,7 +211,7 @@ protected:
                 card->setPosition({ clipW * 0.5f, rowY });
                 content->addChild(card, -1);
 
-                auto sName = CCLabelBMFont::create(i == 0 ? "Reverse Madness" : "Off-Track Ceiling", "bigFont.fnt");
+                auto sName = CCLabelBMFont::create(i == 0 ? "Reverse Madness" : (i == 1 ? "Off-Track Ceiling" : "Phantom Void"), "bigFont.fnt");
                 sName->setAnchorPoint({ 0.0f, 0.5f });
                 sName->setScale(0.35f);
                 sName->setPosition({ 18.0f, rowY });
@@ -282,7 +282,7 @@ class $modify(MainSecretsMenuHook, LevelSelectLayer) {
         auto menu = CCMenu::create();
         menu->setPosition({ 0.0f, 0.0f });
         this->addChild(menu, 25);
-        std::string str = fmt::format("Secrets Found: {}/22", countFoundMainSecrets());
+        std::string str = fmt::format("Secrets Found: {}/{}", countFoundMainSecrets(), countTotalCreatedSecrets());
         auto lbl = CCLabelBMFont::create(str.c_str(), "goldFont.fnt");
         lbl->setScale(0.46f);
         auto btn = CCMenuItemSpriteExtra::create(lbl, this, menu_selector(MainSecretsMenuHook::onOpenSecrets));
