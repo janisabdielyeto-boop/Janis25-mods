@@ -147,7 +147,7 @@ protected:
     CCMenuItemSpriteExtra* m_chkRev = nullptr;
     CCMenuItemSpriteExtra* m_chkOff = nullptr;
     float m_yRev = 0.0f;
-    float m_yOff = 0.0f;
+    float m_yOff = 0.0f; CCMenuItemSpriteExtra* m_chkPhant = nullptr; float m_yPhant = 0.0f;
 
     bool init() {
         if (!FLAlertLayer::init(150)) return false;
