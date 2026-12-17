@@ -187,7 +187,7 @@ protected:
 
         float contentH = 2.0f * 58.0f + 20.0f * 36.0f + 16.0f;
         auto content = m_scroll->m_contentLayer;
-        content->setContentSize({ clipW, contentH });
+        content->setContentSize({ clipW, contentH }); content->setAnchorPoint({ 0.0f, 0.0f }); content->setPosition({ 0.0f, 0.0f });
 
         m_scrollMenu = CCMenu::create();
         m_scrollMenu->setPosition({ 0.0f, 0.0f });
@@ -205,7 +205,7 @@ protected:
                 float rowY = cy - 23.0f;
                 if (i == 0) m_yRev = rowY; else m_yOff = rowY;
                 auto card = cocos2d::extension::CCScale9Sprite::create("square02b_001.png");
-                card->setContentSize({ 358.0f, 30.0f });
+                card->setContentSize({ 420.0f, 36.0f }); card->setScale(0.85f);
                 card->setColor({ 10, 18, 36 });
                 card->setOpacity(215);
                 card->setPosition({ clipW * 0.5f, rowY });
