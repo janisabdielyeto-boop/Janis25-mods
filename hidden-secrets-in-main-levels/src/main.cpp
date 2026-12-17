@@ -142,20 +142,15 @@ public:
 };
 class MainLevelsSecretsPopup : public FLAlertLayer {
 protected:
-    CCLayer* m_listLayer = nullptr;
+    ScrollLayer* m_scroll = nullptr;
     CCMenu* m_scrollMenu = nullptr;
     CCMenuItemSpriteExtra* m_chkRev = nullptr;
     CCMenuItemSpriteExtra* m_chkOff = nullptr;
-    float m_baseX = 0.0f;
-    float m_baseY = 0.0f;
-    float m_minY = 0.0f;
-    float m_maxY = 0.0f;
     float m_yRev = 0.0f;
     float m_yOff = 0.0f;
 
     bool init() {
         if (!FLAlertLayer::init(150)) return false;
-        this->setMouseEnabled(true);
         auto win = CCDirector::sharedDirector()->getWinSize();
 
         auto bg = cocos2d::extension::CCScale9Sprite::create("GJ_square01.png");
@@ -177,13 +172,9 @@ protected:
 
         float clipW = 374.0f;
         float clipH = 196.0f;
-        m_baseX = win.width * 0.5f - clipW * 0.5f;
-        m_baseY = win.height * 0.5f - 10.0f - clipH * 0.5f;
-
-        auto stencil = CCLayerColor::create({ 255, 255, 255, 255 }, clipW, clipH);
-        stencil->setPosition({ m_baseX, m_baseY });
-        auto clip = CCClippingNode::create(stencil);
-        m_mainLayer->addChild(clip, 5);
+        m_scroll = ScrollLayer::create({ clipW, clipH });
+        m_scroll->setPosition({ win.width * 0.5f - clipW * 0.5f, win.height * 0.5f - 10.0f - clipH * 0.5f });
+        m_mainLayer->addChild(m_scroll, 5);
 
         const char* levels[22] = {
             "1. Stereo Madness", "2. Back on Track", "3. Polargeist", "4. Dry Out",
@@ -195,18 +186,12 @@ protected:
         };
 
         float contentH = 2.0f * 58.0f + 20.0f * 36.0f + 16.0f;
-        m_minY = clipH - contentH;
-        m_maxY = 0.0f;
-
-        m_listLayer = CCLayer::create();
-        m_listLayer->setContentSize({ clipW, contentH });
-        m_listLayer->setPosition({ m_baseX, m_baseY + m_minY });
-        clip->addChild(m_listLayer);
+        auto content = m_scroll->m_contentLayer;
+        content->setContentSize({ clipW, contentH });
 
         m_scrollMenu = CCMenu::create();
-        m_scrollMenu->setTouchEnabled(true);
         m_scrollMenu->setPosition({ 0.0f, 0.0f });
-        m_listLayer->addChild(m_scrollMenu, 10);
+        content->addChild(m_scrollMenu, 10);
 
         float cy = contentH - 12.0f;
         for (int i = 0; i < 22; ++i) {
@@ -214,7 +199,7 @@ protected:
             hdr->setAnchorPoint({ 0.0f, 0.5f });
             hdr->setScale(0.42f);
             hdr->setPosition({ 10.0f, cy });
-            m_listLayer->addChild(hdr);
+            content->addChild(hdr);
 
             if (i == 0 || i == 1) {
                 float rowY = cy - 23.0f;
@@ -224,13 +209,13 @@ protected:
                 card->setColor({ 10, 18, 36 });
                 card->setOpacity(215);
                 card->setPosition({ clipW * 0.5f, rowY });
-                m_listLayer->addChild(card);
+                content->addChild(card);
 
                 auto sName = CCLabelBMFont::create(i == 0 ? "Reverse Madness" : "Off-Track Ceiling", "bigFont.fnt");
                 sName->setAnchorPoint({ 0.0f, 0.5f });
                 sName->setScale(0.35f);
                 sName->setPosition({ 18.0f, rowY });
-                m_listLayer->addChild(sName);
+                content->addChild(sName);
 
                 auto vSpr = ButtonSprite::create("VIEW", 44, true, "bigFont.fnt", "GJ_button_04.png", 20.0f, 0.38f);
                 auto vBtn = CCMenuItemSpriteExtra::create(vSpr, this, i == 0 ? menu_selector(MainLevelsSecretsPopup::onViewRev) : menu_selector(MainLevelsSecretsPopup::onViewOff));
@@ -243,10 +228,11 @@ protected:
                 none->setScale(0.28f);
                 none->setColor({ 175, 185, 210 });
                 none->setPosition({ 18.0f, cy - 15.0f });
-                m_listLayer->addChild(none);
+                content->addChild(none);
                 cy -= 36.0f;
             }
         }
+        m_scroll->moveToTop();
 
         m_buttonMenu = CCMenu::create();
         m_buttonMenu->setPosition({ 0.0f, 0.0f });
@@ -258,13 +244,6 @@ protected:
         m_buttonMenu->addChild(closeBtn);
 
         refreshChecks();
-        return true;
-    }
-
-    bool scrollWheel(float y, float x) override {
-        if (!m_listLayer) return false;
-        float ny = std::clamp(m_listLayer->getPositionY() - y * 0.65f, m_baseY + m_minY, m_baseY + m_maxY);
-        m_listLayer->setPositionY(ny);
         return true;
     }
 
