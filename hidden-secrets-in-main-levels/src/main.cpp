@@ -173,7 +173,7 @@ protected:
         float clipW = 374.0f;
         float clipH = 196.0f;
         m_scroll = ScrollLayer::create({ clipW, clipH });
-        m_scroll->setPosition({ win.width * 0.5f - clipW * 0.5f, win.height * 0.5f - 10.0f - clipH * 0.5f });
+        m_scroll->setPosition({ win.width * 0.5f, win.height * 0.5f - 10.0f });
         m_mainLayer->addChild(m_scroll, 5);
 
         const char* levels[22] = {
