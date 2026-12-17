@@ -307,7 +307,7 @@ class $modify(MainSecretsMenuHook, LevelSelectLayer) {
         auto lbl = CCLabelBMFont::create(str.c_str(), "goldFont.fnt");
         lbl->setScale(0.46f);
         auto btn = CCMenuItemSpriteExtra::create(lbl, this, menu_selector(MainSecretsMenuHook::onOpenSecrets));
-        btn->setPosition({ win.width * 0.5f, win.height - 32.0f });
+        btn->setPosition({ win.width * 0.5f, win.height - 40.0f });
         menu->addChild(btn);
         return true;
     }
