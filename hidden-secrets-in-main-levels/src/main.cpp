@@ -35,17 +35,11 @@ static bool isPhantomVoidOn() { return Mod::get()->getSavedValue<bool>("phantom_
 
 class MainSecretViewPopup : public FLAlertLayer {
 protected:
-    CCLabelBMFont* m_bodyLbl = nullptr;
-    float m_baseY = 0.0f;
-    float m_minY = 0.0f;
-    float m_maxY = 0.0f;
-    int m_idx = 0;
+    ScrollLayer* m_scroll = nullptr;
     std::function<void()> m_onBack;
 
     bool init(int idx, std::function<void()> onBack) {
         if (!FLAlertLayer::init(160)) return false;
-        this->setMouseEnabled(true);
-        m_idx = idx;
         m_onBack = onBack;
         auto win = CCDirector::sharedDirector()->getWinSize();
 
@@ -67,48 +61,29 @@ protected:
         box->setPosition({ win.width * 0.5f, win.height * 0.5f + 4.0f });
         m_mainLayer->addChild(box);
 
-        float clipX = win.width * 0.5f - 164.0f;
-        float clipY = win.height * 0.5f - 62.0f;
         float clipW = 328.0f;
         float clipH = 132.0f;
-        auto stencil = CCLayerColor::create({ 255, 255, 255, 255 }, clipW, clipH);
-        stencil->setPosition({ clipX, clipY });
-        auto clip = CCClippingNode::create(stencil);
-        m_mainLayer->addChild(clip, 5);
+        m_scroll = ScrollLayer::create({ clipW, clipH });
+        m_scroll->setPosition({ win.width * 0.5f, win.height * 0.5f + 4.0f });
+        m_mainLayer->addChild(m_scroll, 5);
 
         std::string txt = (idx == 0)
-            ? "LEVEL: Stereo Madness (Level 1)\n\n"
-              "HOW TO TRIGGER:\n"
-              "1. Make sure Reverse Madness is checked [V].\n"
-              "2. Complete Stereo Madness normally up to 100%.\n"
-              "3. On the LEVEL COMPLETE! stats screen, press the\n"
-              "   new Rewind button (<<) next to the green buttons!\n\n"
-              "WHAT HAPPENS:\n"
-              "A white flash and a giant << rewind wipe sweep\n"
-              "from right to left, pulling the end wall, the win\n"
-              "sound, the music, and your player backwards!\n"
-              "Play the entire level in reverse facing LEFT\n"
-              "while a blinking << icon tracks your rewind!"
-            : "LEVEL: Back on Track (Level 2)\n\n"
-              "HOW TO TRIGGER:\n"
-              "1. Make sure Off-Track Ceiling is checked [V].\n"
-              "2. Around 35% (before the first ship portal), jump\n"
-              "   early so you clear the yellow jump pad without\n"
-              "   touching it!\n\n"
-              "WHAT HAPPENS:\n"
-              "Gravity flips upward into a hidden golden ceiling\n"
-              "route high above the normal track, returning you\n"
-              "safely to the main path at 75%!";
+            ? "LEVEL: Stereo Madness (Level 1)\n\nHOW TO TRIGGER:\n1. Check Reverse Madness [V].\n2. Beat Stereo Madness up to 100%.\n3. Press the green circular << button\n   on the LEVEL COMPLETE! screen!\n\nWHAT HAPPENS:\nA white flash and a << hole wipe sweep\nleft, pulling the end wall and music\nbackwards so you play in reverse!"
+            : (idx == 1
+            ? "LEVEL: Back on Track (Level 2)\n\nHOW TO TRIGGER:\n1. Check Off-Track Ceiling [V].\n2. Around 35% (before the ship portal),\n   jump above the yellow jump pad!\n\nWHAT HAPPENS:\nGravity flips into a hidden golden\nceiling route above the level until 75%!"
+            : "LEVEL: Cant Let Go (Level 6)\n\nHOW TO TRIGGER:\n1. Check Phantom Void [V].\n2. At 62% during the dark ship section,\n   fly above the floating pillar through\n   the fake ceiling spike!\n\nWHAT HAPPENS:\nEnter a hidden neon-violet void above\nthe ceiling from 62% to 70%!");
 
-        m_bodyLbl = CCLabelBMFont::create(txt.c_str(), "bigFont.fnt");
-        m_bodyLbl->setAnchorPoint({ 0.0f, 1.0f });
-        m_bodyLbl->setScale(0.31f);
-        float textH = m_bodyLbl->getContentSize().height * 0.31f;
-        m_baseY = clipY + clipH - 6.0f;
-        m_minY = m_baseY;
-        m_maxY = m_baseY + std::max(0.0f, textH - clipH + 16.0f);
-        m_bodyLbl->setPosition({ clipX + 6.0f, m_baseY });
-        clip->addChild(m_bodyLbl);
+        auto lbl = CCLabelBMFont::create(txt.c_str(), "bigFont.fnt");
+        lbl->setAnchorPoint({ 0.0f, 1.0f });
+        lbl->setScale(0.31f);
+        float textH = std::max(clipH, lbl->getContentSize().height * 0.31f + 16.0f);
+        auto content = m_scroll->m_contentLayer;
+        content->setContentSize({ clipW, textH });
+        content->setAnchorPoint({ 0.0f, 0.0f });
+        content->setPosition({ 0.0f, 0.0f });
+        lbl->setPosition({ 8.0f, textH - 6.0f });
+        content->addChild(lbl);
+        m_scroll->moveToTop();
 
         m_buttonMenu = CCMenu::create();
         m_buttonMenu->setPosition({ 0.0f, 0.0f });
@@ -121,18 +96,7 @@ protected:
         return true;
     }
 
-    bool scrollWheel(float y, float x) override {
-        if (!m_bodyLbl) return false;
-        float ny = std::clamp(m_bodyLbl->getPositionY() - y * 0.65f, m_minY, m_maxY);
-        m_bodyLbl->setPositionY(ny);
-        return true;
-    }
-
-    void onClose(CCObject*) {
-        auto cb = m_onBack;
-        this->removeFromParentAndCleanup(true);
-        if (cb) cb();
-    }
+    void onClose(CCObject*) { auto cb = m_onBack; this->removeFromParentAndCleanup(true); if (cb) cb(); }
 public:
     static MainSecretViewPopup* create(int idx, std::function<void()> onBack) {
         auto r = new MainSecretViewPopup();
