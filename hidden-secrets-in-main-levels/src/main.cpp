@@ -191,7 +191,7 @@ protected:
 
         m_scrollMenu = CCMenu::create();
         m_scrollMenu->setPosition({ 0.0f, 0.0f });
-        content->addChild(m_scrollMenu, 10);
+        content->addChild(m_scrollMenu, 25);
 
         float cy = contentH - 12.0f;
         for (int i = 0; i < 22; ++i) {
@@ -209,7 +209,7 @@ protected:
                 card->setColor({ 10, 18, 36 });
                 card->setOpacity(215);
                 card->setPosition({ clipW * 0.5f, rowY });
-                content->addChild(card);
+                content->addChild(card, -1);
 
                 auto sName = CCLabelBMFont::create(i == 0 ? "Reverse Madness" : "Off-Track Ceiling", "bigFont.fnt");
                 sName->setAnchorPoint({ 0.0f, 0.5f });
