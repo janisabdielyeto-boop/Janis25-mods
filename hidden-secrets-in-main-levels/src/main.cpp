@@ -190,7 +190,7 @@ protected:
         content->setContentSize({ clipW, contentH }); content->setAnchorPoint({ 0.0f, 0.0f }); content->setPosition({ 0.0f, 0.0f });
 
         m_scrollMenu = CCMenu::create();
-        m_scrollMenu->setPosition({ 0.0f, 0.0f });
+        m_scrollMenu->setContentSize({ clipW, contentH }); m_scrollMenu->setPosition({ 0.0f, 0.0f });
         content->addChild(m_scrollMenu, 25);
 
         float cy = contentH - 12.0f;
@@ -203,7 +203,7 @@ protected:
 
             if (i == 0 || i == 1 || i == 5) {
                 float rowY = cy - 23.0f;
-                if (i == 0) m_yRev = rowY; else m_yOff = rowY;
+                if (i == 0) m_yRev = rowY; else if (i == 1) m_yOff = rowY; else m_yPhant = rowY;
                 auto card = cocos2d::extension::CCScale9Sprite::create("square02b_001.png");
                 card->setContentSize({ 420.0f, 36.0f }); card->setScale(0.85f);
                 card->setColor({ 10, 18, 36 });
@@ -218,7 +218,7 @@ protected:
                 content->addChild(sName);
 
                 auto vSpr = ButtonSprite::create("VIEW", 44, true, "bigFont.fnt", "GJ_button_04.png", 20.0f, 0.38f);
-                auto vBtn = CCMenuItemSpriteExtra::create(vSpr, this, i == 0 ? menu_selector(MainLevelsSecretsPopup::onViewRev) : menu_selector(MainLevelsSecretsPopup::onViewOff));
+                auto vBtn = CCMenuItemSpriteExtra::create(vSpr, this, i == 0 ? menu_selector(MainLevelsSecretsPopup::onViewRev) : (i == 1 ? menu_selector(MainLevelsSecretsPopup::onViewOff) : menu_selector(MainLevelsSecretsPopup::onViewPhant)));
                 vBtn->setPosition({ 326.0f, rowY });
                 m_scrollMenu->addChild(vBtn);
                 cy -= 58.0f;
@@ -249,7 +249,7 @@ protected:
 
     void refreshChecks() {
         if (m_chkRev) { m_chkRev->removeFromParent(); m_chkRev = nullptr; }
-        if (m_chkOff) { m_chkOff->removeFromParent(); m_chkOff = nullptr; }
+        if (m_chkOff) { m_chkOff->removeFromParent(); m_chkOff = nullptr; } if (m_chkPhant) { m_chkPhant->removeFromParent(); m_chkPhant = nullptr; }
         auto s1 = CCSprite::createWithSpriteFrameName(isRevMadnessOn() ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png");
         s1->setScale(0.65f);
         m_chkRev = CCMenuItemSpriteExtra::create(s1, this, menu_selector(MainLevelsSecretsPopup::onTogRev));
@@ -260,13 +260,13 @@ protected:
         s2->setScale(0.65f);
         m_chkOff = CCMenuItemSpriteExtra::create(s2, this, menu_selector(MainLevelsSecretsPopup::onTogOff));
         m_chkOff->setPosition({ 278.0f, m_yOff });
-        m_scrollMenu->addChild(m_chkOff);
+        m_scrollMenu->addChild(m_chkOff); auto s3 = CCSprite::createWithSpriteFrameName(isPhantomVoidOn() ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png"); s3->setScale(0.65f); m_chkPhant = CCMenuItemSpriteExtra::create(s3, this, menu_selector(MainLevelsSecretsPopup::onTogPhant)); m_chkPhant->setPosition({ 278.0f, m_yPhant }); m_scrollMenu->addChild(m_chkPhant);
     }
 
     void onTogRev(CCObject*) { toggleRevMadness(); refreshChecks(); }
-    void onTogOff(CCObject*) { toggleOffTrack(); refreshChecks(); }
+    void onTogOff(CCObject*) { toggleOffTrack(); refreshChecks(); } void onTogPhant(CCObject*) { togglePhantomVoid(); refreshChecks(); }
     void onViewRev(CCObject*) { MainSecretViewPopup::create(0, [=]() { refreshChecks(); })->show(); }
-    void onViewOff(CCObject*) { MainSecretViewPopup::create(1, [=]() { refreshChecks(); })->show(); }
+    void onViewOff(CCObject*) { MainSecretViewPopup::create(1, [=]() { refreshChecks(); })->show(); } void onViewPhant(CCObject*) { MainSecretViewPopup::create(2, [=]() { refreshChecks(); })->show(); }
     void onClose(CCObject*) { this->keyBackClicked(); }
 public:
     static MainLevelsSecretsPopup* create() {
