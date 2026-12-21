@@ -138,7 +138,7 @@ protected:
         float clipH = 196.0f;
         m_scroll = ScrollLayer::create({ clipW, clipH });
         m_scroll->setPosition({ win.width * 0.5f, win.height * 0.5f - 10.0f });
-        m_mainLayer->addChild(m_scroll, 5); auto track = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); track->setContentSize({ 32.0f, 784.0f }); track->setScale(0.25f); track->setColor({ 58, 28, 12 }); track->setOpacity(255); track->setPosition({ win.width * 0.5f + 196.0f, win.height * 0.5f - 10.0f }); m_mainLayer->addChild(track, 9); m_thumb = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); m_thumb->setContentSize({ 18.0f, 220.0f }); m_thumb->setScale(0.25f); m_thumb->setColor({ 135, 140, 148 }); m_thumb->setPosition({ win.width * 0.5f + 196.0f, win.height * 0.5f + 57.0f }); m_mainLayer->addChild(m_thumb, 10); this->scheduleUpdate();
+        m_mainLayer->addChild(m_scroll, 5); 
 
         const char* levels[22] = {
             "1. Stereo Madness", "2. Back on Track", "3. Polargeist", "4. Dry Out",
