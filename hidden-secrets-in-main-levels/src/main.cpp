@@ -65,7 +65,7 @@ protected:
         float clipH = 132.0f;
         m_scroll = ScrollLayer::create({ clipW, clipH });
         m_scroll->setPosition({ win.width * 0.5f, win.height * 0.5f + 4.0f });
-        m_mainLayer->addChild(m_scroll, 5); auto sbar = Scrollbar::create(m_scroll); sbar->setPosition({ win.width * 0.5f + 196.0f, win.height * 0.5f - 10.0f }); m_mainLayer->addChild(sbar, 10);
+        m_mainLayer->addChild(m_scroll, 5); auto track = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); track->setContentSize({ 16.0f, 392.0f }); track->setScale(0.5f); track->setColor({ 62, 31, 14 }); track->setPosition({ win.width * 0.5f + 196.0f, win.height * 0.5f - 10.0f }); m_mainLayer->addChild(track, 9); m_thumb = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); m_thumb->setContentSize({ 10.0f, 88.0f }); m_thumb->setScale(0.5f); m_thumb->setColor({ 130, 135, 145 }); m_thumb->setPosition({ win.width * 0.5f + 196.0f, win.height * 0.5f + 66.0f }); m_mainLayer->addChild(m_thumb, 10); this->scheduleUpdate();
 
         std::string txt = (idx == 0)
             ? "LEVEL: Stereo Madness (Level 1)\n\nHOW TO TRIGGER:\n1. Check Reverse Madness [V].\n2. Beat Stereo Madness up to 100%.\n3. Press the green circular << button\n   on the LEVEL COMPLETE! screen!\n\nWHAT HAPPENS:\nA white flash and a << hole wipe sweep\nleft, pulling the end wall and music\nbackwards so you play in reverse!"
@@ -111,7 +111,7 @@ protected:
     CCMenuItemSpriteExtra* m_chkRev = nullptr;
     CCMenuItemSpriteExtra* m_chkOff = nullptr;
     float m_yRev = 0.0f;
-    float m_yOff = 0.0f; CCMenuItemSpriteExtra* m_chkPhant = nullptr; float m_yPhant = 0.0f;
+    float m_yOff = 0.0f; CCMenuItemSpriteExtra* m_chkPhant = nullptr; float m_yPhant = 0.0f; float m_contentH = 0.0f; cocos2d::extension::CCScale9Sprite* m_thumb = nullptr;
 
     bool init() {
         if (!FLAlertLayer::init(150)) return false;
@@ -138,7 +138,7 @@ protected:
         float clipH = 196.0f;
         m_scroll = ScrollLayer::create({ clipW, clipH });
         m_scroll->setPosition({ win.width * 0.5f, win.height * 0.5f - 10.0f });
-        m_mainLayer->addChild(m_scroll, 5); auto sbar = Scrollbar::create(m_scroll); sbar->setPosition({ win.width * 0.5f + 196.0f, win.height * 0.5f - 10.0f }); m_mainLayer->addChild(sbar, 10);
+        m_mainLayer->addChild(m_scroll, 5); auto track = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); track->setContentSize({ 16.0f, 392.0f }); track->setScale(0.5f); track->setColor({ 62, 31, 14 }); track->setPosition({ win.width * 0.5f + 196.0f, win.height * 0.5f - 10.0f }); m_mainLayer->addChild(track, 9); m_thumb = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); m_thumb->setContentSize({ 10.0f, 88.0f }); m_thumb->setScale(0.5f); m_thumb->setColor({ 130, 135, 145 }); m_thumb->setPosition({ win.width * 0.5f + 196.0f, win.height * 0.5f + 66.0f }); m_mainLayer->addChild(m_thumb, 10); this->scheduleUpdate();
 
         const char* levels[22] = {
             "1. Stereo Madness", "2. Back on Track", "3. Polargeist", "4. Dry Out",
@@ -149,7 +149,7 @@ protected:
             "20. Deadlocked", "21. Fingerdash", "22. Dash"
         };
 
-        float contentH = 3.0f * 58.0f + 19.0f * 36.0f + 16.0f;
+        float contentH = 3.0f * 58.0f + 19.0f * 36.0f + 16.0f; m_contentH = contentH;
         auto content = m_scroll->m_contentLayer;
         content->setContentSize({ clipW, contentH }); content->setAnchorPoint({ 0.0f, 0.0f }); content->setPosition({ 0.0f, 0.0f });
 
@@ -231,7 +231,7 @@ protected:
     void onTogOff(CCObject*) { toggleOffTrack(); refreshChecks(); } void onTogPhant(CCObject*) { togglePhantomVoid(); refreshChecks(); }
     void onViewRev(CCObject*) { MainSecretViewPopup::create(0, [=]() { refreshChecks(); })->show(); }
     void onViewOff(CCObject*) { MainSecretViewPopup::create(1, [=]() { refreshChecks(); })->show(); } void onViewPhant(CCObject*) { MainSecretViewPopup::create(2, [=]() { refreshChecks(); })->show(); }
-    void onClose(CCObject*) { this->keyBackClicked(); }
+    void update(float dt) override { FLAlertLayer::update(dt); if (m_scroll && m_thumb && m_contentH > 196.0f) { float maxScroll = m_contentH - 196.0f; float cur = std::clamp(-m_scroll->m_contentLayer->getPositionY(), 0.0f, maxScroll); float t = 1.0f - (cur / maxScroll); auto win = CCDirector::sharedDirector()->getWinSize(); float topY = win.height * 0.5f + 66.0f; float botY = win.height * 0.5f - 86.0f; m_thumb->setPositionY(botY + t * (topY - botY)); } } void onClose(CCObject*) { this->keyBackClicked(); }
 public:
     static MainLevelsSecretsPopup* create() {
         auto r = new MainLevelsSecretsPopup();
