@@ -35,7 +35,7 @@ static bool isPhantomVoidOn() { return Mod::get()->getSavedValue<bool>("phantom_
 
 class MainSecretViewPopup : public FLAlertLayer {
 protected:
-    ScrollLayer* m_scroll = nullptr; float m_contentH = 0.0f; cocos2d::extension::CCScale9Sprite* m_thumb = nullptr;
+    ScrollLayer* m_scroll = nullptr;
     std::function<void()> m_onBack;
 
     bool init(int idx, std::function<void()> onBack) {
@@ -106,7 +106,7 @@ public:
 };
 class MainLevelsSecretsPopup : public FLAlertLayer {
 protected:
-    ScrollLayer* m_scroll = nullptr; float m_contentH = 0.0f; cocos2d::extension::CCScale9Sprite* m_thumb = nullptr;
+    ScrollLayer* m_scroll = nullptr;
     CCMenu* m_scrollMenu = nullptr;
     CCMenuItemSpriteExtra* m_chkRev = nullptr;
     CCMenuItemSpriteExtra* m_chkOff = nullptr;
