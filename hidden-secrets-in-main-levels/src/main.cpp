@@ -65,7 +65,7 @@ protected:
         float clipH = 132.0f;
         m_scroll = ScrollLayer::create({ clipW, clipH });
         m_scroll->setPosition({ win.width * 0.5f, win.height * 0.5f + 4.0f });
-        m_mainLayer->addChild(m_scroll, 5); auto track = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); track->setContentSize({ 16.0f, 392.0f }); track->setScale(0.5f); track->setColor({ 62, 31, 14 }); track->setPosition({ win.width * 0.5f + 196.0f, win.height * 0.5f - 10.0f }); m_mainLayer->addChild(track, 9); m_thumb = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); m_thumb->setContentSize({ 10.0f, 88.0f }); m_thumb->setScale(0.5f); m_thumb->setColor({ 130, 135, 145 }); m_thumb->setPosition({ win.width * 0.5f + 196.0f, win.height * 0.5f + 66.0f }); m_mainLayer->addChild(m_thumb, 10); this->scheduleUpdate();
+        m_mainLayer->addChild(m_scroll, 5); 
 
         std::string txt = (idx == 0)
             ? "LEVEL: Stereo Madness (Level 1)\n\nHOW TO TRIGGER:\n1. Check Reverse Madness [V].\n2. Beat Stereo Madness up to 100%.\n3. Press the green circular << button\n   on the LEVEL COMPLETE! screen!\n\nWHAT HAPPENS:\nA white flash and a << hole wipe sweep\nleft, pulling the end wall and music\nbackwards so you play in reverse!"
