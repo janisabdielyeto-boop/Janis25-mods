@@ -138,7 +138,7 @@ protected:
         float clipH = 196.0f;
         m_scroll = ScrollLayer::create({ clipW, clipH });
         m_scroll->setPosition({ win.width * 0.5f, win.height * 0.5f - 10.0f });
-        m_mainLayer->addChild(m_scroll, 5); auto track = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); track->setContentSize({ 16.0f, 392.0f }); track->setScale(0.5f); track->setColor({ 62, 31, 14 }); track->setPosition({ win.width * 0.5f + 196.0f, win.height * 0.5f - 10.0f }); m_mainLayer->addChild(track, 9); m_thumb = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); m_thumb->setContentSize({ 10.0f, 88.0f }); m_thumb->setScale(0.5f); m_thumb->setColor({ 130, 135, 145 }); m_thumb->setPosition({ win.width * 0.5f + 196.0f, win.height * 0.5f + 66.0f }); m_mainLayer->addChild(m_thumb, 10); this->scheduleUpdate();
+        m_mainLayer->addChild(m_scroll, 5); auto track = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); track->setContentSize({ 32.0f, 784.0f }); track->setScale(0.25f); track->setColor({ 55, 26, 10 }); track->setOpacity(190); track->setPosition({ win.width * 0.5f + 196.0f, win.height * 0.5f - 10.0f }); m_mainLayer->addChild(track, 9); m_thumb = cocos2d::extension::CCScale9Sprite::create("square02b_001.png"); m_thumb->setContentSize({ 24.0f, 180.0f }); m_thumb->setScale(0.25f); m_thumb->setColor({ 140, 145, 155 }); m_thumb->setPosition({ win.width * 0.5f + 196.0f, win.height * 0.5f + 66.0f }); m_mainLayer->addChild(m_thumb, 10); this->scheduleUpdate();
 
         const char* levels[22] = {
             "1. Stereo Madness", "2. Back on Track", "3. Polargeist", "4. Dry Out",
@@ -231,7 +231,7 @@ protected:
     void onTogOff(CCObject*) { toggleOffTrack(); refreshChecks(); } void onTogPhant(CCObject*) { togglePhantomVoid(); refreshChecks(); }
     void onViewRev(CCObject*) { MainSecretViewPopup::create(0, [=]() { refreshChecks(); })->show(); }
     void onViewOff(CCObject*) { MainSecretViewPopup::create(1, [=]() { refreshChecks(); })->show(); } void onViewPhant(CCObject*) { MainSecretViewPopup::create(2, [=]() { refreshChecks(); })->show(); }
-    void update(float dt) override { FLAlertLayer::update(dt); if (m_scroll && m_thumb && m_contentH > 196.0f) { float maxScroll = m_contentH - 196.0f; float cur = std::clamp(-m_scroll->m_contentLayer->getPositionY(), 0.0f, maxScroll); float t = 1.0f - (cur / maxScroll); auto win = CCDirector::sharedDirector()->getWinSize(); float topY = win.height * 0.5f + 66.0f; float botY = win.height * 0.5f - 86.0f; m_thumb->setPositionY(botY + t * (topY - botY)); } } void onClose(CCObject*) { this->keyBackClicked(); }
+    void update(float dt) override { FLAlertLayer::update(dt); if (m_scroll && m_thumb && m_contentH > 196.0f) { float maxScroll = m_contentH - 196.0f; float cur = std::clamp(-m_scroll->m_contentLayer->getPositionY(), 0.0f, maxScroll); float t = cur / maxScroll; auto win = CCDirector::sharedDirector()->getWinSize(); float topY = win.height * 0.5f + 66.0f; float botY = win.height * 0.5f - 86.0f; m_thumb->setPositionY(botY + t * (topY - botY)); } } void onClose(CCObject*) { this->keyBackClicked(); }
 public:
     static MainLevelsSecretsPopup* create() {
         auto r = new MainLevelsSecretsPopup();
