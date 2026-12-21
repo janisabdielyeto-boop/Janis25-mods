@@ -65,7 +65,7 @@ protected:
         float clipH = 132.0f;
         m_scroll = ScrollLayer::create({ clipW, clipH });
         m_scroll->setPosition({ win.width * 0.5f, win.height * 0.5f + 4.0f });
-        m_mainLayer->addChild(m_scroll, 5);
+        m_mainLayer->addChild(m_scroll, 5); auto sbar = Scrollbar::create(m_scroll); sbar->setPosition({ win.width * 0.5f + 196.0f, win.height * 0.5f - 10.0f }); m_mainLayer->addChild(sbar, 10);
 
         std::string txt = (idx == 0)
             ? "LEVEL: Stereo Madness (Level 1)\n\nHOW TO TRIGGER:\n1. Check Reverse Madness [V].\n2. Beat Stereo Madness up to 100%.\n3. Press the green circular << button\n   on the LEVEL COMPLETE! screen!\n\nWHAT HAPPENS:\nA white flash and a << hole wipe sweep\nleft, pulling the end wall and music\nbackwards so you play in reverse!"
@@ -138,7 +138,7 @@ protected:
         float clipH = 196.0f;
         m_scroll = ScrollLayer::create({ clipW, clipH });
         m_scroll->setPosition({ win.width * 0.5f, win.height * 0.5f - 10.0f });
-        m_mainLayer->addChild(m_scroll, 5);
+        m_mainLayer->addChild(m_scroll, 5); auto sbar = Scrollbar::create(m_scroll); sbar->setPosition({ win.width * 0.5f + 196.0f, win.height * 0.5f - 10.0f }); m_mainLayer->addChild(sbar, 10);
 
         const char* levels[22] = {
             "1. Stereo Madness", "2. Back on Track", "3. Polargeist", "4. Dry Out",
